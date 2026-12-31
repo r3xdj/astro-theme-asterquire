@@ -1,0 +1,17 @@
+---
+import {renderCard,cardStyle} from '../lib/rich-card';
+import type { DesignBlock } from '../lib/appearance-schema';
+const { block } = Astro.props as { block: DesignBlock };
+const title = block.title?.trim();
+const text = block.text?.trim();
+const href = block.href?.trim();
+---
+{block.kind === 'divider' ?
+  <div class="design-divider" data-design-block={block.id} data-align={block.align || 'center'} role="separator">
+    {title && <span>{title}</span>}
+  </div> :
+  <div hidden={block.hidden && block.phone?.hidden !== false} style={{...cardStyle(block.css).style,width:block.width?block.width+'%':undefined}} class="design-text" data-design-block={block.id} data-align={block.align} data-tone={block.tone}>
+    {title && <h2>{title}</h2>}
+    {text && (block.format && block.format!=='plain'?<div class="design-rich" set:html={renderCard(block)}/>:<p>{text}</p>)}
+    {href && <a href={href}>{block.link?.trim() || href} <span aria-hidden="true">↗</span></a>}
+  </div>}

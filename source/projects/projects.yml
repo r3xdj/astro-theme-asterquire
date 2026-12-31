@@ -1,0 +1,10 @@
+groups:
+  - id: desk
+    title: 桌上的星空
+    items:
+      - title: 旋轉的方格紙
+        kind: 圖解
+        description: 用紙筆和幾行程式，把極座標畫成一座小鐘。
+        links:
+          - label: 讀製作筆記
+            url: /polar-paper/

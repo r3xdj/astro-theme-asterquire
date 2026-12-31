@@ -1,0 +1,145 @@
+---
+import { titleFor, t, locale } from '../../lib/site';
+import DesignerPage from '../../components/DesignerPage.astro';
+import { penName } from '../../lib/identity';
+import { copy } from '../../lib/site';
+import TimeShelf from '../../components/TimeShelf.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import {library,workKind,readingDate,fontOf} from '../../lib/library'
+import {kinds} from '../../lib/library-schema'
+import {bookChapters} from '../../lib/fiction'
+import '@fontsource/lxgw-wenkai-tc/400.css'
+import '../../components/stacks.css'
+import '../../components/volume.css'
+export function getStaticPaths(){return [undefined,'novels','poetry','essays','collections','works','timeline'].map(shelf=>({params:{shelf}}))}
+const {shelf}=Astro.params
+const {volumes,works}=await library()
+const nav=[['',t.all],...Object.entries(kinds).map(([k,label])=>[k,locale==='zh-TW'?label:t[k as keyof typeof kinds]]),['works',t.works],['timeline',t.timeline]]
+const title=nav.find(row=>row[0]===(shelf||''))![1]
+const books = volumes
+const novels = works.filter(p=>p.novel)
+const tab = shelf || ''
+const leafTabs = (p:typeof works[number]) => p.novel ? ['works'] : ['all','works',p.fragment==='poem'?'poetry':p.fragment==='essay'?'essays':'']
+const rows=[...books.map(v=>({kind:v.book.type,slugs:v.items.map(i=>i.work.slug),key:'library/'+v.book.id,url:v.url,count:v.items.length,title:v.book.title,author:v.book.author,subtitle:v.book.subtitle,color:v.book.color,cover:v.book.cover,type:locale==='en'?t[v.book.type]:kinds[v.book.type],serial:v.book.status==='ongoing',font:fontOf(v.book),season:v.book.season})),
+...novels.map(p=>({kind:'novels',slugs:null,key:p.slug,url:p.url,count:bookChapters(p).length,title:p.title,author:penName,subtitle:p.novel?.next||'',color:'#27344e',cover:p.cover,type:t.novels,serial:p.novel?.status==='serial',font:'serif',season:'none'}))]
+---
+<BaseLayout title={shelf?title+' · '+titleFor('library'):titleFor('library')} section="/library/">
+<main id="main" class="stacks" data-shelf={tab} data-pagefind-ignore="all">
+<DesignerPage page="library">
+      <Fragment slot="heading"><header><div><small>{penName}　／　LIBRARY</small><h1>{titleFor('library')}</h1>{copy.library.text&&<p>{copy.library.text}</p>}</div><button class="shuffle-leaf" hidden>✧　{t.shuffle}</button></header></Fragment>
+      <Fragment slot="filters"><div class="shelves" role="navigation" aria-label={t.rBookType}>{nav.map(([key,name])=><a data-filter={key} href={'/library/'+(key?key+'/':'')} aria-current={key===(shelf||'')?'page':undefined}>{name}</a>)}</div></Fragment>
+      <Fragment slot="resume"><div class="continue-book" hidden><span>{t.rResume}</span><a></a><progress max="100"></progress></div></Fragment>
+      <Fragment slot="books"><div class="bookcase">
+{rows.map((r,i)=><article hidden={!!tab && tab!==r.kind} data-kind={r.kind} data-volume={r.key} data-slugs={r.slugs?JSON.stringify(r.slugs):undefined} data-total={r.count} data-ongoing={String(r.serial)}>
+<a class="binding" href={r.url} data-season={r.season} style={{'--cloth':r.color,'--typeface':r.font}}>
+ {r.cover&&<img loading="lazy" src={r.cover} alt=""/>}
+ <span class="book-no">Nº {String(i+1).padStart(2,'0')}　 /　 {r.type}</span>
+ <strong>{r.title}</strong><em>{r.author}</em>
+</a>
+<div class="spine-info">{r.serial?r.slugs?t.rGrowing:t.rSerial:t.rComplete}　·　{r.count} {r.key.startsWith('library/')?(r.count===1?t.rPiece:t.rPieces):(r.count===1?t.rStoryChapter:t.rStoryChapters)}</div>
+<h2><a href={r.url}>{r.title}</a></h2><p>{r.subtitle}</p><a class="read-on" hidden></a>
+</article>)}
+</div></Fragment>
+      <Fragment slot="leaves"><div data-timeline hidden={tab!=='timeline'}><TimeShelf posts={works} /></div>
+<section class="loose" hidden={!works.some(p=>leafTabs(p).includes(tab||'all'))}>
+<h2>{t.scattered}</h2>
+{works.map(p=><a hidden={!leafTabs(p).includes(tab||'all')} data-kinds={leafTabs(p).join(' ')} href={p.url} data-leaf><time>{(readingDate(p)||t.rUndated).replaceAll('-','.')}<small>{p.writtenAt?t.rWritten:t.rPosted}</small></time><strong>{p.title}</strong><span>{workKind(p)}</span></a>)}
+</section>
+<p class="quiet-stack" hidden>{t.rEmpty}<a data-filter="" href="/library/">{t.rLibrary}</a></p></Fragment>
+    </DesignerPage>
+  </main>
+</BaseLayout>
+<script>
+ import { reading as r } from '../../lib/reader-language'
+ import "../../lib/seasons"
+ const host=document.querySelector<HTMLElement>('.stacks')!
+ const tabs = Array.from(host.querySelectorAll<HTMLAnchorElement>('.shelves [data-filter]'))
+ const volumes = Array.from(host.querySelectorAll<HTMLElement>('[data-volume]'))
+ const singles = Array.from(host.querySelectorAll<HTMLAnchorElement>('.loose [data-leaf]'))
+ const timeline = host.querySelector<HTMLElement>('[data-timeline]')
+ const shuffle = host.querySelector<HTMLButtonElement>('.shuffle-leaf')
+ let books: HTMLElement[]=[]
+ function select(key:string, remember=false) {
+  if (!tabs.some(a=>a.dataset.filter===key)) key=host.dataset.shelf||''
+  if(remember) history.replaceState({...history.state,libraryTab:key},'')
+  for (const a of tabs) {
+   if (key===a.dataset.filter) a.setAttribute('aria-current','true')
+   else a.removeAttribute('aria-current')
+  }
+  books = volumes.filter(el=>{
+    el.hidden=!!key && el.dataset.kind!==key
+    return !el.hidden
+  })
+  let number=0
+  for (const book of books) {
+    const no=book.querySelector('.book-no')
+    if(no) no.textContent=no.textContent!.replace(/^Nº \d+/, 'Nº '+String(++number).padStart(2,'0'))
+  }
+  const leaves=singles.filter(el=>{
+    el.hidden=!el.dataset.kinds?.split(' ').includes(key||'all')
+    return !el.hidden
+  })
+  const loose=host.querySelector<HTMLElement>('.loose')
+  if(loose) loose.hidden=!leaves.length
+  if(timeline) timeline.hidden=key!=='timeline'||!singles.length
+  const choices=books.map(el=>{
+    const link=el.querySelector<HTMLAnchorElement>('.binding')!
+    return ()=>link.href+'#chapter-'+(Math.floor(Math.random()*Number(el.dataset.total))+1)
+  }).concat((key==='timeline'?singles:leaves).map(a=>()=>a.href))
+  const empty=host.querySelector<HTMLElement>('.quiet-stack')
+  if(empty) empty.hidden=!!choices.length
+  if(shuffle){
+    shuffle.hidden=!choices.length
+    shuffle.onclick=()=>{if(choices.length)location.assign(choices[Math.floor(Math.random()*choices.length)]())}
+  }
+  resume()
+ }
+ host.addEventListener('click',event=>{
+   const link=(event.target as Element).closest<HTMLAnchorElement>('a[data-filter]')
+   if(!link || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
+   event.preventDefault()
+   select(link.dataset.filter||'',true)
+   if(!tabs.includes(link))tabs[0]?.focus({preventScroll:true})
+ })
+ for(const [i,tab] of tabs.entries())tab.addEventListener('keydown',e=>{
+   const target=({ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1} as Record<string,number>)[e.key]
+   if(typeof target!=='number'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+   e.preventDefault()
+   const active=tabs[(target+tabs.length)%tabs.length]
+   active.focus({preventScroll:true})
+   active.click()
+ })
+ function resume(){
+  let recent=0
+  const strip=host.querySelector<HTMLElement>('.continue-book')
+  if(!strip)return
+  strip.hidden=true
+  for(const el of books){
+   const link=el.querySelector<HTMLAnchorElement>('.read-on')!
+   link.hidden=true
+   try{
+     const m=JSON.parse(localStorage.getItem(document.documentElement.dataset.readerKey+el.dataset.volume)||'null')
+     if(!m?.last&&!m?.read?.length)continue
+     const count=Number(el.dataset.total)
+     if(el.dataset.slugs&&m.works){
+       const current=JSON.parse(el.dataset.slugs)
+       const move=(i:number)=>current.indexOf(m.works[i])
+       if(m.last)m.last.chapter=move(m.last.chapter)
+       m.read=m.read?.map(move)
+     }
+     const todo=Array.from({length:count},(_,i)=>i).filter(i=>!m.read?.includes(i))
+     const idx=todo.includes(m.last?.chapter)?m.last.chapter:todo[0]
+     link.hidden=false
+     link.href=el.querySelector<HTMLAnchorElement>('a')!.href+(idx==null?'#begin':'#chapter-'+(idx+1))
+     link.textContent=idx==null?(el.dataset.ongoing==='true'?r.rCaughtUp:r.rDone)+' · '+r.rReadAgain+' →':r.rContinue+'　'+(count-todo.length)+' / '+count+' →'
+     if(idx!=null && (m.touched||1)>recent){
+       recent=m.touched||1;strip.hidden=false
+       const a=strip.querySelector('a')!
+       a.textContent=el.querySelector('h2')!.textContent+'　↗';a.href=link.href
+       strip.querySelector('progress')!.value=100*(count-todo.length)/count
+     }
+   }catch{}
+  }
+ }
+ window.addEventListener('pageshow',resume);select(history.state?.libraryTab ?? host.dataset.shelf ?? '')
+</script>

@@ -1,0 +1,121 @@
+[data-season='spring'] {
+  --tint: #f4bfc7;
+}
+[data-season='summer'] {
+  --tint: #85dece;
+}
+[data-season='autumn'] {
+  --tint: #efbc79;
+}
+[data-season='winter'] {
+  --tint: #c6e2ff;
+}
+.binding[data-season]::before {
+  background:
+    radial-gradient(
+      ellipse at 80% 103%,
+      color-mix(in srgb, var(--tint, #fadca3) 54%, transparent),
+      transparent 66%
+    ),
+    linear-gradient(30deg, #0003, transparent);
+}
+.novel[data-season] .novel-cover {
+  background:
+    radial-gradient(circle at 77% 40%, var(--tint, #eddcb8) 0 4vmin, transparent 4.1vmin),
+    repeating-radial-gradient(ellipse at 77% 48%, transparent 0 46px, #fff2 47px, transparent 48px 80px),
+    linear-gradient(155deg, #10132a, var(--cloth) 55%, #27293b);
+}
+.novel[data-season] .novel-intro h1 {
+  font-family: var(--book-serif);
+  overflow-wrap: anywhere;
+}
+.novel .front-pages {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  padding: 12px;
+}
+.volume-intro {
+  padding: 4em 1em 2em;
+  scroll-margin-top: 52px;
+  font: var(--story-font, 20px)/var(--story-spacing, 2) var(--book-serif);
+}
+.volume-intro blockquote {
+  margin: 0 auto 3em;
+  font-style: italic;
+  text-align: center;
+  white-space: pre-line;
+}
+.volume-intro p,
+.novel .story-end details p {
+  white-space: pre-wrap;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.volume-intro summary,
+.story-end summary {
+  cursor: pointer;
+  letter-spacing: 0.22em;
+}
+.volume-parts h3 {
+  margin: 1.8em 0 0.7em;
+  font-size: 1.1em;
+  letter-spacing: 0.13em;
+}
+.volume-parts a {
+  display: block;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding: 0.45em 0;
+}
+.volume-parts a:hover,
+.volume-byline a:hover {
+  text-decoration: underline;
+}
+.novel .work-plate,
+.novel .back-plate {
+  display: block;
+  max-width: 100%;
+  max-height: 68svh;
+  margin: 0 auto 3em;
+}
+.novel [data-format='poem'] .chapter-copy {
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  text-align: left;
+}
+.novel [data-format='poem'] .chapter-copy p {
+  white-space: normal;
+  text-indent: 0;
+}
+.novel [data-work] .chapter-copy {
+  overflow-wrap: anywhere;
+}
+.novel [data-work] .chapter-copy img {
+  max-width: 100%;
+  height: auto;
+}
+.novel [data-work] pre {
+  overflow: auto;
+}
+.volume-byline {
+  color: var(--page-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  justify-content: space-between;
+  margin-top: 3em;
+}
+.volume-byline span {
+  margin-left: auto;
+}
+@media (max-width: 580px) {
+  .novel[data-season] .novel-cover::before {background:linear-gradient(160deg,#0b1028eb,#0b1028a8 45%,transparent 78%)}
+  .novel[data-season] .front-pages{padding:8px 0;font-size:15px}
+  .novel[data-season] .novel-actions {
+    flex-wrap: wrap;
+  }
+  .volume-intro {
+    padding-inline: 14px;
+  }
+}

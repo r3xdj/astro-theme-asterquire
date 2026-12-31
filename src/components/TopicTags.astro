@@ -1,0 +1,8 @@
+---
+const { tags } = Astro.props as { tags: string[] };
+const colors = new Map([['Math','math'], ['Cyber','cyber'], ['Dev','dev'], ['OI','oi'], ['Physics','phy']]);
+---
+{tags.map(tag => <span class:list={['about-tag', `about-tag-${colors.get(tag) ?? 'custom'}`]}>{tag}</span>)}
+<style>
+  .about-tag-custom { color: var(--accent); background: color-mix(in srgb, currentColor 12%, transparent); overflow-wrap: anywhere; white-space: normal; }
+</style>

@@ -1,0 +1,12 @@
+---
+import { titleFor } from '../lib/site';
+import DesignerPage from '../components/DesignerPage.astro'
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleMap from '../components/ArticleMap.astro';
+---
+<BaseLayout title={titleFor('map')} section="/map/">
+  <DesignerPage page="map"><Fragment slot="content"><ArticleMap /></Fragment></DesignerPage>
+</BaseLayout>
+<script>
+  import '../lib/article-map';
+</script>

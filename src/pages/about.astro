@@ -1,0 +1,46 @@
+---
+import { t, titleFor } from '../lib/site';
+import { avatar, profileName, github } from '../lib/identity';
+import DesignerPage from '../components/DesignerPage.astro';
+import { getEntry, render } from 'astro:content';
+import { feature } from '../lib/appearance';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+import AboutTimeline from '../components/AboutTimeline.astro';
+import GitHubContributions from '../components/GitHubContributions.astro';
+import ProfileFields from '../components/ProfileFields.astro';
+import ProfileSkills from '../components/ProfileSkills.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+
+import {services} from '../lib/services.mjs';
+const page = await getEntry('about', 'about');
+const { Content } = await render(page);
+const profile = page.data;
+---
+<BaseLayout title={titleFor('about', page.data.title)} section="/about/">
+  <main id="main" class="interior-main interior-about" data-pagefind-body data-pagefind-filter="visibility:public">
+    <DesignerPage page="about">
+      <Fragment slot="heading"><header class="interior-head"><h1>{titleFor('about', page.data.title)}</h1></header></Fragment>
+      <Fragment slot="bio"><div class="profile-grid">
+      <header class="profile-masthead">
+        <img src={avatar} width="96" height="96" alt="" />
+        <h2>{profileName}</h2>
+        {profile.handle && profile.socials.GitHub && <a class="profile-handle" href={profile.socials.GitHub}>@{profile.handle}</a>}
+        <p>{profile.headline}</p>
+        <SocialLinks links={profile.socials} />
+        <ProfileSkills skills={profile.skills} />
+      </header>
+      <div class="profile-overview">
+        <section class="profile-readme" aria-labelledby="profile-intro">
+          <h2 id="profile-intro">{t.pgIntro}</h2>
+          <div class="prose profile-bio"><Content /></div>
+        </section>
+      </div>
+    </div></Fragment>
+      <Fragment slot="fields"><ProfileFields fields={profile.fields} /></Fragment>
+      <Fragment slot="github">{github && services.contributions && feature('contributions') && <GitHubContributions />}</Fragment>
+      <Fragment slot="timeline">{feature('timeline') && <AboutTimeline />}</Fragment>
+      <Fragment slot="comments"><GiscusComments /></Fragment>
+    </DesignerPage>
+  </main>
+</BaseLayout>

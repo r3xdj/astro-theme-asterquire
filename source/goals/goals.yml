@@ -1,0 +1,9 @@
+groups:
+  - id: winter
+    title: 四季手帳
+    items:
+      - title: 每季畫一張窗外的星圖
+        period: 一年
+        status: 記錄中
+        progress: { completed: 2, total: 4 }
+        tags: [插畫]

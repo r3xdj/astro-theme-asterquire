@@ -1,0 +1,58 @@
+---
+import { t, titleFor } from '../lib/site';
+import { getEntry } from 'astro:content';
+import TopicTags from './TopicTags.astro';
+
+const { data } = await getEntry('timeline', 'timeline');
+const panels = [
+  { id: 'certificate', style: 'cert', label: t.pgCertificate, filters: [] },
+  { id: 'competition', style: 'comp', label: t.pgCompetition, filters: [
+    ['all', t.all], ['cyber', 'Cyber'], ['oi', 'OI'], ['math', 'Math'], ['physics', 'Physics'], ['dev', 'Dev'],
+  ] },
+  { id: 'activity', style: 'act', label: t.pgActivity, filters: [
+    ['all', t.all], ['conference', t.pgConference], ['camp', t.pgCamp], ['workshop', t.pgWorkshop], ['other', t.pgOther],
+  ] },
+] as const;
+---
+<section id="Timeline" class="activity-calendar" aria-labelledby="calendar-title" data-activity-calendar>
+  <h2 id="calendar-title">{titleFor('experience')}</h2>
+  <div hidden data-calendar-controls>
+    <div class="experience-heading">
+      <p>{t.pgTimelineHint}</p>
+      <button type="button" data-calendar-reset>{t.pgResetMonths}</button>
+    </div>
+    <div class="calendar-scroll" data-calendar-grid></div>
+    <p class="calendar-month" data-calendar-month aria-live="polite"></p>
+  </div>
+  <div class="prose profile-section">
+    <div class="timeline-widget">
+      <div class="timeline-tabs">
+        {panels.map((panel, index) => <button type="button"
+          class:list={['timeline-tab', `timeline-tab-${panel.style}`, { active: index === 0 }]}
+          data-timeline-tab={panel.id}>{panel.label}</button>)}
+      </div>
+      <div class="timeline-hole-container">
+        <div class="timeline-hole-content">
+          {panels.map((panel, index) => <div id={`pane-${panel.id}`}
+            class:list={['timeline-pane', `pane-${panel.style}`, { active: index === 0 }]}>
+            {panel.filters.length > 0 && <div class={`${panel.id}-filters`} role="group" aria-label={t.pgMonthChoice.replace('{title}', () => panel.label)}>
+              {panel.filters.map(([value, label]) => <button type="button"
+                class:list={[`${panel.id}-filter`, { active: value === 'all' }]}
+                aria-pressed={value === 'all' ? 'true' : 'false'} data-timeline-filter={value}>{label}</button>)}
+            </div>}
+            <div class="timeline">
+              {data[panel.id].map(item => <div class="timeline-item"
+                {...('category' in item ? { [`data-${panel.id}-category`]: item.category } : {})}>
+                <div class="time">{item.date}</div>
+                <div class="content">{item.title} <TopicTags tags={item.tags} /></div>
+              </div>)}
+            </div>
+          </div>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import '../lib/timeline';
+</script>

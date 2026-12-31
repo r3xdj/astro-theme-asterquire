@@ -1,0 +1,79 @@
+---
+import { heroLink, site, t, titleFor } from '../lib/site';
+import { enabledPage } from '../lib/page-policy.mjs';
+import { design, feature } from '../lib/appearance';
+import type { DesignBlock } from '../lib/appearance-schema';
+import { layoutCSS } from '../lib/box-layout';
+import HomeWidget from './HomeWidget.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleLibrary from './ArticleLibrary.astro';
+import { homePageSize } from '../lib/article-pagination';
+import { presentation as ui } from '../lib/presentation';
+
+const { page = 1 } = Astro.props as { page?: number };
+import { categoryUrl, getPosts } from '../lib/content';
+const hasFragments = (await getPosts()).some(post => post.categories[0] === 'Fragments');
+
+// No designer settings means the original layout, including presentation.json
+// and the individual feature switches. Keep the inline copy as Studio's fallback.
+const studio = import.meta.env.DEV && process.env.ASTERQUIRE_DESIGN==='1';
+const layout = design.designer;
+const initial = (kind: DesignBlock['kind']): DesignBlock => ({ id: kind, kind, hidden: false });
+const visible=(b:DesignBlock)=>(studio || !b.hidden || b.phone?.hidden === false) && !(b.kind==='profile'&&!feature('profile')) &&
+    !(b.kind==='shelf'&&!ui.shelf) && !(b.kind==='board'&&(!ui.board||!enabledPage('stickies')));
+// Let the Studio bridge capture unmodified labels before it applies the draft.
+const baseCopy=(b:DesignBlock)=>studio && b.kind!=='text' && b.kind!=='divider' ? {...b, title: undefined, text: undefined} : b;
+const main = (layout?.main ?? [initial('hero'), initial('feed')]).filter(visible).map(baseCopy);
+const rail = (layout?.sidebar ?? [initial('profile'), initial('board'), initial('shelf')]).filter(visible).map(baseCopy);
+const side = layout?.side === 'bottom' ? 'below' : layout?.side ?? ui.sidebar;
+// Emit the same block once for both breakpoints. Keep disabled site features
+// out of the grid calculation so their rows cannot leave blank tracks.
+const placement = { main, sidebar: rail, phoneSide: layout?.phoneSide };
+const css = layoutCSS(placement, false, true) + layoutCSS(placement, true, true);
+---
+<BaseLayout title={page === 1 ? site.homeTitle || ui.brand : `${titleFor('articles')} · ${page}`} description={site.description}>
+  {css && <style is:inline data-design-placement set:html={css} />}
+  <main id="main" class="home-main" data-boxed={!!css || undefined} data-pagefind-ignore={page > 1 ? 'all' : undefined}>
+    {!main.some(b => b.kind === 'hero') && <h1 class="design-sr-only">{ui.brand}</h1>}
+    {main.map(block => block.kind === 'hero' ?
+    <section class="hero" aria-labelledby="home-title" data-align={block.align} data-design-block={(studio||layout) && block.id}>
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-atmosphere" aria-hidden="true"></div>
+      <div class="hero-beacons" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5, 6].map(index => <i style={`--beam:${index}`}></i>)}
+      </div>
+      <div class="hero-content">
+        {block.title?.trim() ? <h1 id="home-title">{block.title}</h1> : <h1 id="home-title">{site.hero || ui.brand}</h1>}
+        {block.text?.trim() ? <p class="hero-subtitle">{block.text}</p> : <p class="hero-subtitle">{site.subtitle}</p>}
+        <div class="hero-links">
+          {ui.articleLink && <a class="hero-link" href="#articles">{heroLink('articleLink',ui.articleLink)} <span aria-hidden="true">↓</span></a>}
+          {enabledPage('map') && ui.mapLink && <a class="hero-link" href="/map/">{heroLink('mapLink',ui.mapLink)} ↗</a>}
+          {enabledPage('categories') && hasFragments && ui.fragmentsLink && <a class="hero-link" href={categoryUrl(['Fragments'])}>{heroLink('fragmentsLink',ui.fragmentsLink)} ↗</a>}
+          {enabledPage('library') && ui.libraryLink && <a class="hero-link" href="/library/">{heroLink('libraryLink',ui.libraryLink)} ↗</a>}
+          {enabledPage('stickies') && design.home?.boardLink !== false && <a class="hero-link" href="/stickies/">{titleFor('stickies')} ↗</a>}
+          {design.home?.links.map(link => <a class="hero-link" href={link.href} target={link.newTab ? '_blank' : undefined} rel={link.newTab ? 'noopener noreferrer' : undefined}>{link.label} ↗</a>)}
+        </div>
+      </div>
+    </section> : block.kind === 'feed' ?
+    <div class="home-content" data-sidebar={side} data-design-block={(studio||layout) && block.id}>
+      <ArticleLibrary heading={block.title} page={page} pageSize={homePageSize} />
+      {(studio || !layout || rail.length > 0) && <aside class="home-sidebar" aria-label={t.pgHomeRail}>
+        {rail.map(item=><HomeWidget item={item}/>)}
+      </aside>}
+    </div> : <HomeWidget item={block} />)}
+  </main>
+</BaseLayout>
+<script>
+  const rail = document.querySelector<HTMLElement>('.home-sidebar');
+  if (rail) {
+    // Tall rails must scroll with the article list instead of pinning unseen cards.
+    const measure = () => rail.classList.toggle('rail-tall',rail.offsetHeight + 108 > window.innerHeight);
+    new ResizeObserver(measure).observe(rail);
+    window.addEventListener('resize',measure);
+    measure();
+  }
+</script>
+<style>
+  .home-sidebar.rail-tall { position:static; }
+  .hero-link { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
+</style>

@@ -1,0 +1,139 @@
+---
+import { locale, t, titleFor } from '../lib/site';
+import { pageCount } from '../lib/i18n/pages-count';
+import DesignerPage from '../components/DesignerPage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { boardCards, intro } from '../lib/stickies'
+import LockedPost from '../components/LockedPost.astro'
+import MarkdownIt from 'markdown-it'
+import {renderCodeFence} from '../lib/markdown.mjs'
+import {categoryUrl,getPosts} from '../lib/content'
+const hasFragments = (await getPosts()).some(post => post.categories[0] === 'Fragments')
+const md = new MarkdownIt({html:false,breaks:true,linkify:false})
+md.renderer.rules.fence = renderCodeFence
+const published = await boardCards()
+const labels = [...new Set(published.map(n=>n.label).filter(Boolean))]
+---
+<BaseLayout title={titleFor('stickies')} description={intro} section="/stickies/" noindex>
+  <main id="main" class="interior-main board" data-pagefind-ignore="all">
+    <DesignerPage page="stickies">
+      <Fragment slot="heading"><header class="interior-head">
+      {hasFragments && <a href={categoryUrl(['Fragments'])}>← {t.pgNotes}</a>}
+      <h1>{titleFor('stickies')}</h1>
+      <p>{intro}</p>
+    </header></Fragment>
+      <Fragment slot="content">{published.length ? <>
+      <div class="filters" hidden>
+        <input type="search" aria-label={t.pgNoteSearch} placeholder={t.pgNotePlaceholder} />
+        <select aria-label={t.pgNoteFilter}><option value="">{t.pgNoteAll}</option>{labels.map(l=><option value={l}>{l}</option>)}</select>
+        <output aria-live="polite">{pageCount(published.length,'notes',locale)}</output>
+        <button type="button" hidden>{t.pgNoteClear}</button>
+      </div>
+      <div class="tiles">
+        {published.map(note => <article id={note.id} data-label={note.label||''} class={note.color||'violet'}>
+          <div class="meta">
+            {note.pinned && <b>{t.pgNotePinned}</b>}
+            {note.label && <span>{note.label}</span>}
+            <a href={'lock' in note ? note.url : '#'+note.id} title={t.pgNotePermalink}><time datetime={note.date}>{note.date}</time></a>
+          </div>
+          {note.title && <h2>{note.title}</h2>}
+          {'lock' in note ? <LockedPost {...note.lock} stickyId={note.id} /> :
+            <div class="words" set:html={md.render(note.text)} />}
+        </article>)}
+      </div>
+      <p class="empty" hidden>{t.pgNoteEmpty}</p>
+    </> : <p class="empty">{t.pgNoNotes} {hasFragments && <a href={categoryUrl(['Fragments'])}>{t.pgFirstRead} ↗</a>}</p>}</Fragment>
+    </DesignerPage>
+  </main>
+</BaseLayout>
+<script>
+  import { pagesUI as msg } from '../lib/i18n/pages-client';
+  import { pageCount } from '../lib/i18n/pages-count';
+  const tools=document.querySelector<HTMLElement>('.board .filters')
+  if(tools){
+    const input=tools.querySelector('input')!,label=tools.querySelector('select')!,clear=tools.querySelector('button')!
+    const tiles=document.querySelector<HTMLElement>('.board .tiles')!
+    const cards=[...tiles.querySelectorAll<HTMLElement>(':scope > article')].map(card=>{
+      const copy=card.cloneNode(true) as HTMLElement
+      copy.querySelectorAll('.locked-post,.code-toolbar').forEach(el=>el.remove())
+      return {card,text:copy.textContent?.toLowerCase()||''}
+    })
+    // Keep DOM order and refit the grid after unlocking a note or loading an image.
+    if('ResizeObserver' in window){
+      const fit=(card:HTMLElement)=>{if(!card.hidden)card.style.gridRowEnd='span '+Math.ceil((card.offsetHeight+28)/4)}
+      const observer=new ResizeObserver(entries=>entries.forEach(e=>fit(e.target as HTMLElement)))
+      cards.forEach(({card})=>{fit(card);observer.observe(card)})
+      tiles.classList.add('packed')
+    }
+    for(const img of tiles.querySelectorAll<HTMLImageElement>('.words img')){
+      const fallback=()=>{
+        if(img.closest('a')){img.replaceWith(document.createTextNode(img.alt||msg.pgOpenImage));return}
+        if(!img.src.startsWith('https://'))return
+        const link=document.createElement('a')
+        link.href=img.src
+        link.textContent=msg.pgOriginal + ' · '+(img.alt||msg.pgUnavailableImage)
+        img.replaceWith(link)
+      }
+      if(img.complete&&!img.naturalWidth)fallback()
+      else img.addEventListener('error',fallback,{once:true})
+    }
+    function filter(){
+      const terms=input.value.trim().toLowerCase().split(/\s+/)
+      let count=0
+      for(const {card,text} of cards){
+        const hide=!!(label.value && label.value!==card.dataset.label)||!terms.every(t=>text.includes(t))
+        if(hide&&!card.hidden)card.querySelector('[data-sticky]')?.dispatchEvent(new Event('relock'))
+        card.hidden=hide
+        if(!card.hidden)count++
+      }
+      tools!.querySelector('output')!.value=pageCount(count,'notes',document.documentElement.lang)
+      clear.hidden=!input.value&&!label.value
+      document.querySelector<HTMLElement>('.board .empty')!.hidden=count!==0
+    }
+    function reset(){input.value='';label.value='';filter()}
+    tools.hidden=false
+    tools.addEventListener('input',filter)
+    input.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();reset()}})
+    clear.onclick=()=>{reset();input.focus()}
+    window.addEventListener('hashchange',()=>{if(location.hash && document.getElementById(location.hash.slice(1))?.hidden){reset(); document.getElementById(location.hash.slice(1))?.scrollIntoView()}})
+    filter()
+  }
+</script>
+<style>
+  .board [hidden]{display:none!important}
+  .interior-main.board{max-width:1180px}
+  .board .interior-head>a{font-size:.92rem}
+  .board h1{margin-top:.4rem}
+  .filters,.meta{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+  .filters{margin:1rem 0 2rem}
+  .filters :is(input,select,button){background:var(--surface);color:var(--ink);border:1px solid var(--line);font:inherit;border-radius:.7rem;padding:.6rem .95rem;min-width:0;max-width:100%}
+  .filters input{flex:1 1 15rem;max-width:26rem}
+  .filters button{cursor:pointer}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));align-items:start;gap:1.65rem 1.35rem}
+  .tiles.packed{grid-auto-rows:4px;row-gap:0}
+  .tiles.packed>article{min-width:0}
+  article{--tone:var(--accent);isolation:isolate;position:relative;border-radius:.35rem .35rem 1.6rem .35rem;padding:1.6rem 1.4rem 1.45rem;color:var(--ink);background:linear-gradient(150deg,color-mix(in srgb,var(--tone) 11%,var(--surface)),color-mix(in srgb,var(--tone) 3%,var(--surface)));box-shadow:0 10px 25px #1009290d;border:1px solid color-mix(in srgb,var(--tone) 22%,var(--line));scroll-margin-top:7rem;overflow-wrap:anywhere;transition:transform .24s}
+  article.sky{--tone:#528ccb}article.rose{--tone:#d47894}article.mint{--tone:#47ac93}article.sand{--tone:#dc9a52}
+  article:before{content:'';position:absolute;left:calc(50% - 2.3rem);top:-.47rem;width:4.6rem;height:1.1rem;background:color-mix(in srgb,var(--tone) 32%,transparent);transform:rotate(-4deg)}
+  article:nth-child(even):before{transform:rotate(4deg)}
+  article:target{outline:2px solid var(--accent);outline-offset:4px}
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){article:hover{transform:translateY(-3px)}}
+  .meta{font-size:.82rem;margin-bottom:.85rem}
+  .meta span,.meta b{color:color-mix(in srgb,var(--tone) 50%,var(--ink));font-weight:650}
+  .meta a{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  h2{font-size:1.16rem;line-height:1.5;margin:.5rem 0}
+  .words{font-size:1.07rem;line-height:1.92;letter-spacing:.025em;overflow:auto}
+  .words :global(p){margin:0 0 .6em}
+  .words :global(:last-child){margin-bottom:0}
+  .words :global(img){max-width:100%;border-radius:.5rem}
+  .words :global(a img){display:block;margin:.4rem auto;cursor:zoom-in}
+  :global([data-theme=dark]) .words :global(img){filter:brightness(.8)}
+  .words :global(pre){overflow:auto}
+  .words :global(a){text-decoration:underline;text-underline-offset:.2em;color:var(--accent)}
+  .words :global(:not(pre)>code){font-size:.9em;background:var(--accent-soft);padding:.15rem .3rem;border-radius:.3rem}
+  .words :global(.code-block){margin:.6rem 0;letter-spacing:0}
+  .words :global(.code-toolbar){flex-wrap:wrap;gap:.4rem;padding:.5rem}
+  .words :global(.code-toolbar>.code-toggle){min-width:7rem}
+  .words :global(pre code){white-space:pre-wrap;overflow-wrap:anywhere}
+  .empty{padding:2rem 0;color:var(--muted)}
+</style>

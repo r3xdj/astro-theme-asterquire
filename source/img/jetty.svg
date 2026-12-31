@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+<title>Moonrise on the lake</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1a214b"/><stop offset=".62" stop-color="#cc92a5"/><stop offset="1" stop-color="#374576"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffe1bc" stop-opacity=".6"/><stop offset="1" stop-color="#ffe1bc" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="600" fill="url(#sky)"/>
+<circle cx="837" cy="237" r="158" fill="url(#glow)"/><circle cx="837" cy="237" r="43" fill="#fff2ca"/>
+<path d="M0 245 120 210 315 290 473 261 630 325 710 312 820 337 1000 278 1200 235V385H0Z" fill="#625781"/>
+<path d="M0 278 85 311 240 291 483 361 652 380 882 346 964 364 1200 305V390H0Z" fill="#30395d"/>
+<path stroke="#ffe3bb" stroke-width="3" opacity=".65" d="M790 397h84m-61 8h93m-96 12h55m-95 15h113m-77 12h42m-43 18h117m-120 18h74m-112 15h50m25 28h35"/>
+<path fill="#161e3c" d="M118 600 465 468H537L418 600ZM441 484v-74h9v74zm95 0v-74h9v74z"/>
+<path stroke="#fbd79e" stroke-width="3" d="M445 411h95"/><circle cx="492" cy="410" r="8" fill="#ffecb4"/>
+<g fill="#faedcf"><circle cx="185" cy="110" r="3"/><circle cx="244" cy="84" r="2"/><circle cx="561" cy="94" r="2"/><circle cx="487" cy="215" r="3"/><circle cx="782" cy="117" r="2"/><circle cx="1084" cy="67" r="2"/></g>
+</svg>

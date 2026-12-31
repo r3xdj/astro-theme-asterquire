@@ -1,0 +1,12 @@
+---
+import { t } from '../lib/site'
+const { name, writtenAt } = Astro.props as { name: string; writtenAt?: string };
+const label = writtenAt?.replace(/-0?/g, '.').replace('T', ' ');
+---
+<div class="fragment-signature" data-pagefind-ignore>
+  {name}
+  {writtenAt && <time datetime={writtenAt}>{t.rWrittenOn} {label}</time>}
+</div>
+<style>
+  time { display:block; color:var(--muted); font-size:15px; letter-spacing:.04em; }
+</style>

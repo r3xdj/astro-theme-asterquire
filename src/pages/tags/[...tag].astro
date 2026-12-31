@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getPosts, type Post } from '../../lib/content'
+import { site, titleFor, t, locale } from '../../lib/site'
+import { tagId, tagURL } from '../../lib/tags'
+
+export async function getStaticPaths() {
+  if (!site.tags) return []
+  const groups = new Map<string, Post[]>()
+  for (const post of await getPosts()) {
+    if (post.locked) continue
+    for (const tag of post.tags ?? []) {
+      if (!groups.has(tag)) groups.set(tag, [])
+      groups.get(tag)!.push(post)
+    }
+  }
+  const index = [...groups].map(([name, posts]) => ({name, count:posts.length}))
+    .sort((a,b)=> b.count-a.count || a.name.localeCompare(b.name,locale))
+  return [{params:{tag:undefined},props:{index}}, ...index.map(({name})=>({
+    params:{tag:tagId(name)}, props:{name,posts:groups.get(name)}
+  }))]
+}
+interface Props { index?: {name:string;count:number}[]; name?:string; posts?:Post[] }
+const {index, name, posts} = Astro.props
+const title = titleFor('tags')
+---
+<BaseLayout title={name ? '#' + name + ' · ' + title : title} section="/tags/">
+  <main id="main" class="tag-page" data-pagefind-ignore="all">
+    {name && <a href="/tags/">← {title}</a>}
+    <h1>{name ? '#' + name : title}</h1>
+    {index && (index.length ? <nav aria-label={title}>{index.map(item =>
+      <a href={tagURL(item.name)}>#{item.name} <small>{item.count}</small></a>)}</nav> : <p>{t.emptyTags}</p>)}
+    {posts?.map(post=><a class="tag-post" href={post.url}><time>{post.date}</time>{post.title}</a>)}
+  </main>
+</BaseLayout>
+<style>
+  .tag-page {width:min(90%, 60rem); margin:4rem auto; min-height:55vh; overflow-wrap:anywhere}
+  nav {display:flex;flex-wrap:wrap;gap:.8rem}
+  nav a {border:1px solid var(--line);padding:.45rem .9rem;border-radius:2rem}
+  a:hover,a:focus-visible{color:var(--accent)}
+  .tag-post {display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+  time,small {font-variant-numeric:tabular-nums;opacity:.8}
+</style>

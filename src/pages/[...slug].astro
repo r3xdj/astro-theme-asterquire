@@ -1,0 +1,134 @@
+---
+import PostTags from '../components/PostTags.astro';
+import { t, titleFor, locale } from '../lib/site';
+import { enabledPage } from '../lib/page-policy.mjs';
+import { design, feature } from '../lib/appearance';
+import { articleLayout, articleWidth } from '../lib/designer.mjs';
+import { articleAuthor, avatar } from '../lib/identity';
+import WorkCard from '../components/WorkCard.astro';
+import BookExtras from '../components/BookExtras.astro';
+import NovelReader from '../components/NovelReader.astro';
+import EssayArt from '../components/EssayArt.astro';
+import FragmentSignature from '../components/FragmentSignature.astro';
+import FragmentCard from '../components/FragmentCard.astro';
+import { chapters } from '../lib/notes';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+import LockedPost from '../components/LockedPost.astro';
+import Toc from '../components/Toc.astro';
+import PostRow from '../components/PostRow.astro';
+import { categoryName, categoryUrl, getPosts, getRoutedPosts, type Post } from '../lib/content';
+
+export async function getStaticPaths() {
+  return (await getRoutedPosts()).map(post => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props as { post?: Post };
+if (post?.draft) {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(Astro.url.hostname)) {
+    return new Response(null, { status: 404 });
+  }
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+const isFragment = post?.categories[0] === 'Fragments';
+const layout = articleLayout(design.designer, post);
+const width = layout && design.designer ? articleWidth(layout, design.designer.tokens.width) : undefined;
+const titleInPaper = isFragment && (post?.fragment === 'poem' || post?.fragment === 'essay');
+const hasToc = feature('toc') && (post?.headings.length ?? 0) > 1;
+const all = await getPosts();
+const series = feature('series') && post ? chapters(all, post) : [];
+const current = series.findIndex(item => item.slug === post?.slug);
+const backlinks = post ? all.filter(p => p.references?.includes(post.slug)) : [];
+const related = all.filter(candidate => post?.references?.includes(candidate.slug) &&
+  !series.includes(candidate) && !backlinks.includes(candidate));
+---
+{post && <BaseLayout categories={post.categories} title={post.title} section={post.novel ? '/library/' : '/archives/'} description={post.description} noindex={post.draft || !post.listed || !!post.locked}>
+  {post.novel && !post.locked ? <NovelReader post={post} /> :
+  <main id="main" class:list={['reading-main', { 'fragment-page': isFragment }]} data-pagefind-ignore={post.locked ? 'all' : undefined}
+    data-article-layout={layout} style={width ? `--read-width:${width}px` : undefined}>
+    <div class:list={['reading-layout', { 'without-toc': !hasToc }]}>
+      <div class="reading-column" data-pagefind-body={!post.locked || undefined}
+        data-pagefind-filter={post.locked ? undefined : 'kind:article'} data-pagefind-ignore={post.locked ? 'all' : undefined}>
+        <header class="article-head" data-pagefind-filter="visibility:public">
+          {feature('articleTrail') && <div class="breadcrumbs">
+            <a href="/#articles">{titleFor('articles')}</a>
+            {post.categories.map((category, index) => <><span aria-hidden="true"> / </span>
+              <a href={categoryUrl(post.categories.slice(0, index + 1))}>{categoryName(category)}</a></>)}
+          </div>}
+          {!titleInPaper && <h1>{post.title}</h1>}
+          <PostTags tags={post.tags} />
+          <div class="article-byline">
+            {feature('articleAuthor') && <>
+              <img src={avatar} width="28" height="28" alt="" />
+              <a href="/about/">{articleAuthor}</a>
+            </>}
+            {post.listed && feature('locate') && enabledPage('map') && <a class="star-locator" href={`/map/#article=${encodeURIComponent(post.url)}`} data-pagefind-ignore><span aria-hidden="true">✦</span> {t.locate}</a>}
+            {post.draft ? <span>{t.draft}</span> : feature('articleDate') && post.date && <time datetime={post.date}>{post.date.replaceAll('-', '.')}</time>}
+            {!post.locked && feature('articleWords') && <span>{t.rWordCount.replace('%',post.words.toLocaleString(locale))}</span>}
+            {post.locked ? <span>{t.rProtected}</span> : !isFragment && feature('minutes') && <span>{t.rTime.replace('%',String(post.minutes))}</span>}
+          </div>
+          {feature('articleDeck') && post.description && (!isFragment || post.description !== post.title) && <p class="article-deck">{post.description}</p>}
+        </header>
+        {current >= 0 && <details open={feature('seriesOpen')} class="series-index" id="系列文章目錄" data-pagefind-ignore>
+          <summary>{post.series} <span>{t.rSeriesItem.replace('%',`${current + 1} / ${series.length}`)}</span></summary>
+          <ol>{series.map((part,i) => <li><a href={part.url} aria-current={i === current ? 'page' : undefined}>{part.title}</a></li>)}
+            {post.pendingChapter && series.length < 3 && !series.some(part => part.title === post.pendingChapter) && <li>{post.pendingChapter} · {t.rWriting}</li>}
+          </ol>
+          {enabledPage('map') && feature('locate') && <a href={`/map/#article=${encodeURIComponent(post.url)}`}>{t.rShowSeries} ↗</a>}
+        </details>}
+        {hasToc && <div data-pagefind-ignore>
+          <button type="button" class="mobile-toc-toggle" aria-controls="mobile-toc-drawer" aria-expanded="false" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1" /></svg>
+            {t.contents}
+          </button>
+          <dialog id="mobile-toc-drawer" class="mobile-toc-drawer" aria-labelledby="mobile-toc-title">
+            <div class="mobile-toc-header">
+              <div class="toc-top"><h2 id="mobile-toc-title">{t.contents}</h2>{feature('tocProgress') && <span class="read-percent">0%</span>}</div>
+              <button type="button" class="mobile-toc-close" aria-label={t.closeContents} autofocus>×</button>
+            </div>
+            {feature('tocProgress') && <div class="toc-progress" aria-hidden="true"><span></span></div>}
+            <Toc headings={post.headings} />
+          </dialog>
+          <noscript><details class="mobile-toc"><summary>{t.contents}</summary><Toc headings={post.headings} /></details></noscript>
+        </div>}
+        {post.locked ? <LockedPost {...post.locked} /> : isFragment && post.fragment && post.fragment !== 'essay' ?
+          <article id="article-content" class="fragment-paper" data-fragment={post.fragment}>
+            {titleInPaper && <h1 class="fragment-title">{post.title}</h1>}
+            <FragmentCard post={post} full />
+          </article> :
+          <article class="prose" id="article-content">
+            {titleInPaper && <h1 class="fragment-title">{post.title}</h1>}
+            {isFragment && post.work && <WorkCard post={post} />}
+            {isFragment && post.fragment === 'essay' && post.cover && !post.work &&
+              <EssayArt src={post.cover} full />}
+            <Fragment set:html={post.html} />
+            {isFragment && post.signature &&
+            <FragmentSignature name={post.signature} writtenAt={post.writtenAt} />}</article>}
+        {!post.locked && <BookExtras post={post}/>}
+        {current >= 0 && feature('seriesNext') && <nav class="series-next" data-pagefind-ignore aria-label={t.rSeries}>
+          {series[current-1] && <a rel="prev" href={series[current-1].url}>← {t.rPrevious}<strong>{series[current-1].title}</strong></a>}
+          {series[current+1] && <a rel="next" href={series[current+1].url}>{t.rNext} →<strong>{series[current+1].title}</strong></a>}
+        </nav>}
+        {feature('backlinks') && backlinks.length > 0 && <section class="note-backlinks" data-pagefind-ignore>
+          <h2>{t.rReferences}</h2>
+          {backlinks.map(source => <a href={source.url}>{source.title} ↗</a>)}
+          {enabledPage('map') && feature('locate') && <a href={`/map/#article=${encodeURIComponent(post.url)}`}>{t.rConnections} ✦</a>}
+        </section>}
+        <div class="article-end" data-pagefind-ignore>
+          <a href="/#articles" class="back-link">← {t.rList}</a>
+          {feature('articlePermalink') && post.listed && !post.draft &&
+            <button class="article-permalink" type="button" aria-live="polite" hidden>{t.rCopy}</button>}
+        </div>
+        {feature('related') && related.length > 0 && <section class="related" data-pagefind-ignore><h2>{t.rFurther}</h2>{related.map(item => <PostRow post={item} />)}</section>}
+        {post.listed && !post.draft && <GiscusComments />}
+      </div>
+      {hasToc && <aside class="reading-aside" aria-label={t.contents}>
+        <div class="toc-panel">
+          <div class="toc-top"><h2>{t.contents}</h2>{feature('tocProgress') && <span class="read-percent">0%</span>}</div>
+          {feature('tocProgress') && <div class="toc-progress" aria-hidden="true"><span></span></div>}
+          <Toc headings={post.headings} />
+          {feature('tocTop') && <a class="top-link" href="#main">↑ {t.rTop}</a>}
+        </div>
+      </aside>}
+    </div>
+  </main>}
+</BaseLayout>}

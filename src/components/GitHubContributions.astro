@@ -1,0 +1,128 @@
+---
+import { t, titleFor } from '../lib/site';
+import { github, githubUrl } from '../lib/identity';
+import { services } from '../lib/services.mjs';
+const activity = githubUrl + '#js-contribution-activity';
+---
+<section class="github-contributions" aria-labelledby="github-graph-title" data-contribution-player={services.contributions}>
+  <header>
+    <h2 id="github-graph-title">{titleFor('contributions')}</h2>
+    <a href={activity}>@{github} ↗</a>
+  </header>
+  <div class="github-player">
+    <div class="github-snake" aria-hidden="true"></div>
+    <div class="github-snake-controls">
+      <button type="button" data-snake-toggle aria-label={t.pgPlay} title={t.pgPlay}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path class="snake-icon-play" d="M8 5.5v13l10-6.5z" />
+          <path class="snake-icon-pause" d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z" />
+        </svg>
+      </button>
+      <input type="range" min="0" max="100" value="0" aria-label={t.pgSnake} />
+      <span data-snake-progress aria-hidden="true">0%</span>
+    </div>
+  </div>
+  <div class="github-graph-fallback">
+    <a href={activity}>{t.pgContributions} ↗</a>
+  </div>
+</section>
+<script>
+  import { pagesUI as msg } from '../lib/i18n/pages-client';
+  import DOMPurify from 'dompurify';
+
+  // Use one animation timeline. Swap only its colours when the site theme changes.
+  async function loadSnake(host: HTMLElement) {
+    const fetchTheme = async (theme: string) => {
+      const url = host.closest<HTMLElement>('[data-contribution-player]')!.dataset.contributionPlayer!.replace('{theme}', theme);
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000), credentials: 'omit' });
+      if (!response.ok) throw new Error('Snake HTTP ' + response.status);
+      const fragment = DOMPurify.sanitize(await response.text(), {
+        ALLOWED_TAGS: ['svg', 'style', 'rect'],
+        ALLOWED_ATTR: ['viewBox', 'class', 'x', 'y', 'width', 'height', 'rx', 'ry'],
+        RETURN_DOM_FRAGMENT: true,
+      });
+      const svg = fragment.querySelector('svg');
+      const css = svg?.querySelector('style')?.textContent ?? '';
+      const palette = /^:root\{((?:--c[0-4bes]:#[a-f0-9]{3,8};?)+)\}/i.exec(css);
+      if (!svg || !palette || /[^a-z0-9:{}#;.() @%,_-]|url\s*\(|@(?!keyframes )/i.test(css)) {
+        throw new Error('Unexpected contribution SVG');
+      }
+      return { svg, palette: palette[1], animation: css.slice(palette[0].length) };
+    };
+    const [light, dark] = await Promise.all([fetchTheme('light'), fetchTheme('dark')]);
+    const { svg } = light;
+    svg.querySelector('style')!.textContent = 'svg{display:block;width:100%;height:100%}' + light.animation;
+    const colours = document.createElement('style');
+    colours.textContent = `.github-snake{${light.palette}}[data-theme="dark"] .github-snake{${dark.palette}}`;
+    host.append(colours);
+    host.attachShadow({ mode: 'open' }).append(svg);
+    return svg;
+  }
+
+  const player = document.querySelector<HTMLElement>('[data-contribution-player]');
+  const toggle = player?.querySelector<HTMLButtonElement>('[data-snake-toggle]');
+  const slider = player?.querySelector<HTMLInputElement>('input[type="range"]');
+  const label = player?.querySelector<HTMLElement>('[data-snake-progress]');
+
+  async function init() {
+    const host = player?.querySelector<HTMLElement>('.github-snake');
+    if (!host || !player || !toggle || !slider || !label) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const snake = await loadSnake(host);
+    const animations = snake.getAnimations({ subtree: true });
+    const clock = animations.find(animation => Number(animation.effect?.getTiming().duration) > 0);
+    const duration = Number(clock?.effect?.getTiming().duration);
+    let progress = 0;
+    let tick = 0;
+    let playing = !motion.matches;
+
+    const renderProgress = (value: number) => {
+      const percentage = Math.round(value);
+      slider.value = String(percentage);
+      label.textContent = `${percentage}%`;
+    };
+    const trackProgress = () => {
+      if (!clock || !playing) return;
+      progress = ((Number(clock.currentTime) % duration) / duration) * 100;
+      renderProgress(progress);
+      tick = requestAnimationFrame(trackProgress);
+    };
+    const setPlaying = (play: boolean) => {
+      playing = play;
+      const action = playing ? msg.pgPause : msg.pgPlay;
+      toggle.setAttribute('aria-label', action);
+      toggle.title = action;
+      toggle.toggleAttribute('data-playing', playing);
+      cancelAnimationFrame(tick);
+      for (const animation of animations) {
+        if (playing) animation.play();
+        else animation.pause();
+      }
+      if (playing) tick = requestAnimationFrame(trackProgress);
+    };
+    const seek = (value: number) => {
+      progress = value;
+      const time = Math.min(duration - 1, value * duration / 100);
+      for (const animation of animations) animation.currentTime = time;
+      renderProgress(value);
+    };
+
+    if (clock && duration > 0) {
+      seek(0);
+      setPlaying(playing);
+      player.setAttribute('data-snake-ready', '');
+      slider.addEventListener('input', () => {
+        if (playing) setPlaying(false);
+        seek(slider.valueAsNumber);
+      });
+      toggle.addEventListener('click', () => {
+        if (!playing && progress === 100) seek(0);
+        setPlaying(!playing);
+      });
+      motion.addEventListener('change', event => {
+        if (event.matches) setPlaying(false);
+      });
+    }
+  }
+  init().catch(error => console.warn('Contribution animation unavailable', error));
+</script>

@@ -1,0 +1,13 @@
+---
+import { tagURL } from '../lib/tags'
+import { site, titleFor } from '../lib/site'
+const { tags = [] } = Astro.props as { tags?: string[] }
+---
+{site.tags && tags.length > 0 && <span class="post-tags" aria-label={titleFor('tags')}>
+  {tags.map(tag => <a href={tagURL(tag)}>#{tag}</a>)}
+</span>}
+<style>
+  .post-tags { display:inline-flex; flex-wrap:wrap; gap:.25rem .65rem; max-width:100%; font-size:.9em; }
+  .post-tags a {color:var(--accent);overflow-wrap:anywhere;text-decoration:none}
+  .post-tags a:hover,.post-tags a:focus-visible {text-decoration:underline}
+</style>

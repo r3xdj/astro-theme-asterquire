@@ -1,0 +1,12 @@
+intro: 手邊那本沒有裝訂的小冊子。
+notes:
+  - id: light
+    state: public
+    date: "2025-10-17"
+    text: 紅色的紙剛好能罩住手電筒。記得再帶一張，留給晚到的人。
+    color: rose
+  - id: sky
+    state: public
+    date: "2025-10-12"
+    text: 今晚適合往西看。翻開[星圖](/map/)，看看一週前的筆記。
+    color: sky

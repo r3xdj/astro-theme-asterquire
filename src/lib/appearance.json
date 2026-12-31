@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "identity": {},
+  "fonts": {},
+  "overrides": [],
+  "blocks": {},
+  "syntax": {},
+  "features": {},
+  "home": {
+    "board": "rotate",
+    "note": "",
+    "fragments": "rotate",
+    "story": "",
+    "boardLink": true,
+    "links": []
+  },
+  "pages": [
+    {
+      "id": "articles",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "map",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "library",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "projects",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "goals",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "resources",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "about",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "links",
+      "enabled": true,
+      "nav": true
+    },
+    {
+      "id": "stickies",
+      "enabled": true,
+      "nav": false
+    },
+    {
+      "id": "categories",
+      "enabled": true,
+      "nav": false
+    },
+    {
+      "id": "archives",
+      "enabled": true,
+      "nav": false
+    }
+  ],
+  "images": {
+    "enabled": false,
+    "quality": 82,
+    "maxWidth": 2400
+  },
+  "shelf": {
+    "mode": "auto",
+    "limit": 12,
+    "label": "",
+    "cards": []
+  },
+  "googleFonts": false
+}

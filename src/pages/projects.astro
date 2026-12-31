@@ -1,0 +1,35 @@
+---
+import { t, titleFor } from '../lib/site';
+import { getEntry, render } from 'astro:content';
+import DirectoryLayout from '../components/DirectoryLayout.astro';
+import { getLinkResolver } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown.mjs';
+
+const page = await getEntry('pages', 'projects');
+const { Content } = await render(page);
+const { data: { groups } } = await getEntry('projects', 'projects');
+const resolveLink = await getLinkResolver();
+const markdown = (body: string) => renderMarkdown(body, 'projects', resolveLink).html;
+---
+<DirectoryLayout slug="projects" title={titleFor('projects', page.data.title)} groups={groups}>
+  <Content slot="intro" />
+  {groups.map(group => <section class="directory-group" aria-labelledby={group.id}>
+    <h2 id={group.id}>{group.title}</h2>
+    <div class="project-container">
+      {group.items.map(project => <article class="project-card">
+        <h3 class="project-name">{project.title}</h3>
+        <div class="project-desc">
+          <Fragment set:html={markdown(project.description)} />
+          {project.details && <details><summary>{t.pgDetails}</summary><Fragment set:html={markdown(project.details)} /></details>}
+        </div>
+        {project.note && <p class="project-note">{project.note}</p>}
+        <footer class="project-meta">
+          <span class="project-kind">{project.kind}</span>
+          <div class="project-links">
+            {project.links.map(link => <a href={resolveLink(link.url)}>{link.label}<span aria-hidden="true"> ↗</span></a>)}
+          </div>
+        </footer>
+      </article>)}
+    </div>
+  </section>)}
+</DirectoryLayout>

@@ -1,0 +1,16 @@
+---
+import { t } from '../lib/site';
+import { faGithub, faInstagram, faLinkedin, faYoutube } from '@fortawesome/free-brands-svg-icons';
+const icons = { GitHub: faGithub, YouTube: faYoutube, Instagram: faInstagram, LinkedIn: faLinkedin };
+const { links } = Astro.props as { links: Record<keyof typeof icons, string> };
+const active = Object.entries(icons).filter(([name]) => /^https?:\/\//i.test(links[name as keyof typeof icons]));
+---
+{active.length > 0 && <ul class="profile-socials" aria-label={t.pgSocial}>
+  {active.map(([name, { icon: [width, height, , , vector] }]) => <li>
+    <a href={links[name as keyof typeof icons]} aria-label={name} title={name} data-social={name}>
+      <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+        {(Array.isArray(vector) ? vector : [vector]).map(d => <path d={d} />)}
+      </svg>
+    </a>
+  </li>)}
+</ul>}

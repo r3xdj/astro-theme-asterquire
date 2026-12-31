@@ -1,0 +1,33 @@
+# Cloudflare Pages · 部署與復原
+
+[README](../README.md) · [Configuration](../CONFIGURATION.md) · [Cloudflare build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Build image](https://developers.cloudflare.com/pages/configuration/build-image/) · [Rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)
+
+星冊輸出純靜態檔案。Cloudflare 現行的 [Astro 指南](https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/) 也提供 Workers 路徑。以下適用於 Pages 的靜態部署。
+
+## 建置設定
+
+| Pages setting | Value |
+| --- | --- |
+| Root directory | 個站根目錄 / site root |
+| Production branch | 個站正式分支，例如 `main` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| `NODE_VERSION` | `24.24.0` |
+| `SITE_URL` | 正式來源，例如 `https://example.org`，不含路徑 |
+| `SITE_BASE` | 預設 `/`，僅當主機已將子路徑對應到輸出目錄時改用 `/notes/` 等路徑 |
+| `SITE_INDEXABLE` | 正式站準備好後才設 `1`，預覽環境留空 |
+
+1. 在**個站**執行 `npm ci`、`npm test`、`npm run check`、`npm run build` 和 `npm run preview`。核對首頁、深層文章、圖片、獨立頁、搜尋、訂閱與手機版。保留原始碼備份和已知可用的提交。
+2. 選擇 Pages 的 Git 整合，僅授予目標個站所需的存取權，套用上表設定。鎖檔、`.npmrc`、`scripts/domutils-compat/`、`theme.lock.json` 和完整核心都要保留。請勿連接包含其他私人資料的版本庫。此程式不需要 CMS、資料庫或伺服端適配器。
+3. 若希望原稿只留本機，可用 [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) 部署已核對的 `dist/`。根目錄的 `.gitignore` 預設排除草稿與上鎖原稿。Git 建置不會收到被忽略的檔案，未取得原稿與密碼表就無法產出相應上鎖頁。請勿把這些資料提交至公開庫。
+4. `source/public/_redirects` 可放舊網址的 301 轉址。停用標籤時會另加標籤轉址。子路徑主機請加上實際前綴。HTML 包內部連結、作者的自訂 CSS 和 JavaScript 請使用相對路徑。只部署一份 `dist/`，不要把工作目錄、`.astro/`、`.generated-assets/` 或本機預覽輸出上傳。
+5. 在 Pages 的 Deployments 核對實際正式部署提交與狀態。用獨立瀏覽器驗證 `/rss.xml`、`/atom.xml`、`/sitemap.xml`、`/robots.txt`、`/pagefind/pagefind.js`、典型舊網址與 404。上鎖頁不應公開內文；`noindex` 不能阻止讀取。首次使用時先檢查 HTTPS 與正式網址，再開放索引。
+6. 發生問題時，在 Pages 選擇先前可用的正式部署執行回退。另在個站以 Git 還原變更，或用 `node scripts/theme.mjs rollback` 還原最近一次主題升級。核對相依、內容和設定後重建，避免下次推送重新帶入問題版本。
+
+## English
+
+Use the generated **site** root with the settings above. The site produces static files and requires no server adapter. Verify `npm ci`, `npm test`, `npm run check`, `npm run build` and `npm run preview` locally before connecting Pages to Git. Give the integration access only to your own site. Keep the full installed theme, both locks and the local DOM adapter. A push to your production branch can deploy immediately.
+
+Set `SITE_URL` to your HTTPS origin without a path. Keep `SITE_BASE` at `/` unless the host explicitly mounts your output under a subdirectory. Use relative links inside custom bundles. Add redirects to `source/public/_redirects`. Enable indexing only on production when ready. Keep source and build logs private. Ignored drafts and protected originals never reach Git-based builds. For local-only originals, use a Direct Upload project with reviewed `dist/` output.
+
+Check the actual deployment SHA, status, feeds, sitemap, search, assets, legacy URLs, 404 and locked pages. Roll back to a known production deployment in Pages if needed. Also revert the source change or restore your last theme snapshot before the next push.

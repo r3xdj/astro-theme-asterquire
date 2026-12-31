@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "before-dawn",
+      "title": "在天亮以前",
+      "author": "星冊編輯室",
+      "subtitle": "一封信與兩首詩",
+      "type": "collections",
+      "visibility": "public",
+      "status": "complete",
+      "color": "#585184",
+      "font": "pen",
+      "season": "autumn",
+      "atmosphere": "night",
+      "cover": "",
+      "back": "",
+      "dedication": "給習慣晚睡的人",
+      "preface": "在最長的一夜讀完這幾頁，窗邊就該有晨光了。",
+      "afterword": "",
+      "sections": [
+        {
+          "title": "開窗",
+          "works": [
+            {
+              "slug": "lamp",
+              "hidden": false
+            },
+            {
+              "slug": "mail",
+              "hidden": false
+            },
+            {
+              "slug": "margin",
+              "hidden": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

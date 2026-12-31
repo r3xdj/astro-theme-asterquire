@@ -1,0 +1,13 @@
+---
+import { copy, t, titleFor } from '../lib/site';
+import DesignerPage from '../components/DesignerPage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout noindex title={titleFor('missing')}>
+  <main id="main" class="interior-main">
+    <DesignerPage page="missing">
+      <Fragment slot="heading"><header class="interior-head"><h1>{titleFor('missing')}</h1>{copy.missing.text&&<p>{copy.missing.text}</p>}</header></Fragment>
+      <Fragment slot="content"><a class="text-link" href="/archives/">{t.pgBrowse} →</a></Fragment>
+    </DesignerPage>
+  </main>
+</BaseLayout>

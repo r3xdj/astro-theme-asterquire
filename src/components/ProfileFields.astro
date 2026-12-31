@@ -1,0 +1,25 @@
+---
+import { titleFor } from '../lib/site';
+import { describeBadge, type Badge } from '../lib/profile-icons';
+const { fields } = Astro.props as { fields: Badge[] };
+---
+{fields.length > 0 && <section class="profile-fields" aria-labelledby="profile-fields-title">
+  <h2 id="profile-fields-title">{titleFor('fields')}</h2>
+  <ul>
+    {fields.map(describeBadge).map(({name, color, image, path, symbol, outline}) =>
+      <li style={{'--field-color':color}}>
+        <span class="profile-field-icon" aria-hidden="true">
+          {image ? <img src={image} width="22" height="22" loading="lazy" alt="" /> :
+            path ? <svg viewBox="0 0 24 24" focusable="false">
+              <path d={path} fill={outline?'none':'currentColor'} stroke={outline?'currentColor':'none'} stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg> : symbol}
+        </span>
+        <span>{name}</span>
+      </li>)}
+  </ul>
+</section>}
+<style>
+  .profile-fields li { white-space:normal; min-width:0; overflow-wrap:anywhere; }
+  li > span:first-child { flex:none; text-align:center; max-width:2.5em; color:color-mix(in srgb,var(--field-color) 76%,var(--ink)); }
+  li img, li svg { display:block; width:22px; height:22px; object-fit:contain; }
+</style>

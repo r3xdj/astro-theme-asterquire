@@ -1,0 +1,13 @@
+{
+  "siteUrl": "https://example.org",
+  "base": "/",
+  "icon": "/asterquire.svg",
+  "contributions": "",
+  "giscus": {
+    "repo": "",
+    "repoId": "",
+    "categoryId": "",
+    "lang": "auto",
+    "mapping": "pathname"
+  }
+}

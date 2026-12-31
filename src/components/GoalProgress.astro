@@ -1,0 +1,5 @@
+---
+import { t } from '../lib/site';
+const { completed, total, title } = Astro.props as { completed: number; total: number; title: string };
+---
+<progress class="goal-progress" value={completed} max={total} aria-label={`${title} ${t.pgProgress}`}>{completed} / {total}</progress>

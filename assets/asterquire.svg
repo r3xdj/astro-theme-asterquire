@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Asterquire</title>
+  <defs><linearGradient id="ink" x2=".7" y2="1"><stop stop-color="#30294d"/><stop offset="1" stop-color="#675ba0"/></linearGradient></defs>
+  <rect width="64" height="64" rx="17" fill="url(#ink)"/>
+  <path d="M10 25q13 0 22 7 9-7 22-7v22q-12-1-22 5-10-6-22-5Z" stroke="#efedff" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 6q1 11 12 13-11 1-12 13-2-11-12-13 10-2 12-13Z" fill="#ffe5a7"/>
+  <path d="M32 32v19" stroke="#efedff" stroke-width="2.4"/><circle cx="47" cy="13" r="2" fill="#efedff"/>
+</svg>

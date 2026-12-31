@@ -1,0 +1,31 @@
+---
+import { t } from '../lib/site';
+import PostTags from './PostTags.astro';
+import {literary} from '../lib/library'
+import FragmentCard from './FragmentCard.astro';
+import { categoryName, categoryUrl, type Post } from '../lib/content';
+const { post, thumbnail = false, hidden = false, starColor } = Astro.props as { post: Post; thumbnail?: boolean; hidden?: boolean; starColor?: string };
+const category = post.categories[0];
+const fragment = category === 'Fragments' && !post.locked;
+const cover = thumbnail && !fragment ? post.cover : '';
+---
+<article class:list={['entry', { 'entry-with-cover': cover }]} hidden={hidden} data-fragment={fragment ? post.fragment : undefined} data-category={post.categories[0] ?? ''}
+  data-post-url={post.url} data-literary={literary(post)||undefined}
+  data-search={[post.title, post.description, post.work?.title, post.work?.creator, post.work?.label, ...post.categories,...(post.tags??[])].join(' ').toLowerCase()}>
+  <div class="entry-text">
+    <div class="entry-meta">
+      {starColor && <a class="entry-star" style={`--star-color:${starColor}`} href={`/map/#article=${encodeURIComponent(post.url)}`}
+        title={t.locate} aria-label={`${t.locate} · ${post.title}`}><span aria-hidden="true">✦</span></a>}
+      {post.pinned && <span style="color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:.26em"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2l8 8-2 2-2-1-5 5v4l-4-4-7 6 6-8-4-4h4l5-5-1-2Z"/></svg>{t.pinned}</span>}
+      {post.draft ? <span>{t.draft}</span> : <time datetime={post.date}>{post.date.replaceAll('-', '.')}</time>}
+      {category && <a href={categoryUrl([category])}>{categoryName(category)}</a>}
+    </div>
+    <PostTags tags={post.tags} />
+    <h3><a href={post.url}>{post.title}</a></h3>
+    {fragment && thumbnail ? <FragmentCard post={post} /> :
+      post.description && (!fragment || post.description !== post.title) && <p>{post.description}</p>}
+  </div>
+  {cover && <a class="entry-image" href={post.url} tabindex="-1" aria-hidden="true">
+    <img src={cover} alt="" loading="lazy" decoding="async" />
+  </a>}
+</article>

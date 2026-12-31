@@ -1,0 +1,24 @@
+---
+import { feature } from '../lib/appearance';
+import type { Heading } from '../lib/content';
+const { headings } = Astro.props as { headings: Heading[] };
+type Section = { level: number; number: string; childCount: number };
+const root: Section = { level: 0, number: '', childCount: 0 };
+const stack = [root];
+const entries = headings.map(heading => {
+  while (stack.length > 1 && stack.at(-1)!.level >= heading.level) stack.pop();
+  const parent = stack.at(-1)!;
+  const number = `${parent.number}${++parent.childCount}.`;
+  const depth = Math.min(3, stack.length - 1);
+  stack.push({ level: heading.level, number, childCount: 0 });
+  return { heading, number, depth };
+});
+---
+<ol class="toc-list" data-plain={!feature('tocNumbers') || undefined}>
+  {entries.map(({ heading, number, depth }) => <li style={`--depth:${depth}`}>
+    <a href={`#${encodeURIComponent(heading.id)}`} data-toc-id={heading.id}>
+      {feature('tocNumbers') && <span class="toc-number">{number}</span>}
+      <span class="toc-label" set:html={heading.labelHtml} />
+    </a>
+  </li>)}
+</ol>

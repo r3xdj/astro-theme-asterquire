@@ -1,0 +1,195 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { mkdtempSync, rmSync, cpSync, readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { tmpdir } from 'node:os'
+import { gunzipSync } from 'node:zlib'
+import { load } from 'cheerio/slim'
+import sharp from 'sharp'
+import { root, release, read, save, json, settings, checked } from '../scripts/installer.mjs'
+import { unlockHtml } from '../src/lib/protected-post.mjs'
+import { serviceSchema, services } from '../src/lib/services.mjs'
+import { resolveAuthor } from '../src/lib/author.ts'
+import { describeBadge } from '../src/lib/profile-icons.ts'
+
+const site = 'https://example.net'
+const base = '/journal/'
+const run = (cwd, args) => execFileSync(process.execPath, args, {
+  cwd, stdio:'pipe', windowsHide:true, encoding:'utf8', timeout:120_000,
+  env: {...process.env, SITE_URL:site, SITE_BASE:base, ASTRO_TELEMETRY_DISABLED:'1', BLOG_DEV_BUILD:'0', BLOG_PREVIEW_DRAFTS:'0'},
+})
+const create = (folder, ...flags) => JSON.parse(run(root, ['scripts/create.mjs',folder,...flags]))
+const manage = (folder, ...flags) => JSON.parse(run(folder, ['scripts/theme.mjs',...flags]))
+const get = (dir,file) => JSON.parse(readFileSync(path.join(dir,file),'utf8'))
+
+function workspace(t) {
+  const temp = path.resolve(process.env.RUNNER_TEMP || tmpdir())
+  assert(!temp.startsWith(root+path.sep) && temp !== root)
+  const dir = mkdtempSync(path.join(temp,'asterquire-'))
+  let done = false
+  function clean() {
+    if (done) return
+    assert.equal(path.dirname(dir), temp)
+    rmSync(dir,{force:true,recursive:true,maxRetries:5,retryDelay:250})
+    done = true
+  }
+  const signals = ['SIGINT','SIGTERM','SIGHUP']
+  const stop = () => { clean(); process.exit(1) }
+  for (const signal of signals) process.once(signal,stop)
+  process.once('exit',clean)
+  t.after(() => {
+    clean()
+    process.off('exit',clean)
+    for (const signal of signals) process.off(signal,stop)
+  })
+  return dir
+}
+
+test('paired locale catalogs and Studio contract', () => {
+  for (const prefix of ['','pages.','reading.']) {
+    const keys = lang => Object.keys(get(root,'src/lib/i18n/'+prefix+lang+'.json')).sort()
+    assert.deepEqual(keys('en'), keys('zh-TW'))
+  }
+  const pkg = get(root,'package.json')
+  assert.equal(pkg.version,pkg.asterquire.version)
+  assert.equal(pkg.asterquire.theme,1)
+  assert.equal(pkg.asterquire.format,1)
+  assert.equal(get(root,'package-lock.json').version,pkg.version)
+  for (const capability of ['articles','library','designer','site','services','theme-updates','profile-icons']) {
+    assert(pkg.asterquire.capabilities.includes(capability))
+  }
+  assert(!services.giscus.repo && !services.contributions)
+  assert(!get(root,'src/lib/presentation.json').statistics)
+  assert.equal(get(root,'src/lib/appearance.json').googleFonts,false)
+  assert(!serviceSchema.safeParse({...services,base:'/../'}).success)
+  assert(!serviceSchema.safeParse({...services,siteUrl:'file:///'}).success)
+  assert(!serviceSchema.safeParse({...services,giscus:{...services.giscus,repo:'a/b'}}).success)
+  const name = randomUUID()
+  assert.equal(resolveAuthor({}, {name}).penName,name)
+  assert.equal(describeBadge({name}).symbol,name[0])
+  assert.throws(()=>checked(root,'../package.json'))
+})
+
+test('theme update preserves user changes, blocks conflicts, and rolls back', t => {
+  const temp = workspace(t)
+  const dir = path.join(temp,'site')
+  const source = path.join(temp,'version')
+  const own = 'assets/custom.css'
+  const core = 'assets/site.css'
+  const first = create(dir,'--blank')
+  assert(manage(dir,'verify').verified > 100)
+  const css = read(dir,core)
+  const marker = randomUUID()
+  save(dir,own,'/* '+marker+' */')
+  const config = get(dir,'src/lib/services.json')
+  save(dir,'src/lib/services.json',json({...config,[marker]:true}))
+  assert.throws(()=>create(dir,'--blank'))
+  const { files } = release(root)
+  for (const name of [...files.keys(),...settings]) save(source,name,read(root,name))
+  const pkg = get(source,'package.json')
+  const nextVersion = first.version.replace(/(\d+)-/,(_,patch)=>String(Number(patch)+1)+'-')
+  pkg.version = pkg.asterquire.version = nextVersion
+  save(source,'package.json',json(pkg))
+  save(source,core,css+'\n')
+  save(source,own,'/* */')
+  save(dir,core,marker)
+  assert.deepEqual(manage(dir,'plan',source).conflicts,[core])
+  assert.throws(()=>manage(dir,'apply',source))
+  assert.equal(read(dir,core),marker)
+  save(dir,core,css)
+  const plan = manage(dir,'plan',source)
+  assert.equal(plan.to,nextVersion)
+  assert.deepEqual(plan.settings,[own])
+  assert.deepEqual(manage(dir,'apply',source),plan)
+  assert.equal(manage(dir,'verify').version,nextVersion)
+  assert.equal(manage(dir,'rollback').version,first.version)
+  assert.equal(read(dir,core),css)
+  assert.equal(get(dir,'src/lib/services.json')[marker],true)
+  assert(read(dir,own).includes(marker))
+  assert.equal(manage(dir,'verify').version,first.version)
+})
+
+function build(dir) {
+  run(dir,['scripts/prepare.mjs'])
+  run(dir,['node_modules/astro/bin/astro.mjs','build'])
+  return path.join(dir,'dist')
+}
+
+function verifyLinks(dist) {
+  for (const file of readdirSync(dist,{recursive:true}).filter(name=>name.endsWith('.html'))) {
+    const html = readFileSync(path.join(dist,file),'utf8')
+    const $ = load(html)
+    $('a[href], img[src], script[src], link[href]').each((_,el) => {
+      const address = el.attribs.href || el.attribs.src
+      if (!address?.startsWith('/')) return
+      assert(address.startsWith(base),file+' → '+address)
+      const url = decodeURIComponent(new URL(address,site).pathname).slice(base.length)
+      assert(existsSync(path.join(dist,url,url.endsWith('/') || !url ? 'index.html' : '')), file+' → '+address)
+    })
+  }
+}
+
+test('empty site → English publication, locked article, drafts and image integrity', async t => {
+  const temp = workspace(t)
+  const dir = path.join(temp,'site')
+  create(dir,'--blank')
+  // No npm network, sibling checkout, or cache writes to the source tree.
+  cpSync(path.join(root,'node_modules'),path.join(dir,'node_modules'),{
+    recursive:true,filter:name=>!['.astro','.vite','.cache'].includes(path.basename(name)),
+  })
+  const config = get(dir,'src/lib/site.json')
+  save(dir,'src/lib/site.json',json({...config, language:'en',tags:true}))
+  const dist = build(dir)
+  verifyLinks(dist)
+  assert.match(read(dist,'index.html'),/lang="en"/)
+  assert(!read(dist,'rss.xml').includes('<item>'))
+  assert(!existsSync(path.join(dist,'observatory')))
+  const token = () => 'x' + randomUUID().replaceAll('-','').slice(0,24)
+  const [slug, draft, locked, password, hidden, rawText] = Array.from({length:6},token)
+  const post = (...args) => run(dir,['scripts/post.mjs',...args])
+  post('draft',slug,slug)
+  post('publish',slug)
+  post('draft',draft,draft)
+  post('locked',locked,locked)
+  const lookup = (area,slug) => {
+    const folder = path.join(dir,'source',area)
+    return path.join(folder,readdirSync(folder,{recursive:true}).find(file=>file.endsWith(slug+'.md')))
+  }
+  const sealed = lookup('_protected',locked)
+  writeFileSync(sealed,readFileSync(sealed,'utf8')+'\n'+rawText)
+  save(dir,'source/_protected/.post-passwords.json',json({[locked]:password}))
+  const published = lookup('_posts',slug)
+  const original = readFileSync(published,'utf8')
+  writeFileSync(path.join(path.dirname(published),hidden+'.md'),original.replace('---','---\ndraft: true')+hidden)
+  writeFileSync(published,original.replace('categories: []','categories: [C++]\ntags: ['+slug+']'))
+  const pixels = await sharp({create:{width:600,height:60,channels:3,background:'white'}}).png({compressionLevel:0}).toBuffer()
+  const image = path.join(published.slice(0,-3),slug+'.png')
+  writeFileSync(image,pixels)
+  const appearance = get(dir,'src/lib/appearance.json')
+  save(dir,'src/lib/appearance.json',json({...appearance,images:{enabled:true,quality:70,maxWidth:320}}))
+  build(dir)
+  verifyLinks(dist)
+  assert(read(dist,'index.html').includes(base+slug+'/'))
+  assert(read(dist,'index.html').includes(base+'categories/C-plus-plus/'))
+  assert(read(dist,'tags/index.html').includes(slug))
+  assert(read(dist,'rss.xml').includes(site+base+slug+'/'))
+  assert(read(dist,'atom.xml').includes(site+base+slug+'/'))
+  assert(read(dist,'robots.txt').includes(site+base+'sitemap.xml'))
+  assert(!read(dist,'sitemap-0.xml').includes(locked))
+  assert.deepEqual(readFileSync(image),pixels)
+  assert.equal((await sharp(path.join(dist,slug,slug+'.png')).metadata()).width,320)
+  const [bundle] = readdirSync(path.join(dist,'_locked'))
+  const sealedPayload = get(dist,'_locked/'+bundle)
+  assert((await unlockHtml(sealedPayload,password)).includes(rawText))
+  await assert.rejects(unlockHtml(sealedPayload,token()))
+  for (const file of readdirSync(dist,{recursive:true,withFileTypes:true})) {
+    if (!file.isFile()) continue
+    const body = readFileSync(path.join(file.parentPath,file.name))
+    const bytes = body[0] === 0x1f && body[1] === 0x8b ? gunzipSync(body) : body
+    for (const value of [rawText,password,hidden,draft]) {
+      assert(!bytes.includes(value) && !file.name.includes(value),'Private content in '+file.name)
+    }
+  }
+})

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160" width="540">
+<rect width="360" height="160" rx="14" fill="#27284a"/>
+<g transform="translate(180 80)"><circle r="60" stroke="#afadda" fill="none"/>
+<circle transform="rotate(0)" cy="-60" r="5" fill="#ffcf88"/>
+<circle transform="rotate(30)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(60)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(90)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(120)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(150)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(180)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(210)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(240)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(270)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(300)" cy="-60" r="3" fill="#dedfff"/>
+<circle transform="rotate(330)" cy="-60" r="3" fill="#dedfff"/>
+<path d="M0-60V0L30-52" stroke="#ffcf88" fill="none"/><circle r="3" fill="#ffcf88"/></g></svg>

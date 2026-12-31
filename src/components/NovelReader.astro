@@ -1,0 +1,122 @@
+---
+import { t,locale,titleFor } from '../lib/site';
+import { bookChapters } from '../lib/fiction';
+import type { Post } from '../lib/content';
+import { volumeChapters,fontOf, type Volume } from '../lib/library';
+import BookExtras from './BookExtras.astro'
+import '@fontsource/lxgw-wenkai-tc/400.css'
+import './volume.css'
+import './story-sky.css';
+import './novel.css';
+const { post,volume } = Astro.props as {post: Post;volume?:Volume};
+const book=volume?.book;
+const chapters=volume?volumeChapters(volume):bookChapters(post);
+const serial=post.novel?.status==='serial';
+const short=chapters.length===1 && !serial;
+const story=post.description;
+const updated = 'updated' in post && typeof post.updated === 'string' ? post.updated : '';
+const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,34][i%5]]);
+---
+<main id="main" class="novel" data-season={book?.season} style={book?{'--cloth':book.color,'--book-serif':fontOf(book)}:undefined} data-pagefind-ignore={book?'all':undefined} data-novel={post.url?post.slug:'preview/'+post.slug} data-pagefind-body={book?undefined:true} data-pagefind-filter={book?undefined:"kind:article"}>
+  <section class="novel-cover" id="cover" aria-labelledby="novel-title" data-pagefind-filter="visibility:public">
+    {post.cover && <img class="novel-landscape" src={post.cover} alt="" fetchpriority="high"/>}
+    {chapters[0].light==='rain' && <div class="novel-rain" aria-hidden="true"></div>}
+    <div class="novel-intro">
+      <div class="novel-eyebrow"><a href="/library/">{titleFor('library')}</a><i></i>{book?book.author+'　·　'+(serial?t.rGrowing:t.rComplete):serial?t.rSerial:short?t.rShortStory:t.rFinished}</div>
+      <h1 id="novel-title">{post.title}</h1>
+      <p class="novel-deck">{story}</p>
+      <div class="novel-facts">{book?chapters.length+' '+(chapters.length===1?t.rPiece:t.rPieces)+'　 ·　':short?'':(serial?t.rUpTo:t.rTotal)+chapters.length+(locale==='en'?'':' '+t.rStoryChapter)+'　 ·　'}{post.words.toLocaleString(locale)} {t.rWord}　 ·　{t.rTime.replace('%',String(post.minutes))}</div>
+      {updated && <span class="article-updated">{t.rUpdated} <time datetime={updated.replace(' ', 'T')}>{updated.slice(0,10).replaceAll('-', '.')}</time></span>}
+      <div class="novel-actions" data-pagefind-ignore>
+        <a href="#chapter-1" class="open-story"><span>{t.rStart}</span><span aria-hidden="true">→</span></a>
+        <button class="show-index">{t.rBookmarks}</button>
+        {book&&<a class="front-pages" href="#volume-intro">{t.rIntro}</a>}
+      </div>
+    </div>
+    {!book && chapters.length>1 && chapters.length<=7 && <nav class="chapter-sky" aria-label={t.rStoryMap} data-pagefind-ignore>
+      <svg viewBox="0 0 100 65" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" points={points.map(v=>v.join(',')).join(' ')} />
+      </svg>
+      {chapters.map((c,i) => <a href={'#chapter-'+(i+1)} style={`--cx:${points[i][0]}%;--cy:${points[i][1]}px`}>
+        <span class="star-node" aria-hidden="true">✦</span>
+        <span class="chapter-num">{c.number}</span><span class="chapter-name">{c.title}</span>
+      </a>)}
+    </nav>}
+  </section>
+  <article class="novel-paper" aria-label={book?t.rCollectionText:t.rNovelText}>
+    <div class="book-sky" aria-hidden="true" data-pagefind-ignore>
+      {post.cover && <img class="sky-photo" src={post.cover} alt=""/>}
+      <div class="weather rain"></div><div class="weather night"></div>
+      <div class="weather dawn"></div><div class="weather dusk"></div>
+      <div class="veil"></div><div class="haze"></div>
+    </div>
+    <div class="reader-bar" data-pagefind-ignore>
+      <div class="reader-tools">
+        <a href="#cover" class="to-cover" aria-label={t.rCover}>↑ <span>{t.rCover}</span></a>
+        <button class="show-index" aria-haspopup="dialog" aria-label={t.rIndex}>☰<span>　{t.rIndex}</span></button>
+        <output class="story-progress" aria-live="off">0%</output>
+        <button class="toggle-mark" aria-label={t.rBookmark} title={t.rBookmark} aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h14v18l-7-4-7 4Z" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="light-toggle" aria-label={t.rToggle} title={t.rToggle}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 14.4 9.6 22 12 14.4 14.4 12 22 9.6 14.4 2 12 9.6 9.6Z" stroke-linejoin="round"/></svg></button>
+        <button class="reader-style" aria-haspopup="dialog" aria-label={t.rSettings}>Aa</button>
+      </div>
+      <div class="novel-line"></div>
+    </div>
+    <div class="story-pages">
+      {book && <div class="volume-intro" id="volume-intro">
+        {book.dedication && <blockquote>{book.dedication}</blockquote>}
+        {book.preface && <details open><summary>{t.rPreface}</summary><p>{book.preface}</p></details>}
+        <div class="volume-parts">{volume!.items.map(({section,work},i)=><>
+          {section!==volume!.items[i-1]?.section && <h3>{section}</h3>}
+          <a href={'#chapter-'+(i+1)}>{String(i+1).padStart(2,'0')}　{work.title}</a>
+        </>)}</div>
+      </div>}
+      {chapters.map((c,i) => <section class="novel-chapter" data-work={volume?.items[i].work.slug} data-format={volume?.items[i].work.fragment} id={'chapter-'+(i+1)}>
+        <div class="scene" data-light={c.light}>
+
+          <div class="story-number" data-pagefind-ignore>{book?volume!.items[i].section+'　·　'+c.number:short?'SHORT STORY':'CHAPTER　'+c.number}</div>
+          <h2 tabindex="-1">{c.title}</h2>
+        </div>
+        {volume?.items[i].work.cover && <img class="work-plate" src={volume.items[i].work.cover} alt="" loading="lazy"/>}
+        <div class="chapter-copy" set:html={c.body} />
+        {volume && <div class="volume-byline">{volume.items[i].work.url?<a href={volume.items[i].work.url}>{t.rOriginal} ↗</a>:<small>{t.rExclusive}</small>}<span>{volume.items[i].work.writtenAt?.slice(0,10)}　{volume.items[i].work.signature ?? book!.author}</span></div>}
+        <div class="story-stop" data-pagefind-ignore><button class="read-switch" data-idx={i}>{t.rReadMark}</button></div>
+      </section>)}
+      <div class="story-end" data-pagefind-ignore>
+        {book?.afterword && <details><summary>{t.rAfterword}</summary><p>{book.afterword}</p></details>}
+        {book?.back && <img class="back-plate" src={book.back} alt={t.rBackCover} loading="lazy"/>}
+        <small>《{post.title}》 · {serial?t.rToContinue:t.rEnd}</small>
+        {serial && post.novel?.next && <p>{t.rNextIssue}　{post.novel.next}</p>}
+        <a href="/library/">{t.rLibrary} →</a>
+      </div>
+      {!volume && post.url && <BookExtras post={post}/>}
+      <div class="reader-turn" data-pagefind-ignore>
+        <a class="story-prev" href="#cover">← {t.rCover}</a>
+        <a class="story-next" href="#cover">{t.rReturnCover} ↑</a>
+      </div>
+    </div>
+  </article>
+  <dialog class="reader-dialog" data-pagefind-ignore>
+    <form method="dialog"><strong>{t.rTOC}</strong><button aria-label={t.rClose}>×</button></form>
+    <div class="reader-index">
+      {chapters.map((c,i)=><div class="chapter-row"><a href={'#chapter-'+(i+1)}><span>{c.number}</span>{volume?volume.items[i].section+'　':''}{c.title}</a><button class="read-switch" data-idx={i}>{t.rUnread}</button></div>)}
+      {serial && <p>{t.rSerial}　{post.novel?.next}</p>}
+      <h3>{t.rMyBookmarks}</h3><div class="mark-list"></div>
+    </div>
+    <div class="reader-options" hidden>
+      <label>{t.rAmbience}<select id="light-mode"><option value="on">{t.rFollowChapter}</option><option value="still">{t.rStill}</option><option value="off">{t.rPlain}</option></select></label>
+      <label>{t.rStrength} <output id="strength-value" for="story-strength"></output><input type="range" min="10" max="100" step="5" id="story-strength" value="85"/></label>
+      <label>{t.rMode}<select id="story-mode"><option value="parts">{t.rByChapter}</option><option value="full">{t.rFull}</option></select></label>
+      <label>{t.rSize}<input type="range" min="16" max="27" id="story-size" value="20"/></label>
+      <label>{t.rSpacing}<input type="range" min="1.6" max="2.6" step="0.1" id="story-leading" value="2.1"/></label>
+      <label>{t.rPaper}<select id="story-paper"><option value="auto">{t.rAuto}</option><option value="night">{t.rNight}</option><option value="ivory">{t.rIvory}</option></select></label>
+      <button class="reset-reader">{t.rReset}</button><button class="finish-reader">{t.rFinish}</button>
+    </div>
+  </dialog>
+  <output role="status" class="reader-status" hidden></output>
+</main>
+<script>
+  import '../lib/seasons';
+  import '../lib/novel-reader';
+</script>

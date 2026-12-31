@@ -1,0 +1,11 @@
+---
+import { titleFor } from '../../../lib/site'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import NovelReader from '../../../components/NovelReader.astro'
+import {library,asPost,type Volume} from '../../../lib/library'
+export async function getStaticPaths(){return (await library()).volumes.map(volume=>({params:{id:volume.book.id},props:{volume}}))}
+const {volume}=Astro.props as {volume:Volume}
+---
+<BaseLayout title={volume.book.title+'・'+titleFor('library')} section="/library/" description={volume.book.subtitle} noindex>
+<NovelReader post={asPost(volume)} volume={volume}/>
+</BaseLayout>

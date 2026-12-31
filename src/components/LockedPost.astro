@@ -1,0 +1,125 @@
+---
+import { t } from '../lib/site';
+const { payloadUrl, prompt, stickyId } = Astro.props as { payloadUrl: string; prompt?: string; stickyId?: string };
+const inputId = stickyId ? 'password-' + stickyId : 'post-password';
+---
+<div class="locked-post" data-locked-post={payloadUrl} data-sticky={stickyId}>
+  <form class="locked-post-form">
+    {prompt && <p>{prompt}</p>}
+    <label for={inputId}>{stickyId ? t.rStickyPassword : t.rPassword}</label>
+    <div class="locked-post-input">
+      <input id={inputId} type="password" autocomplete="off" required />
+      <button type="submit" disabled>{t.rUnlock}</button>
+    </div>
+    <p class="locked-post-status" role="status"></p>
+    <noscript>{t.rEnable}</noscript>
+  </form>
+  {stickyId && <button class="relock" type="button" hidden>{t.rRelock}</button>}
+  <article class="prose" tabindex="-1" data-unlocked-body hidden></article>
+</div>
+<style>
+  .locked-post-form {
+    padding: clamp(16px, 4vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .locked-post-form label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .locked-post-input { display: flex; flex-wrap: wrap; gap: 8px; }
+  .locked-post-input :is(input, button) {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .locked-post-input input { width: min(100%, 20rem); }
+  .locked-post-input button { background: var(--accent-soft); }
+  .locked-post-status { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .locked-post-status:empty { display: none; }
+  [data-sticky] .locked-post-form { background:transparent; padding:0; border:0; }
+  [data-sticky] .locked-post-input { flex-wrap:nowrap; }
+  [data-sticky] .locked-post-input input { min-width:0; flex:1; }
+  [data-sticky] .locked-post-input button { flex:none; }
+  [data-sticky] .prose { margin:0; padding:0; font-size:1rem; max-width:100%; overflow:auto; }
+  .relock { color:var(--accent); font:inherit; cursor:pointer; background:none; padding:.2em 0; border:none; }
+  [hidden] {display:none!important}
+</style>
+<script>
+  import { reading as r } from '../lib/reader-language';
+  import { unlockHtml } from '../lib/protected-post.mjs';
+
+  function setupLock(container: HTMLElement) {
+  const form = container?.querySelector('form');
+  const input = form?.querySelector('input');
+  const button = form?.querySelector('button');
+  const status = form?.querySelector<HTMLElement>('[role="status"]');
+  const content = container?.querySelector<HTMLElement>('[data-unlocked-body]');
+
+  if (container?.dataset.lockedPost && form && input && button && status && content) {
+    if (!window.crypto?.subtle) {
+      status.textContent = r.rSecure;
+    } else {
+      const payloadUrl = container.dataset.lockedPost;
+      const relock = container.querySelector<HTMLButtonElement>('.relock');
+      let generation = 0;
+      function closeNote() {
+        generation++;
+        content!.replaceChildren();
+        content!.hidden = true;
+        form!.hidden = false;
+        input!.value = '';
+        status!.textContent = '';
+        button!.disabled = false;
+        if (relock) relock.hidden = true;
+      }
+      if (relock) {
+        relock.addEventListener('click', () => { closeNote(); input.focus(); });
+        container.addEventListener('relock', closeNote);
+        window.addEventListener('pagehide', closeNote);
+      }
+      let payload: { salt: string; iv: string; ciphertext: string } | undefined;
+      button.disabled = false;
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const request = generation;
+        const password = input.value;
+        button.disabled = true;
+        status.textContent = r.rUnlocking;
+        try {
+          if (!payload) {
+            const response = await fetch(payloadUrl);
+            if (!response.ok) throw new Error('Protected content unavailable');
+            payload = await response.json();
+          }
+          const html = await unlockHtml(payload, password);
+          if (request !== generation) return;
+          content.innerHTML = html;
+          if (relock) relock.hidden = false;
+          input.value = '';
+          form.hidden = true;
+          content.hidden = false;
+          content.dispatchEvent(new Event('article-unlocked', { bubbles: true }));
+          content.focus();
+          if (location.hash) {
+            const id = location.hash.slice(1);
+            let decoded = id;
+            try { decoded = decodeURIComponent(id); } catch {}
+            const target = [...content.querySelectorAll<HTMLElement>('[id]')]
+              .find(el => el.id.toLowerCase() === decoded.toLowerCase());
+            target?.scrollIntoView({block:'start'});
+          }
+        } catch {
+          if (request !== generation) return;
+          status.textContent = relock ? r.rStickyFailed : r.rFailed;
+          input.select();
+        } finally {
+          if (request === generation) button.disabled = false;
+        }
+      });
+    }
+  }
+  }
+  document.querySelectorAll<HTMLElement>('[data-locked-post]').forEach(setupLock);
+</script>

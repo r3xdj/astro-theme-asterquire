@@ -1,0 +1,26 @@
+---
+import { titleFor } from '../../lib/site';
+import DesignerPage from '../../components/DesignerPage.astro';
+import { copy } from '../../lib/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleLibrary from '../../components/ArticleLibrary.astro';
+import { archivePageSize, articlePages } from '../../lib/article-pagination';
+import { getPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return [{ params: { page: undefined }, props: { page: 1 } },
+    ...articlePages((await getPosts()).length, archivePageSize).slice(1)
+      .map(page => ({ params: { page: `page/${page}` }, props: { page } })),
+  ];
+}
+
+const { page } = Astro.props;
+---
+<BaseLayout title={page === 1 ? titleFor('archives') : `${titleFor('archives')} · ${page}`} section="/archives/">
+  <main id="main" class="interior-main archive-main" data-pagefind-ignore={page > 1 ? 'all' : undefined}>
+    <DesignerPage page="archives">
+      <Fragment slot="heading"><header class="interior-head"><h1>{titleFor('archives')}</h1>{copy.archives.text&&<p>{copy.archives.text}</p>}</header></Fragment>
+      <Fragment slot="content"><ArticleLibrary showHeading={false} page={page} pageSize={archivePageSize} base="/archives/" /></Fragment>
+    </DesignerPage>
+  </main>
+</BaseLayout>

@@ -1,0 +1,16 @@
+{
+  "$schema": "./site.schema.json",
+  "language": "zh-TW",
+  "tags": false,
+  "homePageSize": 8,
+  "archivePageSize": 10,
+  "titles": {},
+  "homeTitle": "",
+  "hero": "",
+  "subtitle": "Notes from a quiet observatory",
+  "description": "Asterquire · 星空下的閱讀與寫作。",
+  "feedLanguage": "",
+  "feedTitle": "",
+  "feedDescription": "",
+  "feedAuthor": ""
+}

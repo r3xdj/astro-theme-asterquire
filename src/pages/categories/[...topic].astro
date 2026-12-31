@@ -1,0 +1,9 @@
+---
+import TopicPage from '../../components/TopicPage.astro';
+import { getCategories } from '../../lib/content';
+export async function getStaticPaths() {
+  return [{ params: { topic: undefined }, props: {} },
+    ...(await getCategories()).map(topic => ({ params: { topic: topic.path }, props: { topic } }))];
+}
+---
+<TopicPage topic={Astro.props.topic} />

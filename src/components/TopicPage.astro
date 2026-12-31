@@ -1,0 +1,39 @@
+---
+import { copy, locale, t, titleFor } from '../lib/site';
+import { pageCount } from '../lib/i18n/pages-count';
+import DesignerPage from './DesignerPage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FictionShelf from './FictionShelf.astro';
+import PostRow from './PostRow.astro';
+import { categoryName, categoryUrl, getCategories, type Topic } from '../lib/content';
+const { topic } = Astro.props as { topic?: Topic };
+const topics = topic ? [] : await getCategories();
+const intro=(topic?copy.topic:copy.categories).text
+const topLevel = topics.filter(item => item.names.length === 1);
+---
+<BaseLayout categories={topic?.names} title={topic ? categoryName(topic.name) : titleFor('categories')} section={topic?.path && topic.names.length===1 && topic.name==='Fiction' ? topic.url : '/categories/'}>
+  {topic?.name === 'Fiction' && topic.names.length === 1 ? <FictionShelf posts={topic.posts} /> : <main id="main" class="interior-main">
+    <DesignerPage page="categories">
+      <Fragment slot="heading"><header class="interior-head">
+      {topic && <div class="breadcrumbs"><a href="/categories/">{titleFor('categories')}</a>
+        {topic.names.slice(0, -1).map((name, index) => <><span aria-hidden="true"> / </span>
+          <a href={categoryUrl(topic.names.slice(0, index + 1))}>{categoryName(name)}</a></>)}
+      </div>}
+      <h1>{topic ? categoryName(topic.name) : titleFor('categories')}</h1>
+      {intro&&<p>{intro}</p>}
+      {topic?.names[0]==='Fragments' && <a href="/stickies/">{t.pgNotesLink} ↗</a>}
+      <p>
+        {topic ? pageCount(topic.posts.length,'posts',locale) : pageCount(topics.length,'groups',locale)}
+      </p>
+    </header></Fragment>
+      <Fragment slot="content">{topic ? <section aria-label={t.articles}>{topic.posts.map(post => <PostRow post={post} thumbnail />)}</section> :
+      <div class="category-index">
+        {topLevel.map(root => <section>
+          <h2><a href={root.url}>{categoryName(root.name)}</a><span>{pageCount(root.posts.length,'posts',locale)}</span></h2>
+          <ul>{topics.filter(item => item.names.length > 1 && item.names[0] === root.name).map(item =>
+            <li style={`--depth:${item.names.length - 2}`}><a href={item.url}>{item.name}</a><span>{item.posts.length}</span></li>)}</ul>
+        </section>)}
+      </div>}</Fragment>
+    </DesignerPage>
+  </main>}
+</BaseLayout>

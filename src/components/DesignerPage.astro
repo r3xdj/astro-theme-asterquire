@@ -1,0 +1,29 @@
+---
+import { design } from '../lib/appearance'
+import { layoutCSS } from '../lib/box-layout'
+import { defaultSections, type DesignPage, type DesignBlock } from '../lib/appearance-schema'
+import DesignerBlock from './DesignerBlock.astro'
+const { page } = Astro.props as { page: DesignPage }
+const layout=design.designer?.pages?.[page]
+const studio=import.meta.env.DEV && process.env.ASTERQUIRE_DESIGN==='1'
+const defaults: DesignBlock[] = defaultSections(page)
+const content: Record<string,string>={}
+for(const section of defaults) {
+  if(Astro.slots.has(section.id))content[section.id]=await Astro.slots.render(section.id)
+}
+const active=!!layout || studio
+const lanes=['main','sidebar'] as const
+const shown=(block:DesignBlock)=>studio || !block.hidden || block.phone?.hidden === false
+const css = layout ? layoutCSS(layout, false, false) + layoutCSS(layout, true, false) : ''
+---
+{css && <style is:inline data-design-placement set:html={css} />}
+{!active ? defaults.map(b=><Fragment set:html={content[b.id] || ''}/>) :
+  <div class="design-page" data-boxed={!!css || undefined} data-design-page={page} data-sidebar={layout?.side||'right'}>
+    {lanes.map(lane=><div class="design-lane" data-lane={lane}>
+      {(layout?.[lane]??(lane==='main'?defaults:[])).filter(shown).map(b=>
+        b.kind==='section' ?
+        <div class="design-native" data-design-block={b.id} hidden={b.hidden && b.phone?.hidden !== false}>{b.title&&<h2 class="design-kicker">{b.title}</h2>}<Fragment set:html={content[b.id] || ''}/></div> :
+        <DesignerBlock block={b}/>)}
+    </div>)}
+  </div>
+}

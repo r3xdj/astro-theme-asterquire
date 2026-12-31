@@ -1,0 +1,15 @@
+---
+import { t } from '../../../lib/site'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import NovelReader from '../../../components/NovelReader.astro'
+import { manuscripts } from '../../../lib/library'
+
+export async function getStaticPaths(){
+ if(!import.meta.env.DEV || process.env.ASTERQUIRE_LIBRARY!=='1')return []
+ return (await manuscripts()).map(post=>({params:{slug:post.slug},props:{post}}))
+}
+const {post}=Astro.props
+---
+<BaseLayout title={post.title+' · '+t.rStudioOnly} section="/library/" noindex>
+ <NovelReader post={post}/>
+</BaseLayout>

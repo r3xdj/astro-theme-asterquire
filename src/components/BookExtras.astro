@@ -1,0 +1,48 @@
+---
+import { t } from '../lib/site'
+import {library,workNote,passages} from '../lib/library'
+import type { Post } from '../lib/content'
+const {post}=Astro.props as {post:Post}
+const note=workNote(post.slug)
+const quotes=passages(post)
+const {volumes}=await library()
+const books=volumes.filter(v=>v.items.some(x=>x.work.slug===post.slug))
+---
+{(books.length||note?.note||quotes.length)? <aside class="in-books" data-pagefind-ignore>
+ {note?.note&&<details><summary>{t.rNotes}　<time>{note.date}</time></summary><p>{note.note}</p></details>}
+ {quotes.map((q,i)=><span hidden data-quote={q} id={'excerpt-'+(i+1)}></span>)}
+ {books.map(({items,book,url})=>{
+   const i=items.findIndex(x=>x.work.slug===post.slug)
+   const link=(pos:number)=>items[pos].work.url||url+'#chapter-'+(pos+1)
+   return <section>
+     <a href={url}>{t.rInCollection.replace('%',()=>book.title)}</a>
+     <small>{items[i].section}　·　{ i+1 } / {items.length}</small>
+     <div>{i>0&&<a href={link(i-1)}>← {items[i-1].work.title}</a>}<a href={url+'#chapter-'+(i+1)}>{t.rReadInside}</a>{i+1<items.length&&<a href={link(i+1)}>{items[i+1].work.title} →</a>}</div>
+   </section>
+ })}
+</aside>:null}
+<style>
+.in-books{width:min(92%,730px);margin:auto;color:inherit;position:relative}
+.in-books section,.in-books details{border-top:1px solid currentColor;padding:24px 0;line-height:1.9}
+.in-books section div{display:flex;flex-wrap:wrap;gap:1.2em;font-size:.9rem}
+.in-books small{display:block;opacity:.8}
+.in-books p{white-space:pre-line}
+</style>
+<script>
+function locate(){
+ const target=document.querySelector<HTMLElement>('[data-quote][id="'+(/^#excerpt-\d+$/.test(location.hash)?location.hash.slice(1):'')+'"]')
+ if(!target)return
+ const normalize=(s:string)=>s.replace(/\s/g,'')
+ const q=normalize(target.dataset.quote||'')
+ const lines=Array.from(document.querySelectorAll<HTMLElement>('#article-content p, .chapter-copy p'))
+ let start=normalize(lines.map(p=>p.textContent).join('')).indexOf(q)
+ if(start<0)return
+ const line=lines.find(p=>(start-=normalize(p.textContent||'').length)<0)
+ if(!line)return
+ const chapter=line.closest('.novel-chapter')
+ if(chapter?.hasAttribute('hidden'))document.querySelector<HTMLAnchorElement>('.reader-index [href="#'+chapter.id+'"]')?.click()
+ requestAnimationFrame(()=>{line.scrollIntoView({block:'center'});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)line.animate([{background:'transparent'},{background:'rgba(210,163,91,.32)'},{background:'transparent'}],{duration:3400})})
+}
+window.addEventListener('load',locate)
+window.addEventListener('hashchange',locate)
+</script>

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Asterquire · Website",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "zh-TW",
+        "en"
+      ],
+      "default": "zh-TW",
+      "description": "介面與預設頁名。其他內容保留原文。"
+    },
+    "tags": {
+      "type": "boolean",
+      "default": false,
+      "description": "啟用公開文章標籤與 /tags/ 入口。"
+    },
+    "homePageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 8
+    },
+    "archivePageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 10
+    },
+    "titles": {
+      "type": "object",
+      "description": "留空沿用頁面原稿或網站語言",
+      "properties": {
+        "articles": {
+          "$ref": "#/$defs/title"
+        },
+        "map": {
+          "$ref": "#/$defs/title"
+        },
+        "library": {
+          "$ref": "#/$defs/title"
+        },
+        "categories": {
+          "$ref": "#/$defs/title"
+        },
+        "archives": {
+          "$ref": "#/$defs/title"
+        },
+        "tags": {
+          "$ref": "#/$defs/title"
+        },
+        "projects": {
+          "$ref": "#/$defs/title"
+        },
+        "goals": {
+          "$ref": "#/$defs/title"
+        },
+        "resources": {
+          "$ref": "#/$defs/title"
+        },
+        "about": {
+          "$ref": "#/$defs/title"
+        },
+        "links": {
+          "$ref": "#/$defs/title"
+        },
+        "stickies": {
+          "$ref": "#/$defs/title"
+        },
+        "missing": {
+          "$ref": "#/$defs/title"
+        },
+        "novels": {
+          "$ref": "#/$defs/title"
+        },
+        "experience": {
+          "$ref": "#/$defs/title"
+        },
+        "fields": {
+          "$ref": "#/$defs/title"
+        },
+        "skills": {
+          "$ref": "#/$defs/title"
+        },
+        "contributions": {
+          "$ref": "#/$defs/title"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/title"
+      }
+    },
+    "homeTitle": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "hero": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "feedTitle": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "feedDescription": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "feedAuthor": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "feedLanguage": {
+      "type": "string",
+      "pattern": "^(?:[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*)?$",
+      "description": "留空沿用網站語言"
+    }
+  },
+  "$defs": {
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    }
+  }
+}

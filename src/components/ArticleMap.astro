@@ -1,0 +1,67 @@
+---
+import { copy, t, titleFor } from '../lib/site';
+import { categoryName, categoryUrl, getPosts } from '../lib/content';
+import { knowledgeWorld } from '../lib/note-world';
+const topicLabel = (topic: string) => topic === '未分類' ? t.pgUncategorized : categoryName(topic);
+const relationLabels = { '上一篇': t.pgMapPrev, '下一篇': t.pgMapNext, '引用': t.pgMapRef, '被引用': t.pgMapBy };
+const { width, height, root, nodes, edges, branches } = knowledgeWorld(await getPosts());
+---
+  <main id="main" class="article-world-page">
+    <div class="stardust" aria-hidden="true"></div>
+    <header class="world-heading">
+      <h1>{titleFor('map')}</h1>
+      <p id="map-help">{copy.map.text} <span class="map-help-mouse">{copy.mouse.text}</span><span class="map-help-touch">{copy.touch.text}</span></p>
+      <div class="trail-key"><span>{t.categories}</span><span>{t.pgMapSeries}</span><span>{t.pgMapRef}</span></div>
+      <div class="world-controls" hidden>
+        <button type="button" data-zoom="out" aria-label={t.pgZoomOut}>−</button>
+        <button type="button" data-zoom="center">{t.pgMapReset}</button>
+        <button type="button" data-zoom="in" aria-label={t.pgZoomIn}>+</button>
+      </div>
+    </header>
+    <ul class="world-legend" aria-label={t.pgMapGroups}>
+      {branches.map(({ topic, color }) => <li style={`--topic-color:${color}`}>
+        <button type="button" data-constellation={topic} aria-pressed="false">{topicLabel(topic)}</button>
+      </li>)}
+    </ul>
+    <div class="world-viewport" tabindex="0" role="region" aria-label={t.pgMapViewport} aria-describedby="map-help">
+      <div class="world-board" style={`--world-width:${width}px;--world-height:${height}px`}>
+        <span class="world-traveller" aria-hidden="true" hidden></span>
+        <svg class="world-trails" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+          {edges.map(({ from, to, path, color, constellation, forward, backward }) => <path data-sky-group={constellation} d={path} pathLength="1" data-from={from} data-to={to}
+            data-relation={forward.length ? (forward.includes('上一篇') || forward.includes('下一篇') ? 'series' : 'reference') : undefined}
+            data-forward={forward.map(key => relationLabels[key]).join(' · ') || undefined} data-backward={backward.map(key => relationLabels[key]).join(' · ') || undefined}
+            style={`--topic-color:${color}`} />)}
+        </svg>
+        <button type="button" class="world-compass" aria-label={t.pgMapCompass} title={t.pgMapRandom} disabled
+          data-map-node={root.id} data-x={root.x} data-y={root.y}
+          style={`--map-x:${root.x}px;--map-y:${root.y}px`}>
+          <span aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M1 16 13 13 16 1 19 13 31 16 19 19 16 31 13 19Z" fill="currentColor" opacity=".48" />
+              <path d="M16 3 22 16 16 29 10 16Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M16 3 22 16H10Z" fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        {nodes.map(({ id, post, topic, x, y, color, primary, constellation, categories }) => post ? (
+          <a class="world-article" href={post.url} aria-label={post.title} draggable="false"
+            style={`--map-x:${x}px;--map-y:${y}px;--topic-color:${color}`}
+            data-sky-group={constellation} data-map-node={id} data-x={x} data-y={y}>
+            <span class="world-dot" aria-hidden="true"></span>
+            <span class="world-title" data-read-again={t.pgReadAgain}>
+              <small><span>{post.series || post.categories.map(categoryName).join(' / ') || topicLabel(topic)}</span>{post.date && <time datetime={post.date}>{post.date}</time>}</small>
+              <strong>{post.title}</strong>
+            </span>
+          </a>
+        ) : (
+          <a class="world-junction" href={categories?.length ? categoryUrl(categories) : '/categories/'} draggable="false"
+            aria-label={`${t.categories} ${(categories || []).map(categoryName).join(' / ') || topicLabel(topic)}`}
+            title={`${topicLabel(topic)} · ${t.pgMapHelp}`} data-sky-group={constellation} data-map-node={id} data-x={x} data-y={y} data-map-primary={primary || undefined}
+            style={`--map-x:${x}px;--map-y:${y}px;--topic-color:${color}`}>{topicLabel(topic)}</a>
+        ))}
+      </div>
+    </div>
+    <nav class="star-neighbours" aria-label={t.pgRelated} hidden></nav>
+    <p class="world-status" data-map-status role="status"></p>
+
+  </main>

@@ -1,0 +1,39 @@
+---
+import { t, titleFor } from '../lib/site';
+import { getEntry, render } from 'astro:content';
+import DirectoryLayout from '../components/DirectoryLayout.astro';
+import GoalProgress from '../components/GoalProgress.astro';
+import TopicTags from '../components/TopicTags.astro';
+
+const page = await getEntry('pages', 'goals');
+const { Content } = await render(page);
+const { data: { groups } } = await getEntry('goals', 'goals');
+---
+<DirectoryLayout slug="goals" title={titleFor('goals', page.data.title)} groups={groups}>
+  {page.body?.trim() && <Content slot="intro" />}
+  {groups.map(group => <section class="directory-group" aria-labelledby={group.id}>
+    <h2 id={group.id}>{group.title}</h2>
+    {group.items.map(goal => {
+      const progress = goal.tasks?.length ? goal.tasks.reduce((sum, task) => ({
+        completed: sum.completed + task.completed, total: sum.total + task.total,
+      }), { completed: 0, total: 0 }) : goal.progress;
+      return <article class="project-card">
+        <div class="project-title">
+          <span class="project-category">{goal.period}</span>
+          <h3 class="project-name">{goal.title}{progress && ` (${progress.completed} / ${progress.total})`} <TopicTags tags={goal.tags} /></h3>
+          <span class:list={['project-badge', goal.achieved ? 'badge-done' : 'badge-wip']}>{goal.status}</span>
+        </div>
+        {progress && <GoalProgress title={goal.title} {...progress} />}
+        {goal.tasks && goal.tasks.length > 0 && <details>
+          <summary>{t.pgSubgoals}</summary>
+          <ul class="project-links">
+            {goal.tasks.map(task => <li class="sub-task-container">
+              <span class="sub-task-name">{task.title} ({task.completed} / {task.total})</span>
+              <GoalProgress {...task} />
+            </li>)}
+          </ul>
+        </details>}
+      </article>;
+    })}
+  </section>)}
+</DirectoryLayout>

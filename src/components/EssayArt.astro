@@ -1,0 +1,20 @@
+---
+interface Props { src: string; full?: boolean }
+const { src, full = false } = Astro.props;
+---
+<div class:list={['essay-art', { full }]}>
+  <img src={src} loading="lazy" decoding="async" alt="" />
+</div>
+<style>
+  .essay-art {
+    position:relative; aspect-ratio:3.4; max-height:220px; overflow:hidden;
+    border-radius:12px; mask-image:linear-gradient(black 76%,transparent);
+  }
+  .essay-art.full { aspect-ratio:2.6; max-height:340px; margin-bottom:1em; }
+  .essay-art > img {
+    position:absolute; inset:0; width:100%; height:100%; margin:0; object-fit:cover;
+  }
+  @media(max-width:600px) {
+    .essay-art, .essay-art.full { aspect-ratio:2; }
+  }
+</style>

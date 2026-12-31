@@ -1,0 +1,15 @@
+---
+import { locale, t, titleFor } from '../../lib/site';
+export function getStaticPaths() {
+  return ['series', 'knowledge'].map(mode => ({params:{mode}}));
+}
+---
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{titleFor('map')}</title>
+    <script is:inline>location.replace('../' + location.search + location.hash);</script>
+  </head>
+  <body><a href="/map/">{t.pgNavMap}</a></body>
+</html>

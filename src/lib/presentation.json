@@ -1,0 +1,23 @@
+{
+  "brand": "星冊 · Asterquire",
+  "footer": "© 星冊",
+  "theme": "system",
+  "sky": "animated",
+  "articleLink": "閱讀文章",
+  "mapLink": "探索文章地圖",
+  "fragmentsLink": "讀碎片",
+  "libraryLink": "逛文庫",
+  "sidebar": "right",
+  "statistics": false,
+  "shelf": true,
+  "board": true,
+  "autoplay": true,
+  "seconds": 12,
+  "desktopSize": 19,
+  "mobileSize": 18,
+  "lineHeight": 2,
+  "tracking": 4.5,
+  "paragraphGap": 1.16,
+  "articleWidth": 1050,
+  "contentsWidth": 285
+}

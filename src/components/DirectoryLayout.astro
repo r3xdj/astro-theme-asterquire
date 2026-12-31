@@ -1,0 +1,28 @@
+---
+import { t } from '../lib/site';
+import DesignerPage from './DesignerPage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GiscusComments from './GiscusComments.astro';
+const { slug, title, groups } = Astro.props as {
+  slug: string; title: string; groups: { id: string; title: string }[];
+};
+---
+<BaseLayout title={title} section={`/${slug}/`}>
+  <main id="main" class:list={['interior-main', `interior-${slug}`]} data-pagefind-body data-pagefind-filter="visibility:public">
+    <DesignerPage page={slug}>
+      <Fragment slot="heading"><header class="interior-head">
+      <h1>{title}</h1>
+      {Astro.slots.has('intro') && <div class="directory-intro"><slot name="intro" /></div>}
+    </header></Fragment>
+      <Fragment slot="content"><div class="directory-layout">
+      <aside>
+        <nav class="directory-nav" aria-label={t.pgDirContents.replace('{title}', () => title)}>
+          {groups.map(group => <a href={`#${encodeURIComponent(group.id)}`}>{group.title}</a>)}
+        </nav>
+      </aside>
+      <div class="directory-content prose"><slot /></div>
+    </div></Fragment>
+      <Fragment slot="comments"><GiscusComments /></Fragment>
+    </DesignerPage>
+  </main>
+</BaseLayout>

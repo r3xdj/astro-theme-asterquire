@@ -1,0 +1,140 @@
+---
+import { titleFor, locale, t, site, themeVersion } from '../lib/site';
+import { services, origin, routePath } from '../lib/services.mjs';
+const siteOrigin = Astro.site!.origin;
+import '@fontsource/lxgw-wenkai-tc/400.css';
+import { design, feature, navigation, pageTheme } from '../lib/appearance';
+import { enabledPage } from '../lib/page-policy.mjs';
+import SiteSearch from '../components/SiteSearch.astro';
+import { avatar, githubUrl } from '../lib/identity';
+import { presentation as ui } from '../lib/presentation';
+interface Props { categories?: string[]; title: string; section?: string; description?: string; noindex?: boolean }
+const { title, section = '', description, noindex = false } = Astro.props;
+const route = routePath(Astro.url.pathname);
+const preview = !import.meta.env.PROD || process.env.SITE_INDEXABLE !== '1';
+const robots = section === '/links/' ? undefined
+  : preview || noindex ? 'noindex, nofollow'
+  : /^\/(?:archives\/)?page\/\d+\/?$/.test(route) ? 'noindex, follow'
+  : undefined;
+import { extraLinks } from '../lib/navigation';
+const visibleMenu = [...navigation, ...extraLinks];
+const {css:style, styles} = pageTheme(route, Astro.props.categories || []);
+---
+<!doctype html>
+<html data-reader-key={services.readerKey} data-theme-key={services.themeKey} data-design-studio={import.meta.env.DEV && process.env.ASTERQUIRE_DESIGN==='1'||undefined} lang={locale} data-no-copy={!feature('copy')||undefined} data-no-fold={!feature('fold')||undefined} data-no-zoom={!feature('zoom')||undefined} data-initial-theme={ui.theme} data-sky={ui.sky}
+  style={{
+    '--read-size': ui.desktopSize + 'px', '--read-mobile': ui.mobileSize + 'px',
+    '--read-leading': String(ui.lineHeight), '--read-tracking': ui.tracking / 100 + 'em',
+    '--read-gap': ui.paragraphGap + 'em', '--read-width': ui.articleWidth + 'px',
+    '--read-toc': ui.contentsWidth + 'px',
+  }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {robots && <meta name="robots" content={robots} />}
+    {description && <meta name="description" content={description} />}
+    {!noindex && <link rel="canonical" href={new URL(Astro.url.pathname, origin).href} />}
+    <meta property="og:title" content={title} />
+    {!noindex && <meta property="og:url" content={new URL(Astro.url.pathname, origin).href} />}
+    <meta property="og:type" content={Astro.props.categories ? "article" : "website"} />
+    {description && <meta property="og:description" content={description} />}
+    <title>{route === '/' || title === ui.brand ? title : title + ' | ' + ui.brand}</title>
+    <link rel="icon" href={services.icon} />
+    <link rel="alternate" type="application/rss+xml" title={ui.brand + ' RSS'} href="/rss.xml" />
+    <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+    {styles.map(href => <>
+      <link rel="stylesheet" href={href} media="print" onload="this.media='all'" referrerpolicy="no-referrer" />
+      <noscript><link rel="stylesheet" href={href} referrerpolicy="no-referrer" /></noscript>
+    </>)}
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/hexo-reading.css" />
+    <link rel="stylesheet" href="/design.css" />
+    <link rel="stylesheet" href="/interaction.css" />
+    <link rel="stylesheet" href="/atmosphere.css" />
+    <link rel="stylesheet" href="/twilight.css" />
+    {(design.designer || (import.meta.env.DEV && process.env.ASTERQUIRE_DESIGN==='1')) && <link rel="stylesheet" href="/designer.css" />}
+    <link rel="stylesheet" href="/custom.css" />
+    {style && <style is:inline set:html={style} />}
+    <script is:inline>
+      const initial = document.documentElement.dataset.initialTheme;
+      const preferred = initial === 'dark' || initial === 'light' ? initial : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      let theme = preferred;
+      try {
+        const saved = localStorage.getItem(document.documentElement.dataset.themeKey);
+        if (saved === 'dark' || saved === 'light') theme = saved;
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+
+      // Let the browser handle navigation, history and fragment scrolling. Only
+      // fade in the content when the browser cannot animate this page change.
+      const arrival = performance.getEntriesByType('navigation')[0]?.type;
+      const internal = arrival === 'navigate' && document.referrer.startsWith(location.origin + '/');
+      if (window.top === window && (arrival === 'back_forward' || internal)) {
+        const enter = () => {
+          if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+          document.documentElement.dataset.pageEnter = '';
+          const clear = () => delete document.documentElement.dataset.pageEnter;
+          addEventListener('pagehide', clear, { once: true });
+        };
+        if ('onpagereveal' in window) {
+          addEventListener('pagereveal', event => {
+            if (event.viewTransition) event.viewTransition.ready.catch(enter);
+            else enter();
+          });
+        } else enter();
+      }
+    </script>
+  </head>
+  <body>
+    {section !== '/map/' && ui.sky !== 'plain' && <div class="night-sky" aria-hidden="true"></div>}
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <div class="nav-inner">
+        <a class="brand" href="/" aria-label={ui.brand + ' ' + t.home}>
+          <img src={design.art?.logo || avatar} width="32" height="32" alt="" />
+          <span>{ui.brand}</span>
+        </a>
+        <nav class="primary-navigation" aria-label={t.nav}>
+          {visibleMenu.map(([href, label]) => <a href={href} class:list={{ 'nav-map': href === '/map/' }} aria-current={href === section ? 'page' : href === '/#articles' && section === '/archives/' ? 'location' : undefined}>{label}</a>)}
+        </nav>
+        <div class="nav-actions">
+          {feature('rss') && <a class="icon-btn rss-link" href="/rss.xml" aria-label={t.subscribe} title={t.subscribe}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9" />
+              <circle cx="5" cy="19" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
+          </a>}
+          {feature('search') && <pagefind-modal-trigger compact placeholder={t.search}></pagefind-modal-trigger>}
+          {feature('theme') && <button class="icon-btn theme-toggle" type="button" aria-label={t.theme}><span class="theme-icon" aria-hidden="true">☾</span></button>}
+        </div>
+      </div>
+    </header>
+    <slot />
+    <SiteSearch />
+    <footer class="site-footer">
+      <span class="footer-credit">
+        {ui.footer && <span>{ui.footer}</span>}
+        <span>Powered by <a href="https://astro.build/">Astro</a> · <a href="https://github.com/r3xdj/astro-theme-asterquire">Asterquire Theme v{themeVersion}</a></span>
+      </span>
+      <div>
+        {site.tags && <a href="/tags/">{titleFor('tags')}</a>}{enabledPage('stickies') && <a href="/stickies/">{titleFor('stickies')}</a>}{enabledPage('links') && <a href="/links/">{titleFor('links')}</a>}{githubUrl && <a href={githubUrl}>GitHub ↗</a>}
+      </div>
+    </footer>
+    <style>
+      .footer-credit {display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem}
+      .footer-credit a {white-space:nowrap}
+    </style>
+    <script is:inline src="/site.js" defer></script>
+    {ui.statistics && <script is:inline define:vars={{ siteOrigin }}>
+      if (location.origin === siteOrigin) {
+        const counter = document.createElement('script');
+        counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+        counter.async = true;
+        document.head.append(counter);
+      }
+    </script>}
+    <script>
+      if(import.meta.env.DEV && document.documentElement.hasAttribute('data-design-studio') && window.parent!==window) import('../lib/studio-surface');
+    </script>
+  </body>
+</html>

@@ -1,0 +1,169 @@
+---
+import { t,locale } from '../lib/site'
+import WorkCard from './WorkCard.astro';
+import EssayArt from './EssayArt.astro';
+import FragmentSignature from './FragmentSignature.astro';
+import '@fontsource/lxgw-wenkai-tc/400.css';
+import { poemPages } from '../lib/poem-pages';
+import { load } from 'cheerio/slim';
+import type { Post } from '../lib/content';
+const { post, full = false } = Astro.props as { post: Post; full?: boolean };
+const mode = post.fragment;
+const $ = load(post.html, {}, false);
+const blocks = $.root().children();
+const quotes = blocks.filter('blockquote');
+const simple = !$('#article-content, [id], script, style, iframe, form, pre, details, table, video').length;
+const short = simple && $.root().text().trim().length <= 280 && $('img').length <= 1;
+const intro = blocks.first().is('p');
+const poem = mode === 'poem';
+if (poem) {
+  for (const stanza of blocks.filter('p').toArray()) {
+    const first = $(stanza).contents().first();
+    if (first.next().is('br') && /^[（(][一二三四五六七八九十百零〇\d]+[）)]\s*\S/.test(first.text())) {
+      first.wrap('<span class="stanza-title"></span>');
+    }
+  }
+}
+const pages = poem && !full && simple && !blocks.not('p').length ? poemPages($) : [];
+const flip = pages.length > 1 || (mode ? mode === 'carousel' : !short && intro) && simple && quotes.length > 1 &&
+  quotes.length <= 60 && quotes.length === blocks.length - Number(intro) && post.html.length < 24000;
+const slips = poem ? pages : quotes.toArray().map(quote => $(quote).html());
+const essay = !poem && !full && !flip && (mode === 'essay' || (!short && blocks.is('p')));
+const excerpt = essay ? blocks.filter('p').slice(0, 3).toArray().map(p => $(p).text().trim()).filter(Boolean).join('\n') : '';
+const opening = Array.from(excerpt).slice(0, 190).join('');
+const end = Math.max(...['。','！','？','」'].map(mark => opening.lastIndexOf(mark)));
+const preview = opening.length < excerpt.length ? (end > 85 ? opening.slice(0,end+1) : opening + '…') : opening;
+const photo = mode==='photo' && blocks.first().is('p:has(> img:only-child)') && blocks.length>1 && $('img').length===1
+if(photo)blocks.slice(1).wrapAll('<div class="photo-caption"></div>')
+const summary = post.description && post.description !== post.title ? post.description : blocks.first().text();
+---
+<div class="fragment-note" data-pagefind-ignore={!full || undefined} data-mode={mode}>
+  {post.work && <WorkCard post={post} />}
+  {(!mode && !flip && !essay || mode === 'postcard') && <svg class="moon-stamp" viewBox="0 0 106 64" aria-hidden="true" fill="none" stroke="currentColor">
+    <circle cx="76" cy="31" r="25" stroke-dasharray="1 3"/>
+    <circle cx="76" cy="31" r="21"/>
+    <path d="M79 19a12 12 0 1 0 9 18 14 14 0 0 1-9-18Z" fill="currentColor" stroke="none"/>
+    <path d="M5 29q12-5 27 0t28 0M5 35q12-5 27 0t28 0M5 41q12-5 27 0t28 0"/>
+    <path d="m86 21 1.5 4L92 26l-4.5 1.5L86 32l-1-4.5-4-1.5 4-1Z" fill="currentColor" stroke="none"/>
+  </svg>}
+  {mode === 'poem' && post.cover && !post.work && <img class="poem-art" src={post.cover} loading="lazy" decoding="async" alt="" />}
+  {mode === 'essay' && post.cover && !post.work && <EssayArt src={post.cover} />}
+  {flip ?
+    <div class="note-flip">
+      <div class="note-top">
+        {!poem && intro && <div class="note-place" set:html={blocks.first().html()} />}
+        <div class="note-steps" hidden>
+          <button type="button" aria-label={poem ? t.rPrevPoem : t.rPrevItem}>←</button>
+          <output>1 / {slips.length}</output>
+          <button type="button" aria-label={poem ? t.rNextPoem : t.rNextItem}>→</button>
+        </div>
+      </div>
+      <div data-pagefind-ignore class="note-lines" aria-live="polite" aria-atomic="true">
+        {slips.map((html,i) => <div data-slip inert={i !== 0} set:html={html} />)}
+      </div>
+      {full && <details class="all-slips"><summary>{t.rAllNotes.replace('%',String(quotes.length))}</summary><div class="prose" set:html={quotes.toString()} /></details>}
+    </div> : preview ? <div class="essay-preview">
+      <div>{preview}</div>
+      <footer><span>{post.work ? t.rReview : t.rEssay} · {t.rWordCount.replace('%',post.words.toLocaleString(locale))}</span></footer>
+    </div> : full || short || pages.length === 1 ? <div class:list={['note-lines', { prose: full && !simple }]} set:html={poem || photo ? $.html() : post.html} /> :
+    <div class="note-lines">{Array.from(summary || '').slice(0,120).join('')}{Array.from(summary || '').length > 120 && '…'}</div>}
+  {post.signature && <FragmentSignature name={post.signature} writtenAt={full ? post.writtenAt : undefined} />}
+  {!full && (flip || preview || (!short && pages.length !== 1)) &&
+    <div class="note-foot"><a href={post.url}>{preview ? t.rResume : t.readMore} ↗</a></div>}
+</div>
+<script>
+  import { initSlips } from '../lib/fragment-slips';
+  initSlips(document);
+</script>
+<style>
+  .essay-preview { margin-top:14px; color:var(--body); font:17px/2 var(--serif); white-space:pre-line; overflow-wrap:anywhere; letter-spacing:.045em; }
+  .essay-preview footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:18px; padding-top:12px; border-top:1px dashed var(--line); font:14px/1.6 var(--font); color:var(--muted); }
+  .fragment-note:has(.poem-art) {
+    display:grid; grid-template-columns:38% minmax(0,1fr); align-items:center; gap:0 4%;
+  }
+  .poem-art {
+    grid-row:1 / 3; width:100%; height:100%; min-height:300px; max-height:440px;
+    object-fit:cover; object-position:50% 58%; border-radius:12px;
+    mask-image:linear-gradient(to right,black 55%,transparent),linear-gradient(transparent,black 8% 92%,transparent);
+    mask-composite:intersect;
+  }
+
+  @media(max-width:720px) {
+    .fragment-note:has(.poem-art) { display:block; }
+    .poem-art { min-height:0; height:170px; mask-image:linear-gradient(black 50%,transparent); }
+
+  }
+  .moon-stamp { position:absolute; right:18px; top:12px; width:98px; transform:rotate(-12deg); color:var(--star); opacity:.8; pointer-events:none; }
+  .note-place { color:var(--muted); font-size:14px; }
+  .note-lines {
+    margin-top:14px; font: 16px/2.05 var(--serif); letter-spacing:.04em;
+    color:var(--body); overflow-wrap:anywhere;
+    background:repeating-linear-gradient(transparent 0 calc(2.05em - 1px),var(--line-soft) calc(2.05em - 1px) 2.05em);
+  }
+  .note-flip .note-lines { background:none; line-height:1.8; }
+  [data-slip][inert] { display:none; }
+  .essay-preview > div {
+    background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--line-soft) calc(2em - 1px) 2em);
+  }
+  .fragment-note .note-lines :global(p) { display:block; margin:0; font:inherit; color:inherit; overflow:visible; }
+  .note-lines :global(blockquote) { margin:0; }
+  .note-lines :global(strong) { color:var(--accent); }
+  .note-lines :global(img) { display:block; max-width:100%; max-height:320px; margin:auto; border-radius:8px; }
+  .note-top,.note-steps { display:flex; align-items:center; gap:8px; }
+  .note-top { justify-content:space-between; flex-wrap:wrap; margin-top:8px; }
+  [data-mode=poem] .note-top { justify-content:center; }
+  [data-mode=poem] .note-flip .note-lines::before { display:none; }
+  [data-mode=poem] .note-flip .note-lines { display:grid; padding:0; grid-template-columns:minmax(0,1fr); }
+  [data-mode=poem] [data-slip] { display:block; grid-area:1/1; align-self:center; }
+  [data-mode=poem] [data-slip][inert] { visibility:hidden; }
+  .note-top + .note-lines { margin-top:8px; }
+  .note-lines :global(code) { font: .92em var(--mono); color:var(--accent); }
+  .note-foot { text-align:end; margin-top:12px; font-size:14px; color:var(--accent); }
+
+  .note-foot a:hover,.note-lines :global(a) { text-decoration:underline; text-underline-offset:4px; }
+  .note-steps output { font:12px var(--mono); color:var(--muted); }
+  .note-steps button { width:36px; height:36px; border:1px solid var(--line); border-radius:50%; background:transparent; color:inherit; font-size:18px; }
+  .note-steps button:hover { background:var(--accent-soft); }
+  @media(max-width:600px) { .moon-stamp { top:0; right:12px; width:64px; } }
+
+  .all-slips { margin-top:20px; font:15px/1.7 var(--font); }
+  .all-slips summary { color:var(--accent); cursor:pointer; }
+  [data-mode=postcard] .note-lines :global(p), [data-mode=photo] .note-lines :global(p) { text-wrap: balance; }
+  [data-mode=postcard] .note-lines :global(p + p) { margin-top:2.05em; }
+  [data-mode=postcard] .note-lines :global(p:last-child:not(:only-child)) { text-align:right; }
+  [data-mode=poem] .note-lines {
+    background:none; text-align:center; letter-spacing:.12em; line-height:2.25;
+    font-size:clamp(16px,2vw,19px); padding:0 0 1em;
+  }
+  [data-mode=poem] .note-lines :global(.stanza-title) {
+    display:inline-block; color:var(--accent); font-weight:600; margin-bottom:.45em;
+  }
+  [data-mode=poem] .note-lines :global(p + p) { margin-top:1.3em; }
+  [data-mode=poem] .note-lines::before {
+    content:"✧"; display:block; color:var(--star); font-size:24px; margin-bottom:.4em;
+  }
+  [data-mode=photo] .note-lines { font-size:clamp(18px,1.6vw,20px); line-height:2; display:flow-root; background:none; padding:10px 0; }
+  [data-mode=photo] .note-lines :global(p:has(> img:only-child)) {
+    width:min(43%,260px); float:left; margin:0 7% 1em 2%; padding:9px 9px 25px; background:#f6f2ee;
+    box-shadow:0 7px 20px #100f2433; transform:rotate(-3deg); position:relative;
+  }
+  [data-mode=photo] .note-lines :global(p:has(> img:only-child))::before {
+    content:''; width:39%; height:18px; position:absolute; top:-8px; left:30%; background:#dfcbaacf; transform:rotate(5deg);
+  }
+  [data-mode=photo] .note-lines :global(img) { width:100%; object-fit:contain; border-radius:0; }
+  [data-mode=photo] .note-lines :global(.photo-caption p+p){margin-block-start:1em}
+  @media(min-width:561px){
+    [data-mode=photo] .note-lines:has(> :global(.photo-caption)){display:grid;grid-template-columns:min(43%,260px) minmax(0,1fr);gap:7%;align-items:center;padding-inline:2%}
+    [data-mode=photo] .note-lines:has(> :global(.photo-caption)) :global(p:has(> img:only-child)){float:none;width:100%;margin:0;box-sizing:border-box}
+  }
+  [data-mode=carousel] .note-top { padding-bottom:9px; border-bottom:1px dashed var(--line); }
+  [data-mode=carousel] .note-lines { padding:1em 0; text-align:center; background:none; font-size:17px; }
+  [data-mode=carousel] .note-steps button { width:42px; height:42px; }
+  @media(max-width:560px) {
+    [data-mode=photo] .note-lines :global(p:has(> img:only-child)) { float:none; width:min(80%,220px); margin:8px auto 24px; }
+  }
+  [data-mode=poem] .poem-art + .note-lines { padding:0; margin:0; }
+  @media(max-width:720px) {
+    [data-mode=poem] .poem-art + .note-lines::before { display:none; }
+  }
+</style>

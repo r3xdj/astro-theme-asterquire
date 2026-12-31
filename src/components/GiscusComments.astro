@@ -1,0 +1,54 @@
+---
+import { t } from '../lib/site';
+import { feature } from '../lib/appearance';
+import { services } from '../lib/services.mjs';
+const {giscus} = services;
+---
+{giscus.repo && feature('comments') && <section id="post-comment" data-giscus={JSON.stringify(giscus)} class="giscus-comments" aria-labelledby="comments-title" data-pagefind-ignore>
+  <h2 id="comments-title">{t.comments}</h2>
+  <div class="giscus"></div>
+  <noscript><a href={"https://github.com/" + giscus.repo + "/discussions"}>{t.openComments}</a></noscript>
+</section>}
+
+<script>
+  const section = document.querySelector('#post-comment');
+  if (section) {
+    const origin = 'https://giscus.app';
+    const appearance = document.documentElement;
+    const theme = () => appearance.dataset.theme === 'dark' ? 'catppuccin_mocha' : 'catppuccin_latte';
+    const syncTheme = () => {
+      section.querySelector<HTMLIFrameElement>('.giscus-frame')?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: theme() } } }, origin,
+      );
+    };
+    const load = () => {
+      const script = document.createElement('script');
+      script.src = `${origin}/client.js`;
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      Object.assign(script.dataset, {
+        ...JSON.parse(section.getAttribute('data-giscus')!), reactionsEnabled: '1', theme: theme(),
+      });
+      if (script.dataset.lang === 'auto') script.dataset.lang = appearance.lang || 'zh-TW';
+      section.addEventListener('load', event => {
+        if (event.target instanceof HTMLIFrameElement) syncTheme();
+      }, true);
+      new MutationObserver(syncTheme).observe(appearance, { attributeFilter: ['data-theme'] });
+      section.querySelector('.giscus')?.append(script);
+    };
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: '350px' });
+    observer.observe(section);
+  }
+</script>
+
+<style>
+  .giscus-comments { margin-block: 2.5rem 1rem; padding: clamp(12px,2.5vw,28px); border: 1px solid var(--rim); border-radius: 16px;
+    background: linear-gradient(#f5f3ff,#eff1f5); color: #4c4f69; }
+  :global([data-theme="dark"]) .giscus-comments { background: linear-gradient(#20203a,#1e1e2e); color: #cdd6f4; }
+  h2::before { content: "✦"; color: var(--star); margin-right: .55em; }
+  h2 { margin: 0 0 1rem; font-size: 1.35rem; }
+</style>

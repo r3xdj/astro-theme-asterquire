@@ -1,0 +1,270 @@
+/* Adapted from the local Hexo custom stylesheet. */
+.prose .code-block {
+  margin: 1.2em 0;
+  background: #eef5fb !important;
+  border: 1px solid #d9e4ef !important;
+  border-left: 3px solid #7ea8cf !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(25, 57, 86, 0.05);
+  overflow: hidden;
+}
+
+.prose .code-block pre,
+.prose .code-block table,
+.prose .code-block .code,
+.prose .code-block .code pre,
+.prose .code-block pre code,
+.prose .code-block pre code span,
+.prose .code-block .code * {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.prose .code-block pre {
+  margin: 0;
+  padding: 15px 18px !important;
+  overflow-x: auto;
+}
+
+.prose .code-block:has(> .code-expand-btn) pre {
+  padding-bottom: 42px !important;
+}
+
+.prose .code-block pre[class*="language-"].line-numbers {
+  padding-left: 3.8em !important;
+}
+
+.prose .code-block pre[class*="language-"] .caption {
+  margin-left: -3.8em;
+  padding: 4px 16px !important;
+}
+
+.prose .code-block .line-numbers-rows {
+  left: -3.8em;
+}
+
+.prose .code-toolbar {
+  background: #e3eef8 !important;
+  color: #53677c !important;
+  border-bottom: 1px solid #d9e4ef;
+}
+
+.prose .code-toolbar i:hover {
+  color: #2f6fae !important;
+}
+
+.prose .code-block .code-expand-btn {
+  min-height: 26px;
+}
+
+[data-theme="light"] .prose .code-block,
+[data-theme="light"] .prose .code-block pre,
+[data-theme="light"] .prose .code-block code {
+  color: #17324d !important;
+}
+
+/* Light syntax colors: keep tokens readable on the pale blue surface */
+[data-theme="light"] .prose .code-block .token.comment,
+[data-theme="light"] .prose .code-block .token.prolog,
+[data-theme="light"] .prose .code-block .token.doctype,
+[data-theme="light"] .prose .code-block .token.cdata {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .prose .code-block .token.punctuation {
+  color: #40566d !important;
+}
+
+[data-theme="light"] .prose .code-block .token.property,
+[data-theme="light"] .prose .code-block .token.tag,
+[data-theme="light"] .prose .code-block .token.constant,
+[data-theme="light"] .prose .code-block .token.symbol,
+[data-theme="light"] .prose .code-block .token.deleted {
+  color: #9a3412 !important;
+}
+
+[data-theme="light"] .prose .code-block .token.boolean,
+[data-theme="light"] .prose .code-block .token.number {
+  color: #7c3aed !important;
+}
+
+[data-theme="light"] .prose .code-block .token.selector,
+[data-theme="light"] .prose .code-block .token.attr-name,
+[data-theme="light"] .prose .code-block .token.string,
+[data-theme="light"] .prose .code-block .token.char,
+[data-theme="light"] .prose .code-block .token.builtin,
+[data-theme="light"] .prose .code-block .token.inserted {
+  color: #166534 !important;
+}
+
+[data-theme="light"] .prose .code-block .token.operator,
+[data-theme="light"] .prose .code-block .token.entity,
+[data-theme="light"] .prose .code-block .token.url,
+[data-theme="light"] .prose .code-block .language-css .token.string,
+[data-theme="light"] .prose .code-block .style .token.string {
+  color: #1d4ed8 !important;
+}
+
+[data-theme="light"] .prose .code-block .token.atrule,
+[data-theme="light"] .prose .code-block .token.attr-value,
+[data-theme="light"] .prose .code-block .token.keyword {
+  color: #075985 !important;
+  font-weight: 600;
+}
+
+[data-theme="light"] .prose .code-block .token.function,
+[data-theme="light"] .prose .code-block .token.class-name {
+  color: #0f766e !important;
+}
+
+[data-theme="light"] .prose .code-block .token.regex,
+[data-theme="light"] .prose .code-block .token.important,
+[data-theme="light"] .prose .code-block .token.variable {
+  color: #a16207 !important;
+}
+
+.prose blockquote {
+  margin: 1.4em 0;
+  padding: .85em 1.15em;
+  border-inline-start: 3px solid color-mix(in srgb, var(--star) 74%, var(--line));
+  border-radius: 0 10px 10px 0;
+  color: color-mix(in srgb, var(--body) 82%, var(--star));
+  background: linear-gradient(105deg, color-mix(in srgb, var(--star) 12%, transparent), color-mix(in srgb, var(--accent) 4%, transparent));
+}
+.prose blockquote > :first-child { margin-top: 0; }
+.prose blockquote > :last-child { margin-bottom: 0; }
+
+[data-theme="dark"] .prose .code-block {
+  background: #172536 !important;
+  border-color: #2a4057 !important;
+  border-left-color: #6f9dca !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+[data-theme="dark"] .prose .code-toolbar {
+  background: #1e3348 !important;
+  color: #afc0d1 !important;
+  border-bottom-color: #2a4057;
+}
+
+[data-theme="dark"] .prose .code-toolbar i:hover {
+  color: #8bb7de !important;
+}
+
+[data-theme="dark"] .prose .code-block code {
+  color: #dbe7f3 !important;
+}
+
+/* C. 卡片：定義 / 定理 / 引理 / 命題 / 推論 / 想法 / 備註 */
+.math-block{margin:1.5em 0;padding:14px 18px;border-radius:10px;font-size:.97em}
+.math-block>:first-child{margin-top:0}.math-block>:last-child{margin-bottom:0}
+.math-thm,.math-prop { --lb: #502985; --bar: #8451bf; --tint: #f0e8ff; }
+.math-lem,.math-cor { --lb: #15477c; --bar: #3879bc; --tint: #e2f0ff; }
+.math-def { --lb: #81294f; --bar: #bd537c; --tint: #ffe9f0; }
+.math-idea { --lb: #095950; --bar: #298577; --tint: #dff6f0; }
+[data-theme=dark] :is(.math-thm,.math-prop) { --lb: #ead7ff; --bar: #be93ff; --tint: #342452; }
+[data-theme=dark] :is(.math-lem,.math-cor) { --lb: #c2e5ff; --bar: #77bafa; --tint: #142f50; }
+[data-theme=dark] .math-def { --lb: #ffd2e4; --bar: #f28fb6; --tint: #44243e; }
+[data-theme=dark] .math-idea { --lb: #b5f8e9; --bar: #69d7c2; --tint: #103a3d; }
+:is(.math-def,.math-thm,.math-lem,.math-prop,.math-cor,.math-idea) {
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb,var(--bar) 48%,var(--tint));
+  border-top: 3px solid var(--bar);
+  background: var(--tint);
+}
+.math-label { margin-bottom:.35em; font-weight:700; font-size:1em; letter-spacing:.04em; color:var(--lb); }
+.math-remark {
+  --lb: var(--ink);
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--muted);
+  border-radius: 0;
+  color: var(--body);
+}
+.math-proof {
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb,var(--muted) 60%,var(--line));
+  background: var(--accent-soft);
+}
+.math-proof summary { color: var(--ink); }
+.math-proof summary::marker { color: var(--accent); }
+
+.math-info{--lb:#2563a6}
+.math-warning{--lb:#915500}
+.math-danger{--lb:#b32d4c}
+[data-theme="dark"] .math-info{--lb:#90c8ff}
+[data-theme="dark"] .math-warning{--lb:#f4c274}
+[data-theme="dark"] .math-danger{--lb:#ff95a8}
+.math-info,.math-warning,.math-danger{
+  --bar:var(--lb);
+  border:1px solid color-mix(in srgb,var(--lb) 24%,transparent);
+  border-left:4px solid var(--lb);
+  background:color-mix(in srgb,var(--lb) 7%,transparent);
+}
+
+.qed{text-align:right}
+
+
+/* 2. 凹陷盒主體容器 (整體背景色與邊框轉換) */
+.timeline-hole-container {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 3. 可滾動視窗內容 (長度 640px + 上下 Mask Feathering) */
+.timeline-hole-content {
+  height: 640px;
+  overflow-y: auto;
+  padding: 24px 24px 24px 16px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+/* 滾動條樣式 */
+.timeline-hole-content::-webkit-scrollbar {
+  width: 5px;
+}
+.timeline-hole-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.timeline-hole-content::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 10px;
+}
+
+/* 4. Pane 切換與時間軸細節顏色 */
+.timeline-pane {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.timeline-pane.active {
+  display: block;
+  opacity: 1;
+}
+
+/* Butterfly token hues, lifted against the original blue-black code surface. */
+[data-theme=dark] .code-block .token:is(.comment, .prolog, .doctype, .cdata) { color: #a7b8c7; }
+[data-theme=dark] .code-block .token.punctuation { color: #bbc6e9; }
+[data-theme=dark] .code-block .token:is(.operator, .boolean, .number, .attr-name) { color: #ffb57e; }
+[data-theme=dark] .code-block .token:is(.property, .constant, .symbol) { color: #f3c779; }
+[data-theme=dark] .code-block .token:is(.tag, .placeholder, .variable) { color: #8ccaff; }
+[data-theme=dark] .code-block .token:is(.string, .char, .entity, .url, .statement, .regex, .atrule, .builtin) { color: #7fddf3; }
+[data-theme=dark] .code-block .token:is(.selector, .function, .class-name) { color: #b9c8ff; }
+[data-theme=dark] .code-block .token:is(.keyword, .attr-value, .control, .directive, .unit) { color: #f1db79; }
+[data-theme=dark] .code-block .token:is(.important, .deleted) { color: #ffab90; }
+[data-theme=dark] .code-block .token.inserted { color: #9ce0b7; }
