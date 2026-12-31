@@ -1,0 +1,194 @@
+# Asterquire Theme feature guide
+
+**English** · [繁體中文](README.zh-TW.md) · [Install the theme](../README.md) · [Configuration reference](../CONFIGURATION.md#english-guide) · [Cloudflare Pages](deploy.md#english) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
+
+[Start](#start) · [Write](#write) · [Connect posts](#connect-posts) · [Reading locks](#reading-locks) · [Fragments](#fragments) · [Books and fiction](#books-and-fiction) · [Profiles and directories](#profiles-and-directories) · [Stickies](#stickies) · [Standalone pages](#standalone-pages) · [Layout](#layout) · [Services](#services) · [Search and publishing](#search-and-publishing) · [Updates](#updates)
+
+## Start
+
+In a trusted checkout of the theme, run `node scripts/create.mjs ../my-site`. Add `--blank` to start without the example writing or Observatory. Pick a new folder with an existing parent. To explore the examples later, create a second site with a different name.
+
+Run the remaining commands in **your generated site**, starting with `cd ../my-site`, `npm ci` and `npm run dev`. Use Node.js 24.24.0 and substitute `npm.cmd` in Windows PowerShell. Follow the link printed by Astro. Stop the preview with Ctrl+C before changing modes.
+
+The file links below open the public examples. Edit the corresponding paths in your own site. Save UTF-8 files, merge settings into existing JSON objects and restart the preview after changing configuration. In Studio, open the same folder, inspect its files and confirm trust before editing. Save pending changes before switching editors.
+
+## Write
+
+1. Run `node scripts/post.mjs draft "A night on the roof" rooftop`. Edit `source/_drafts/rooftop.md` below the second `---`. Keep `title`, add a short `description` and set `categories`. Use a unique slug across all months. Check the [reserved routes](../src/lib/content-paths.mjs) before choosing one.
+2. Put `moon.jpg` inside the adjacent `rooftop/` directory. Insert `![Moonrise](moon.jpg)` in the body. Set `cover: moon.jpg` for the cover. For shared images use `source/img/` and a path such as `/img/jetty.svg`. Shared files are public even when only a draft links to them.
+3. Run `npm run dev -- --draft`. Check the draft at `/rooftop/` on this machine. Keep the server local. Never publish its preview files.
+4. Stop the preview. Run `node scripts/post.mjs publish rooftop` to move the text and media into `source/_posts/YYYY-MM/`. This sets the current Taipei date and removes draft flags. The URL stays `/rooftop/`. Review the result before pushing to a deployment branch.
+
+For an immediately listed source file, use `node scripts/post.mjs post "A night on the roof" rooftop` instead of the draft steps. A future `date` does **not** schedule publication. Production excludes `source/_drafts/`, `draft: true` and `published: false`. Set `pinned: true` for a featured post. Use `writtenAt` for a separate creation date.
+
+### Equations, code and custom blocks
+
+Open [Polar paper](../source/_posts/2025-10/polar-paper.md) to compare inline `$…$`, display `$$…$$`, a remark and a local SVG. [Clock dots](../source/_posts/2025-10/clock-dots.md) uses a code fence with `js dial.js` as its opening info string. Add a language for highlighting and an optional filename. Under `features` in [appearance.json](../src/lib/appearance.json), `copy`, `fold` and `zoom` control the code tools. Markdown also supports footnotes, task lists and `tikzcd` diagrams.
+
+Use matching fences to group an argument. Give a nested outer block more colons than the inner one.
+
+```md
+:::: theorem + Equal radii
+Every point on a circle has the same distance from its center.
+
+::: proof
+This follows from the definition of a circle.
+:::
+::::
+```
+
+The default `thm` command accepts `theorem` as an alias. A leading `+` requests numbering. Use `::: remark -` to omit the heading. Set `features.proofOpen` to `false` to collapse proofs initially. To restyle just one block, merge `"thm": {"shape":"outline","label":"Theorem"}` into `blocks`. For new commands, start from the [default module list](../src/lib/module-defaults.mjs) or use Studio’s module editor. The `modules` array replaces the defaults and `[]` disables them. Keep old commands in `aliases`, share a `group` for a common counter and include `{n}` in the numbering pattern. Rebuild an older article and check that its blocks still render.
+
+## Connect posts
+
+| Goal | Change | Check |
+| --- | --- | --- |
+| Nest a category | Use `categories: [Math, Geometry]`. In [category-settings.mjs](../src/lib/category-settings.mjs) add `'Math/Geometry': { slug: 'geo', label: 'Geometry', order: 1 }` inside `categorySettings`. | Open `/categories/Math/geo/`. Keep the original category names in Markdown. Use `tab` for a shorter tab label. |
+| Link across categories | Set `"tags": true` in [site.json](../src/lib/site.json) and add `tags: [SVG, Coordinates]` to posts. Each tag can contain up to 32 characters. | Follow the generated links from `/tags/`. Tag IDs encode punctuation and uppercase letters. |
+| Build a series | Give posts the same `series` name and distinct nonnegative `order` numbers. Leave gaps for later additions. | Open the first post. Check the series list and next link. `features.seriesOpen` expands the list and `features.seriesNext` controls navigation. |
+| Cite another post | Write `[[clock-dots\|Dial code]]` or a normal link to `/clock-dots/`. A slug remains stable when a title changes. | Open the target and check its backlinks. Keep `features.backlinks` enabled. |
+
+For an excerpt, put `![[polar-paper#找到北方|Angles]]` on a line by itself. It includes the section up to the next heading of the same or higher level. Omit the anchor to include the article. Use public, readable targets. Nested references stay links.
+
+Visit `/map/` to follow connections. Select a node to center it, then select it again to open the destination. Drag the background to pan, scroll to zoom or focus the map and use the arrow keys. Click empty space to clear a selection. The article’s map shortcut depends on `features.locate`.
+
+## Reading locks
+
+For a listed locked post, run `node scripts/post.mjs locked "Reading circle" reading-circle`. It creates a Markdown file in `source/_protected/_posts/YYYY-MM/` and a matching image directory. In `source/_protected/.post-passwords.json` create or extend a JSON object with `reading-circle` as the key and a unique, nonempty password string as its value. Never put the password in the article header or its optional public `message`.
+
+For a page outside the article list use `source/_protected/room/index.md` with the key `room`. For a locked sticky use `source/_protected/stickies/room/index.md` with the key `stickies/room`. Include `title` and a quoted `date`. Keep private images next to the page or in the locked post’s own media directory and use relative links.
+
+Build locally. Open the page in a fresh browser session and check the locked view before entering the password. Verify that a distinctive private phrase is absent from public HTML, feeds and search. **The URL, title, date, categories and prompt may be visible.** Static locks allow offline guessing and cannot revoke copies. Keep confidential material off the site. Back up the ignored originals and password file privately. A Git build without these files cannot publish the locked page.
+
+## Fragments
+
+Start with a post whose first category is `Fragments`. Set `fragment` to one of the following values. Check the card in `/categories/Fragments/` and the full article separately.
+
+| Style | How to write it |
+| --- | --- |
+| `postcard` | Keep it short, with a separate sign-off paragraph. See [Air](../source/_posts/2025-10/air.md). |
+| `poem` | Use line breaks within a stanza and a blank line between stanzas. A `cover` adds artwork. See [Lamp](../source/_posts/2025-10/lamp.md). |
+| `essay` | Lead with the key paragraph. The card takes an excerpt from the first paragraphs. |
+| `photo` | Put one image alone in the first paragraph and the caption below. |
+| `carousel` | Optionally open with a paragraph, then write two or more separate Markdown blockquotes. Leave an empty line between quotes. Keep the structure simple and use the arrows on the card. |
+
+For a review, add a `work` object with `title`, optional `creator` and `label`, and `links` mapping display labels to HTTP or HTTPS URLs. The card links to the work. The article’s own `title` remains the review headline.
+
+## Books and fiction
+
+**Publish a novel.** Follow [Mail](../source/_posts/2025-10/mail.md). Give the article `categories: [Fiction]` and a `novel` object. Use `status: serial` with an optional `next` teaser or `status: complete`. Each `##` heading starts a chapter. Without headings the reader displays one chapter. An optional `scenes` array sets each chapter’s lighting in order. Choose `auto`, `rain`, `dawn`, `dusk`, `night` or `none`. Open the post and try the chapter index.
+
+**Assemble a book.** In [library.json](../source/_collections/library.json), copy the complete `before-dawn` object into `books`. On a blank site, copy it from the linked example and replace the work references before publishing. The `notes` array belongs next to `books`.
+
+1. Set `visibility` to `draft`. Give the book a unique lowercase `id` using letters, digits and internal hyphens. Edit `title`, `author`, `subtitle`, `dedication`, `preface` and `afterword`. Keep unused text fields as empty strings. Choose `type` from `poetry`, `essays`, `novels` and `collections`, and `status` from `ongoing` and `complete`. The [book schema](../src/lib/library-schema.ts) lists cover, font, season and atmosphere options.
+2. For each section, set `title` and list `works` in reading order. Each item needs a `slug` and a boolean `hidden`. Include each work at most once per book. Hiding a reference does not unpublish an existing article.
+3. For a work without a separate article route, create a Markdown file with `title` in `source/_works/poetry/`, `essays/` or `fiction/`. See [Margin](../source/_works/poetry/margin.md). Use its filename without `.md` as the slug. A visible work in any public book is **public**. Book-only manuscripts do not support passwords.
+4. Set `visibility` to `public` and build. Check `/library/collections/before-dawn/` in the sample or substitute your book ID. Follow every entry and verify the order.
+
+The library also lists novels and standalone poems and essays without a review card. In `notes`, add a record with `slug`, `quotes`, `note`, `date` (ISO date or empty string) and `listing` (`auto`, `show` or `hide`). Use exact quotations from the text. Check `/library/works/` and `/library/timeline/`. Use the year buttons on the timeline to jump to a period. A listing preference only changes discovery. If a book is missing, check that it contains at least one visible, published work.
+
+**Keep your place.** Open the reader, choose a chapter and use the bookmark button at the current paragraph. Open the reader panel to revisit or remove marks, mark chapters read and adjust text size, line spacing, paper or lighting. Reload and try Resume. The browser stores these choices locally. Clearing site data, changing origins or switching browsers can lose access. Keep slugs and book IDs stable. When moving a site under a different base on the same origin, preserve the previous `readerKey` and `themeKey` in [services.json](../src/lib/services.json).
+
+## Profiles and directories
+
+Edit [About](../source/about/index.md). Keep the required keys. Set `name`, `handle`, `headline`, `summary`, `avatar` and the Markdown biography. Give each social network a full HTTPS profile URL or leave its value empty. Without an explicit `identity.author` in `appearance.json`, articles use `name`. Without `identity.penName`, literary pieces use the article author.
+
+Add plain names or objects to `fields` and `skills`. For instance, `{ name: Sketching, symbol: "✎", color: "#8068ac" }` uses a symbol and `{ name: Mapping, icon: Python }` uses a [catalog icon](../src/lib/profile-icons.ts). For custom art put a licensed image in `source/img/` and set `image` to its site path, such as `/img/jetty.svg`. Check contrast in light and dark modes.
+
+For each directory, edit `source/<page>/index.md` for the title and introduction, then use its YAML file for the entries. Keep indentation consistent. The [content schema](../src/content.config.ts) lists the accepted fields.
+
+| Page | Edit and verify |
+| --- | --- |
+| [About timeline](../source/about/timeline.yml) | Add a tab to `groups` with a `title` and an `items` list. Each item takes a `date`, a `title`, an optional `category` and your own `tags`, for example `category: Projects` and `tags: [Design, Collaboration]`. Open About and try the tabs and filters. Existing legacy groups still work. |
+| [Projects](../source/projects/projects.yml) | Give each item `title`, `kind` and `description`. Add `details`, `note` or `links` with `label` and `url`. Follow a link from `/projects/`. |
+| [Goals](../source/goals/goals.yml) | Set `title`, `period` and `status`. Add `progress` with `completed` and positive `total`. Named `tasks` with these counts take precedence and are summed. Check the progress bar and set `achieved` explicitly for a completed goal. |
+| [Resources](../source/resources/resources.yml) | Add `title`, `url` and `kind`, optionally `badge`, `description` and `note`. Check the directory links. |
+| [Friends](../source/links/friends.yml) | Add `name` and `link` to each entry in `friends`. Optionally add `avatar` and `descr`. Open `/links/`. Click the center star for a suggestion, press Esc to clear it or switch to list mode. |
+
+Projects, goals and resources all use `groups`. Each group needs a stable `id` for its anchor, a `title` and an `items` array.
+
+## Stickies
+
+Edit [stickies.yml](../source/stickies/stickies.yml). Set `intro` and add an entry to `notes` with a unique lowercase `id`, quoted `YYYY-MM-DD` date, `text` and `state`. Only `public` appears on the board. Use `draft` to hold a note and `archived` to remove it from the board. Both still exist in the source file. Optionally add `title`, `label`, `pinned` or `color` (`sky`, `mint`, `rose`, `violet` or `sand`). Confirm pinned items come first at `/stickies/`. Filter by label or search on the board itself. Click the date for a permanent link. Stickies are excluded from site search. For restricted notes see [Reading locks](#reading-locks).
+
+## Standalone pages
+
+The [Observatory](../source/public/observatory/index.html) is an ordinary HTML page at `/observatory/`. Copy its directory under `source/public/` using a unique route. Edit the title, content, navigation and relative assets. In [navigation.json](../src/lib/navigation.json), append a pair such as `["/garden/", "Garden"]` after creating `source/public/garden/index.html`. Check the page directly, from the menu and via its return link. Remove both the folder and its navigation entry to retire it. If a public route moves, add a 301 rule to `source/public/_redirects` on hosts that support it, and check both URLs after deployment. Only publish trusted scripts. Files here are copied directly and share the site origin.
+
+## Layout
+
+Use [site.json](../src/lib/site.json) for `language` (`en` or `zh-TW`), `hero`, `subtitle`, `homeTitle`, `description` and page `titles`. Change `homePageSize` and `archivePageSize` to positive integers. The language setting changes the interface. Keep your own posts and labels in the language you want readers to see.
+
+Use [presentation.json](../src/lib/presentation.json) for `brand`, `footer`, `theme` (`system`, `light` or `dark`), `sky` (`animated`, `still` or `plain`) and `sidebar`. Set `desktopSize`, `mobileSize`, `lineHeight` and `articleWidth` while comparing a long article on narrow and wide screens. An existing reader’s color preference wins. Use a fresh browser profile to check the default.
+
+In [appearance.json](../src/lib/appearance.json) keep `version: 1` and edit the following sections.
+
+- **Menu.** Reorder `pages`, keeping each built-in ID once. Set `nav` to hide or show the menu entry. Set `enabled` to control its route. Keep `articles` enabled. Hiding navigation does not restrict access. For introductory text, edit `text` in [page-intros.json](../src/lib/page-intros.json), leaving `default` intact.
+- **Home.** To pin the sample poem, set `home.fragments` to `fixed` and `home.story` to `lamp`. Set `home.board` to `fixed` and `home.note` to `light` for the sample sticky. Alternatives are `latest`, `rotate`, `random` and `link`. Add shortcuts to `home.links` with `label`, `href` and `newTab`.
+- **Quotation shelf.** Choose `shelf.mode` from `auto`, `manual` or `mixed`. Add cards with `source` (slug or `work/slug`), `start`, `lines`, `title`, `signature` and `text`. Start counting at 1. Treat manually entered text as public. Use `presentation.json` to adjust `autoplay` and `seconds`.
+- **Long articles.** Turn on `features.toc`, `tocNumbers` and `tocProgress` to show a numbered outline and reading progress. Set `articlePermalink` to `true` for a copy-link button. Check a post with several heading levels.
+- **Type and images.** Set `fonts` by role, such as `article` or `code`. For exceptions use `overrides` with `by`, `target` and `family`. Use `art.logo`, `art.light` and `art.dark` for a logo and backgrounds. Enable `images.enabled` for optimized copies, then compare the built images at your intended size. Put additional styles in [custom.css](../assets/custom.css).
+
+### Arrange blocks
+
+Use Studio’s visual designer to move blocks and compare phone and desktop layouts. To start by hand, set the optional `designer` property in `appearance.json` to the following object. Back up any existing design first.
+
+```json
+{
+  "main": [
+    {"id":"hero","kind":"hero","hidden":false},
+    {"id":"feed","kind":"feed","hidden":false}
+  ],
+  "sidebar": [
+    {"id":"profile","kind":"profile","hidden":false},
+    {"id":"board","kind":"board","hidden":false},
+    {"id":"shelf","kind":"shelf","hidden":false}
+  ],
+  "side":"right",
+  "phoneSide":"bottom",
+  "tokens":{"light":"#5054aa","dark":"#b7baff","radius":14,"gap":20,"width":1024,"leading":1.8},
+  "article":"article",
+  "overrides":{"clock-dots":"wide"},
+  "categories":{"Math":"notebook"}
+}
+```
+
+This puts the rail below the feed on phones. Move `board` above `profile` by moving its object earlier in `sidebar`. Keep all five built-in blocks once, keep `hero` and `feed` in `main` and keep the feed visible. Give any new `text` or `divider` block its own `id`. For phone-only changes use `phone` on the block. To customize other pages, keep every native section listed for that page in [designPages](../src/lib/appearance-schema.ts), including the required visible `content` section where present.
+
+Open `/clock-dots/` to see the wide layout and `/polar-paper/` to see the notebook layout. A slug override wins over the deepest matching category, then the general `article` layout applies. Novels and fragments use their own readers.
+
+## Services
+
+Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origin with no subdirectory, and `base` to `/` or a mounted path such as `/notes/`. Use the site path to your own `icon`. Environment values `SITE_URL` and `SITE_BASE` take precedence. Never put credentials in these files.
+
+- **Comments.** Copy the public `repo` (`owner/name`), `repoId` and `categoryId` together from [Giscus](https://giscus.app/) into `giscus`. Check `features.comments` and scroll to an article’s comment area. Keep `mapping` stable to preserve thread associations. Clear all three identifiers to disable.
+- **Contribution graph.** Provide a GitHub profile URL in About or an account name under `identity.github`. Set `contributions` to an HTTPS URL template for compatible animated SVGs with `{theme}` standing for `light` or `dark`. Enable `features.contributions`. Check both themes and the fallback link on About. An empty template disables the graph.
+- **Visitor counts and fonts.** Review third-party requests before enabling `statistics` in `presentation.json` or `googleFonts` in `appearance.json`. Both are off by default. Use only fonts you have permission to publish.
+
+## Search and publishing
+
+1. Run `npm test` to verify installed theme files, then `npm run check`, `npm run build` and `npm run preview`. The production build creates the Pagefind index. Use the preview URL to check search.
+2. On the home page press `/` outside a text field, enter a word from a public article and switch category tabs. Use the site search button for broader results. If search is missing, check `features.search`, rebuild and verify `pagefind/pagefind.js` under the configured base.
+3. Visit `/archives/`, `/rss.xml`, `/atom.xml`, `/sitemap.xml` and `/robots.txt`. Set `feedTitle`, `feedAuthor`, `feedDescription` and `feedLanguage` in `site.json` as needed. Check the dates and URLs of listed articles. Hiding the RSS button does not remove a feed.
+4. Follow the [Pages instructions](deploy.md#english). Deploy only the reviewed `dist/` directory for a local upload. For Git deployment use the site root and `npm run build`. Leave `SITE_INDEXABLE` unset on previews and set it to `1` only when the production site is ready. Check the deployed revision, a deep link, a missing URL and search on the public host.
+
+## Updates
+
+Save your work, stop previews and back up the entire site, including ignored originals. In the **separate theme checkout**, select a trusted release commit and verify its full SHA. In the **site** run the plan first.
+
+```sh
+node scripts/theme.mjs plan ../astro-theme-asterquire
+```
+
+Compare `from`, `to`, `commit`, file changes and `settings`. A null commit cannot establish the revision. Compare changed defaults with your own settings. Keep customizations separate and resolve any `conflicts` before applying. For a clean, reviewed plan run the following commands.
+
+```sh
+node scripts/theme.mjs apply ../astro-theme-asterquire
+npm ci
+npm test
+npm run check
+npm run build
+npm run preview
+```
+
+Review the Git diff, old URLs and customizations before pushing. The updater preserves author content and local settings. The latest update stores a local restore point in `.asterquire-backups/previous.json`. If necessary stop the server, run `node scripts/theme.mjs rollback`, reinstall with `npm ci` and repeat the checks. If a file changed after the update, save it separately and resolve the conflict first. A local rollback does not change an existing deployment.

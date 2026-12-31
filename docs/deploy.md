@@ -1,5 +1,26 @@
 # Cloudflare Pages · 部署與復原
 
+## 線上示範 / Live demo
+
+[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/3a5306064241deffa7544397d74311fa4b35abd1)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。
+
+The [live demo](https://asterquire.pages.dev/) uses the [public starter](https://github.com/r3xdj/astro-theme-asterquire/tree/3a5306064241deffa7544397d74311fa4b35abd1) directly. Its sample writing, images and standalone pages live in `source/`. Settings live in `src/lib/`. The demo serves the reviewed output of the repository root via Pages Direct Upload. There is no separate content repository or automatic deployment on push.
+
+**維護示範站 / Updating the demo**　維護者請用全新的公開副本，選取通過 CI 的提交，核對輸出與專案名稱後再上傳。以下是 Bash 範例。部署自己的網站時，請改用自己的 Pages 專案、網址和內容。
+
+For maintainers, start in a fresh public clone at a reviewed revision. Inspect the output and destination before the last command. For your own site, use your project name, domain and site files instead.
+
+```sh
+export SITE_URL=https://asterquire.pages.dev SITE_BASE=/ SITE_INDEXABLE=0
+npm ci
+npm run check
+npm test
+npm run build
+node scripts/verify-demo.mjs
+node scripts/public-check.mjs --history --clean
+npx wrangler@4.177.0 pages deploy dist --project-name asterquire --branch main --commit-hash "$(git rev-parse HEAD)"
+```
+
 [README](../README.md) · [Configuration](../CONFIGURATION.md) · [Cloudflare build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Build image](https://developers.cloudflare.com/pages/configuration/build-image/) · [Rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)
 
 星冊輸出純靜態檔案。Cloudflare 現行的 [Astro 指南](https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/) 也提供 Workers 路徑。以下適用於 Pages 的靜態部署。

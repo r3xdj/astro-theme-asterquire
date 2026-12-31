@@ -1,70 +1,97 @@
-# Asterquire Theme · 星冊
+# Asterquire Theme
 
-[English](#english) · [設定與寫作 / Configuration](CONFIGURATION.md) · [Cloudflare Pages](docs/deploy.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
+**English** · [繁體中文](README.zh-TW.md) · [Feature guide](docs/README.md) · [Examples](source/_posts/2025-10/) · [Configuration](CONFIGURATION.md#english-guide) · [Deployment](docs/deploy.md#english) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [Live demo](https://asterquire.pages.dev/)
 
-在同一個 Astro 網站裡寫技術筆記、散文與小說。星圖串起系列、引用和反向連結。文庫能把同一篇作品編入不同的書，讓讀者留下書籤。網站輸出為靜態檔案，包含 Pagefind 全文搜尋、RSS、Atom、sitemap 與深淺兩色。可直接用文字編輯器工作。
+An Astro theme for technical notes, poems and fiction. Connect posts on a star map or collect them into books. Write in Markdown with any editor. For live previews, image management and visual layout editing, we recommend the optional desktop editor [Asterquire Studio](https://github.com/r3xdj/asterquire-studio).
 
-![示範網站的星空首頁，導覽、搜尋、文章和便利貼](docs/guide/observatory.png)
+![Dark home page with an article list, search and a notes sidebar](docs/guide/observatory-en.png)
 
-## 先看示例
+*“Observatory” is a fictional setting on a standalone HTML page. To rename or remove it, update [`source/public/observatory/`](source/public/observatory/) and its link in [`src/lib/navigation.json`](src/lib/navigation.json).*
 
-在 Windows PowerShell 使用 `npm.cmd`。以下指令也適用於 Linux 的 `npm`。先安裝 [Node.js](https://nodejs.org/) 24 與 [Git](https://git-scm.com/)，再於自己的工作目錄執行。
+## Quick start
+
+Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). In Windows PowerShell, use `npm.cmd` for `npm`.
 
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
+git switch --detach 3a5306064241deffa7544397d74311fa4b35abd1
 git rev-parse HEAD
-git switch --detach
+node scripts/create.mjs ../my-site
+cd ../my-site
 npm ci
 npm run dev
 ```
 
-記下上面輸出的完整提交編號。要重現指定版本，在安裝前執行 `git switch --detach 完整提交編號`。開啟終端機顯示的網址（通常為 `http://localhost:4321/`）。讀〈紙上的星軌〉看公式、刻度圖與系列導覽，按 `/` 搜尋，或在文庫選《在天亮以前》試讀。按 Ctrl+C 關閉預覽。
+Open the address printed by Astro, usually [localhost:4321](http://localhost:4321/). Press `/` to search. Stop with Ctrl+C.
 
-## 建立自己的站
+- **Empty site** — Add `--blank` to the creation command. Pick a new directory with an existing parent. The installer refuses to overwrite a site.
+- **English interface** — Set `"language": "en"` in [`src/lib/site.json`](src/lib/site.json) and restart the preview. The bundled posts are in Traditional Chinese. These screenshots show the theme with English writing and navigation.
+- **Reproducible version** — Save the full SHA printed by Git. For a specific version, use `git switch --detach <full-commit-id>` before creating the site.
 
-在上述 Theme 根目錄選一條指令。新目錄的上層必須存在。指定現有目錄會中止，重複執行不會重置文章。
-
-| 目的 | 指令 |
-| --- | --- |
-| 含原創示例 | `node scripts/create.mjs ../my-site` |
-| 空白站 | `node scripts/create.mjs ../my-site --blank` |
+## Write your first post
 
 ```sh
-cd ../my-site
-npm ci
-npm test
-node scripts/post.mjs draft "第一篇筆記" first-note
+node scripts/post.mjs draft "A night on the roof" rooftop
 npm run dev -- --draft
 ```
 
-1. 編輯 `source/_drafts/first-note.md`，把圖片放在相鄰的 `first-note/`。預覽僅限本機。
-2. 在 `source/about/index.md` 設定署名，於 `src/lib/presentation.json` 修改品牌與頁尾，於 `src/lib/services.json` 填入正式站點網址。
-3. 停止預覽，執行 `node scripts/post.mjs publish first-note`，把原稿和圖片移到當月的文章目錄。文章網址為 `/first-note/`。
-4. 執行 `npm run check`、`npm run build`、`npm run preview` 檢查 `dist/`。只部署這個資料夾。建立自己的私人版本庫或其他備份，另外備份被 Git 忽略的原稿。
+Edit `source/_drafts/rooftop.md`. Keep the generated header and write below it. Put a photo in the adjacent `rooftop/` folder and reference it as `![Moonrise](moon.jpg)`.
 
-![淺色文庫、跨書收錄和小說入口](docs/guide/library.png)
+Stop the preview, then run `node scripts/post.mjs publish rooftop`. This moves the post and photos into the current month’s folder. The URL stays `/rooftop/` even if you change the title. Publishing locally does not deploy the site.
 
-## 相容性與升級
+## Customize
 
-| 項目 | v0.1.0-beta |
+| To change | Edit |
 | --- | --- |
-| 平台 | Windows x64、Linux x86_64，CI 使用 Node 24.24.0 |
-| 框架 | Astro 7，使用 `package-lock.json` 與 `.npmrc` 的安裝設定 |
-| 格式 | `package.json` 內 `asterquire.theme`、`format`、書目及設計格式均為 1 |
-| 編輯器 | Asterquire Studio 0.1.0-beta 或任意 UTF-8 編輯器 |
-| 局部覆寫 | `assets/custom.css`、[作者設定](CONFIGURATION.md)、`source/` 與另建的獨立頁留在個站 |
+| Author, avatar, skills and interests | [`source/about/index.md`](source/about/index.md) |
+| Site name, footer, sky and reading layout | [`presentation.json`](src/lib/presentation.json) |
+| Pen name, navigation, fonts and features | [`appearance.json`](src/lib/appearance.json) |
+| Language, page titles, tags and feeds | [`site.json`](src/lib/site.json) |
+| Domain, base path, comments and icons | [`services.json`](src/lib/services.json) |
+| Local styles | [`assets/custom.css`](assets/custom.css) |
 
-建立時，安裝程式將 [核心檔案清單](theme.files.json) 指定的版本放進個站，並把來源、提交與各檔案正規化為 LF 後的 SHA-256 寫入 `theme.lock.json`。保留這個檔案。個站可自行 `npm ci` 重裝，不會隨上游分支改變。若用無 Git 資訊的原始碼壓縮檔或改過核心的副本建立，提交欄位可能為空，仍會記錄版本和雜湊。建議使用有完整提交的乾淨 checkout，並在修改前先比對官方來源。
+See the [writing guide](CONFIGURATION.md#english-guide) for series, backlinks, KaTeX, Prism and book-only works. The pen name defaults to the author. A post can appear in several books, each with its own reading progress and bookmarks stored in the reader’s browser.
 
-升級前先備份整個個站，包含 Git 忽略的目錄。取得另一份已核對提交的 Theme checkout，下例假設它在 `../theme-next`，路徑可任選。在**個站**執行下列指令。
+![Light library with a collection of short works and a novel](docs/guide/library-en.png)
+
+## Common commands
+
+Run these from **your site**.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Preview published posts |
+| `npm run dev -- --draft` | Include local drafts |
+| `npm test` | Check installed theme files |
+| `npm run check` | Validate settings and TypeScript |
+| `npm run build` | Generate the site, Pagefind index, feeds and sitemap |
+| `npm run preview` | Inspect the production build locally |
+
+[Deploy only the contents of `dist/`](docs/deploy.md#english). Back up your source separately, including files ignored by Git.
+
+## Maintenance
+
+<details>
+<summary>Compatibility, updates and rollback</summary>
+
+| Component | v0.1.0-beta |
+| --- | --- |
+| Platforms | Windows x64 and Linux x86_64. CI uses Node 24.24.0. |
+| Framework | Astro 7 with `package-lock.json` and `.npmrc` |
+| Formats | Theme, site, library and design format 1 |
+| Editor | Asterquire Studio 0.1.0-beta or any UTF-8 editor |
+
+The installer copies the [theme core](theme.files.json) into your site and records the source, commit and SHA-256 digests of files with LF line endings in `theme.lock.json`. Keep this file. A modified checkout or an archive without Git history can produce a null commit. Use a clean checkout pinned to a trusted revision.
+
+Back up the entire site, including ignored files. Check out the new theme at a verified commit in a separate directory, here `../theme-next`. In your site, run the following.
 
 ```sh
 node scripts/theme.mjs verify
 node scripts/theme.mjs plan ../theme-next
 ```
 
-核對版本、提交、增刪與修改檔案、設定預設值變更及衝突。手改過的核心會阻止套用，先比對並備份修改，再移至個站覆寫。確認後執行下列指令。
+Review the version, commit, file changes, changed defaults and conflicts. Local core edits block installation. Preserve your changes before resolving conflicts. Keep styles in `assets/custom.css`. The updater leaves your writing, author settings and custom pages in place. Merge any new settings manually.
 
 ```sh
 node scripts/theme.mjs apply ../theme-next
@@ -73,40 +100,26 @@ npm run check
 npm run build
 ```
 
-此流程支援同格式 0.1.x，相容性不明時會停止。作者設定只會列出變更，請手動合併需要的欄位。最近一次還原點存於 `.asterquire-backups/previous.json`。在再次升級前可用 `node scripts/theme.mjs rollback` 回退，再重跑安裝與檢查。若升級後又修改核心，還原會提示先保留修改。指令不會提交或推送。升級完成後可移除額外的 Theme checkout。如需移除整個個站，請先另存原稿、圖片、設定及還原點。
+Updates support format 1 within the 0.1.x line. To restore the most recent snapshot in `.asterquire-backups/previous.json`, run `node scripts/theme.mjs rollback`, reinstall dependencies and repeat the checks. Later core edits block rollback until you preserve and resolve them. These commands never commit or push.
 
-## 隱私與疑難排解
+Your site can reinstall independently. You may remove the theme checkout after creation. Archive manuscripts, images, settings and recovery files before removing the site itself.
 
-- 正式輸出會排除草稿及未公開的作品。上鎖頁公開標題、網址、提示等中繼資料與密文，任何人都可下載密文離線猜測密碼。機密資料請保留在站外。原始碼庫、備份和建置環境必須可信。
-- 預設不連線留言、統計、貢獻圖或線上字型服務。作者貼入的遠端圖片、嵌入內容及 HTML 包可能使讀者瀏覽器連線至第三方。只使用可信內容，勿對陌生專案執行安裝或建置。
-- 空站可能顯示集合為空的警告。若內容消失，先核對 `draft`、`published`、檔名與分類大小寫。變更語言、網址或路由後重啟預覽。搜尋不到正文時重建並確認完整部署 `dist/pagefind/`。
-- `npm ci` 失敗時先核對 Node、鎖檔、`.npmrc` 和 `scripts/domutils-compat/`。安裝配套的 DOM 介面用來維持 HTML 與 SVG 解析相容性。跨平台時請重新安裝相依。
+</details>
 
-## English
+<details>
+<summary>Privacy and troubleshooting</summary>
 
-Asterquire Theme combines a static Astro starter with a versioned theme. Write technical articles with KaTeX and Prism, connect notes through backlinks, or publish poems and fiction in a library with local bookmarks. The bundled observatory is an ordinary editable site. Asterquire Studio is optional.
+- Drafts and protected originals are ignored by default. Keep the source and build environment private. Reading locks publish metadata and ciphertext that anyone can download for offline password guessing. Keep confidential material off the site.
+- Comments, analytics, contribution graphs and external fonts are off by default. Remote images, embeds and HTML bundles may contact other services. Build only trusted projects.
+- Empty collections may produce warnings. If a post is missing, check `draft`, `published` and filename case. Restart after changing routes or language. If search misses the body text, rebuild and deploy the entire `dist/pagefind/` directory.
+- If installation fails, check the Node version, lockfile, `.npmrc` and `scripts/domutils-compat/`. Keep this local adapter for HTML and SVG parsing. Reinstall when changing operating systems.
 
-### Install and write
+</details>
 
-Use Git, Node 24 (CI uses 24.24.0), and npm on Windows x64 or Linux x86_64. Use `npm.cmd` in PowerShell. Clone the repository using the first command block above. Save the full SHA from `git rev-parse HEAD`, then detach at that SHA to reproduce the same version. Run `npm ci` and `npm run dev` to tour the starter. Stop with Ctrl+C.
+<details>
+<summary>Contributing and running the full suite</summary>
 
-From the Theme checkout run `node scripts/create.mjs ../my-site` for sample writing, or add `--blank` for an empty site. Existing directories are refused. In the new site run `npm ci`, `npm test` and `node scripts/post.mjs draft "My first note" first-note`. Edit `source/_drafts/first-note.md`, preview with `npm run dev -- --draft`, then stop the server and run `node scripts/post.mjs publish first-note`. This moves the post and its media locally. Set `language` to `en` in `src/lib/site.json`, configure [your name, navigation, fonts and domain](CONFIGURATION.md), then run `npm run check`, `npm run build` and `npm run preview`. [Deploy only dist](docs/deploy.md).
-
-### Upgrade, rollback and remove
-
-Version 0.1.0-beta uses Astro 7, site format 1 and the same contract as Studio 0.1.0-beta. The installer vendors a source version from the checkout and records the repository, commit, and LF-normalized SHA-256 digests in `theme.lock.json`. A dirty checkout or source archive may produce a null commit. Use a reviewed, pinned Git checkout. Your site remains independent after creation and you can remove the starter checkout.
-
-Back up your site including ignored drafts and protected originals first. From your site run `node scripts/theme.mjs verify`, then `node scripts/theme.mjs plan ../theme-next` with a trusted new checkout. Check the exact revision and file changes. Local core edits block installation. Move style changes to `assets/custom.css`, preserve custom pages and merge any new settings by hand. Run `node scripts/theme.mjs apply ../theme-next` only after review. Updates in the 0.1.x line support format 1. Restore the most recent snapshot with `node scripts/theme.mjs rollback`. Reinstall with `npm ci` and repeat checks after either operation. Nothing is committed or pushed automatically. To remove the site, archive your content and settings before deleting your working copy.
-
-### Privacy and troubleshooting
-
-Protect the source repository and deployment system. Drafts and protected originals are ignored by default. A reading lock publishes metadata and ciphertext that anyone can download for offline password guessing. Never use it for confidential data. External services are off by default. Remote media or embedded HTML may contact third parties. Build only trusted code.
-
-Empty collections may produce warnings. Check article visibility and file name case, restart after route changes and deploy the entire search index. If dependencies fail to install, keep the lockfile, `.npmrc` and the local DOM compatibility adapter together. Reinstall when switching operating systems.
-
-## 開發、授權與貢獻 · Development and credits
-
-在 Theme 版本庫執行以下指令。新建個站的 `npm test` 僅檢查已安裝核心。In the Theme repository run the commands below. On a generated site `npm test` verifies the installed core instead.
+Run these commands in the **Theme repository**. The suite generates and cleans up temporary inputs outside the worktree.
 
 ```sh
 git config core.hooksPath .githooks
@@ -118,6 +131,10 @@ node scripts/verify-demo.mjs
 node scripts/public-check.mjs --history --clean
 ```
 
-測試在系統暫存目錄產生資料並清理。歡迎提交可重現步驟和修正，請只提交測試程式與產生器，避免上傳真實原稿、個人資訊、測試截圖或建置輸出。Contributions should include reproducible steps and runnable generators. Keep all temporary data, private documents and build output out of commits. Run both platform checks before a release. The manual tag workflow checks the source version without creating or overwriting a release.
+Please include reproduction steps and runnable generators. Keep private files, generated data, test captures and build output out of commits. Check both platforms before a release. The manual tag workflow checks the source version without publishing or overwriting a release.
 
-[MIT](LICENSE) · [Credits and third-party notices](CREDITS.md) · r3xdj 與 OpenAI Codex 共同設計與開發。Your original writing and media remain yours.
+</details>
+
+## Credits
+
+Designed and built by r3xdj with OpenAI Codex. [MIT license](LICENSE) · [Third-party credits](CREDITS.md). Your original writing and media remain yours.

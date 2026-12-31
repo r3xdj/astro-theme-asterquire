@@ -62,6 +62,30 @@
 - `source/_drafts/`、`draft: true` 或 `published: false` 的文章從正式建置排除。所有共用素材視為公開。使用 `node scripts/post.mjs locked "標題" slug` 建立上鎖文章，於 `source/_protected/.post-passwords.json` 填 slug 對應的閱讀密碼，絕對不要把密碼放在 front matter。只在可信環境建置，切勿公開原稿與密碼。靜態閱讀鎖無法撤銷已下載的副本，也無法阻止離線猜密碼。
 - 示範網站可直接修改。若只需清空示例，建議在另一個目錄建立空站，再移入自己的作品。保留現有個站時，逐篇比對原稿後移除示例、同名素材夾、書目引用、限定稿、便利貼及 `observatory` 導覽與資料夾，另行更新 About、頁面清單和設定。
 
+### 關於我 → 個人經歷
+
+在 [source/about/timeline.yml](source/about/timeline.yml) 編輯分頁。每組的 `title` 是分頁名稱，`items` 是這一頁的記錄。分頁和記錄都照檔案順序顯示。
+
+```yaml
+groups:
+  - title: 生活
+    items:
+      - date: "2025/10"
+        title: 在碼頭記下月亮升起的時間
+        category: 散步
+        tags: [觀測, 湖畔]
+      - date: "2025/09"
+        title: 畫出秋季四邊形
+        category: 日記
+        tags: [觀測]
+```
+
+點「觀測」會看到兩筆，再選「散步」只剩第一筆。每筆填入 `date` 和 `title`，日期用引號包起來，以 `YYYY/MM` 或 `YYYY-MM` 開頭就能依月份篩選。`category` 可選一個分類，`tags` 可填多個標籤，兩者都能省略。分頁名稱、分類和每個標籤各限 1–40 字元。選項依該分頁的內容自動產生，和文章分類、標籤互相獨立。
+
+在 `src/lib/site.json` 設定 `titles.experience` 可改區塊標題。空分頁會略過，空站只有 `groups: []`，不顯示經歷。想保留資料、暫時隱藏整個區塊，可將 `src/lib/appearance.json` 的 `features.timeline` 設為 `false`。
+
+舊站可以繼續使用 `certificate`、`competition`、`activity` 陣列。若同時有 `groups`，自訂分頁會排在前面。要改舊分頁的名稱，將原陣列移到新分頁的 `items`，並移除舊鍵以免重複。新分頁直接顯示所填的分類文字，如 `camp` 可以一併改為「營隊」。
+
 ## English guide
 
 The table above links to every editable setting and the complete field constraints. Edit UTF-8 files directly or use Studio. Keep the JSON keys you are not changing. Author settings, `source/`, custom CSS and additional page routes stay on the site during updates.
@@ -73,3 +97,27 @@ The table above links to every editable setting and the complete field constrain
 - **Publishing.** Filenames determine URLs. Set title, date, categories, tags, description, cover, series and order in front matter. Use the category file to map nested category paths to slugs, labels, tab names and display order. The site supports WikiLinks, embeds, KaTeX, diagram fences, footnotes and numbered Markdown blocks. Articles, fragments and fiction can be collected into books. Follow the linked examples and the [library schema](src/lib/library-schema.ts). Only public books include visible works. A book-only work inside a public book is public. Stickies require public status. Standalone HTML bundles live in `source/public/` and should use relative links.
 - **Privacy.** Drafts under `_drafts` and posts marked `draft: true` or `published: false` are excluded. Shared images and HTML assets are public. Create a locked post with `node scripts/post.mjs locked "Title" slug` and keep its passphrase in the private `source/_protected/.post-passwords.json` map keyed by slug. Never include a password in the article header. Metadata and ciphertext are public, and downloaded material cannot be recalled.
 - **Removing samples.** Create a separate blank site to start fresh. When retaining an edited sample site, compare each file before removing original sample posts, media, collection references, stickies, example pages and the observatory navigation entry. Never replace the whole content folder after writing your own work.
+
+### About → Timeline
+
+In [source/about/timeline.yml](source/about/timeline.yml), give each group a tab title and a list of entries. Tabs and entries appear in file order.
+
+```yaml
+groups:
+  - title: Outdoors
+    items:
+      - date: "2025/10"
+        title: Timed the moonrise from the pier
+        category: Walks
+        tags: [Stargazing, Lakeside]
+      - date: "2025/09"
+        title: Sketched the Great Square of Pegasus
+        category: Journal
+        tags: [Stargazing]
+```
+
+Select **Stargazing** to see both entries, then **Walks** to narrow it down to the first. Each entry needs a `date` and a `title`. Quote dates and start with `YYYY/MM` or `YYYY-MM` for month filtering. You can add one `category` and any number of `tags`. Use 1–40 characters per tab title, category or tag. Filters come from the entries on each tab, independently of post categories and tags.
+
+Set `titles.experience` in `src/lib/site.json` to rename the section. Empty tabs disappear. A blank site contains just `groups: []` and shows no timeline. To keep your entries while hiding the section, set `features.timeline` to `false` in `src/lib/appearance.json`.
+
+Existing `certificate`, `competition` and `activity` arrays still work. Their tabs follow any custom groups. To rename an old tab, move its entries into a new group's `items` list and remove the old key to avoid duplicates. New groups display categories verbatim, so you can change a code like `camp` to “Summer camp” during the move.
