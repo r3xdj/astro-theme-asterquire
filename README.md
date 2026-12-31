@@ -1,6 +1,6 @@
 # Asterquire Theme
 
-**English** · [繁體中文](README.zh-TW.md) · [Feature guide](docs/README.md) · [Examples](source/_posts/2025-10/) · [Configuration](CONFIGURATION.md#english-guide) · [Deployment](docs/deploy.md#english) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [Live demo](https://asterquire.pages.dev/)
+**English** · [繁體中文](README.zh-TW.md) · [Feature guide](docs/README.md) · [Examples](source/_posts/2025-10/) · [Configuration](CONFIGURATION.md#english-guide) · [Deployment](docs/pages.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [Live demo](https://asterquire.pages.dev/)
 
 An Astro theme for technical notes, poems and fiction. Connect posts on a star map or collect them into books. Write in Markdown with any editor. For live previews, image management and visual layout editing, we recommend the optional desktop editor [Asterquire Studio](https://github.com/r3xdj/asterquire-studio).
 
@@ -15,7 +15,7 @@ Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). In Wi
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach d55eea8641ed0afa6f9b122e641380ac1007674c
+git switch --detach v0.1.0-beta
 git rev-parse HEAD
 node scripts/create.mjs ../my-site --lang en
 cd ../my-site
@@ -39,6 +39,18 @@ npm run dev -- --draft
 Edit `source/_drafts/rooftop.md`. Keep the generated header and write below it. Put a photo in the adjacent `rooftop/` folder and reference it as `![Moonrise](moon.jpg)`.
 
 Stop the preview, then run `node scripts/post.mjs publish rooftop`. This moves the post and photos into the current month’s folder. The URL stays `/rooftop/` even if you change the title. Publishing locally does not deploy the site.
+
+## Publish your site
+
+In `my-site/`, run `npm run build` and inspect the result with `npm run preview`. Pick one host.
+
+| How you want to publish | Walkthrough |
+| --- | --- |
+| Push to a private repository | [Cloudflare Pages](docs/pages.md#cloudflare-pages) · Set the build command to `npm run build` and output directory to `dist` |
+| Host everything on GitHub | [GitHub Pages](docs/pages.md#github-pages) · Select GitHub Actions and copy the [workflow](docs/examples/github-pages.yml). It detects the project path. |
+| Keep the source on your computer | [Cloudflare Direct Upload](docs/pages.md#direct-upload) · Upload only the reviewed `dist/` folder |
+
+New to Git? Start with [creating a site repository](docs/pages.md#put-the-site-on-github). Replace the samples, check your domain and review public files before publishing.
 
 ## Customize
 
@@ -68,7 +80,7 @@ Run these from **your site**.
 | `npm run build` | Generate the site, Pagefind index, feeds and sitemap |
 | `npm run preview` | Inspect the production build locally |
 
-[Deploy only the contents of `dist/`](docs/deploy.md#english). Back up your source separately, including files ignored by Git.
+[Deploy only the contents of `dist/`](docs/pages.md). Back up your source separately, including files ignored by Git.
 
 ## Maintenance
 

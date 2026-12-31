@@ -1,6 +1,6 @@
 # Asterquire Theme · 星冊
 
-[English](README.md) · **繁體中文** · [功能指南](docs/README.zh-TW.md) · [示例文章](source/_posts/2025-10/) · [自訂設定](CONFIGURATION.md) · [部署](docs/deploy.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [線上示範](https://asterquire.pages.dev/)
+[English](README.md) · **繁體中文** · [功能指南](docs/README.zh-TW.md) · [示例文章](source/_posts/2025-10/) · [自訂設定](CONFIGURATION.md) · [部署](docs/pages.zh-TW.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [線上示範](https://asterquire.pages.dev/)
 
 用 Astro 寫技術筆記、散文與小說。星圖串起系列與引用，文庫把作品裝訂成書。用熟悉的文字編輯器就能寫 Markdown。想邊寫邊看效果、整理圖片或拖曳調整版面，推薦試試 [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)。
 
@@ -15,7 +15,7 @@
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach d55eea8641ed0afa6f9b122e641380ac1007674c
+git switch --detach v0.1.0-beta
 git rev-parse HEAD
 node scripts/create.mjs ../my-site
 cd ../my-site
@@ -39,6 +39,18 @@ npm run dev -- --draft
 開啟 `source/_drafts/rooftop.md`，保留自動產生的檔頭，在下方開始寫作。照片放在相鄰的 `rooftop/`，正文用 `![月升](moon.jpg)` 引用。
 
 停止預覽後執行 `node scripts/post.mjs publish rooftop`。原稿和圖片會移到當月的文章目錄。日後即使更改標題，網址仍是 `/rooftop/`。這條指令只整理本機檔案，部署時才會上線。
+
+## 把網站上線
+
+在 `my-site/` 執行 `npm run build`，再用 `npm run preview` 檢查成品。選一種部署方式就好。
+
+| 想怎麼發布 | 跟著做 |
+| --- | --- |
+| 私人倉庫，推送後自動部署 | [Cloudflare Pages](docs/pages.zh-TW.md#cloudflare-pages) · 建置指令填 `npm run build`，輸出目錄填 `dist` |
+| 用 GitHub 託管 | [GitHub Pages](docs/pages.zh-TW.md#github-pages) · 選 GitHub Actions，複製[工作流程](docs/examples/github-pages.yml)，自動處理專案子路徑 |
+| 原稿只留在電腦 | [Cloudflare 直接上傳](docs/pages.zh-TW.md#直接上傳) · 只上傳檢查過的 `dist/` |
+
+第一次用 Git？從[建立個站倉庫](docs/pages.zh-TW.md#把個站放上-github)開始。請先移除範例內容，核對網址，確認沒有把私人資料放進公開目錄。
 
 ## 自訂網站
 
@@ -68,7 +80,7 @@ npm run dev -- --draft
 | `npm run build` | 產生靜態網站、Pagefind 全文索引、訂閱與網站地圖 |
 | `npm run preview` | 在本機檢查正式建置結果 |
 
-[部署時只上傳 `dist/` 的內容](docs/deploy.md)。請另外備份原始碼與被 Git 忽略的檔案。
+[部署時只上傳 `dist/` 的內容](docs/pages.zh-TW.md)。請另外備份原始碼與被 Git 忽略的檔案。
 
 ## 維護
 

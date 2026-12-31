@@ -1,6 +1,6 @@
 # 星冊設定與寫作 · Configuration and writing
 
-[回到 README](README.md) · [English guide](#english-guide) · [部署](docs/deploy.md)
+[回到 README](README.md) · [English guide](#english-guide) · [部署](docs/pages.zh-TW.md) · [Deployment](docs/pages.md)
 
 ## 設定入口與覆寫順序
 

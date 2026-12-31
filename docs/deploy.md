@@ -1,5 +1,7 @@
 # Cloudflare Pages · 部署與復原
 
+[First deployment on Cloudflare or GitHub Pages](pages.md) · [第一次部署到 Cloudflare 或 GitHub Pages](pages.zh-TW.md)
+
 ## 線上示範 / Live demo
 
 [asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/be0cf35eaad22ec8ca08c3fe60be634a5a847d75)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。

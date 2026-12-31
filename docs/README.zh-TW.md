@@ -1,6 +1,6 @@
 # 星冊主題功能指南
 
-[English](README.md) · **繁體中文** · [安裝主題](../README.zh-TW.md) · [設定索引](../CONFIGURATION.md) · [Cloudflare Pages 部署](deploy.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
+[English](README.md) · **繁體中文** · [安裝主題](../README.zh-TW.md) · [設定索引](../CONFIGURATION.md) · [Cloudflare Pages 與 GitHub Pages 部署](pages.zh-TW.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
 
 [建立個站](#建立個站) · [寫作與發布](#寫作與發布) · [分類與文章關聯](#分類與文章關聯) · [閱讀密碼](#閱讀密碼) · [碎片](#碎片) · [文庫與小說](#文庫與小說) · [自介與資料頁](#自介與資料頁) · [便利貼](#便利貼) · [獨立頁面](#獨立頁面) · [版面設計](#版面設計) · [外部服務](#外部服務) · [搜尋與部署](#搜尋與部署) · [升級與回退](#升級與回退)
 
@@ -172,7 +172,7 @@
 1. 執行 `npm test` 檢查已安裝的主題檔案，再依序執行 `npm run check`、`npm run build`、`npm run preview`。正式建置會產生 Pagefind 索引，請從預覽網址查驗搜尋。
 2. 在首頁輸入欄外按 `/`，輸入公開文章裡的字詞並切換分類頁籤。要搜尋整站，使用全站搜尋按鈕。若無法使用，確認 `features.search`、重新建置，並檢查設定的子路徑下是否有 `pagefind/pagefind.js`。
 3. 打開 `/archives/`、`/rss.xml`、`/atom.xml`、`/sitemap.xml` 和 `/robots.txt`。可在 `site.json` 填寫 `feedTitle`、`feedAuthor`、`feedDescription` 和 `feedLanguage`。確認列出的文章日期與網址。隱藏 RSS 按鈕仍可直接讀取訂閱檔。
-4. 依[部署指南](deploy.md)設定 Pages。本機上傳只選已審核的 `dist/`。Git 部署選個站根目錄，建置指令填 `npm run build`。預覽環境留空 `SITE_INDEXABLE`，正式站準備好才設為 `1`。到正式主機核對部署提交、深層文章連結、404 和搜尋。
+4. 依[部署指南](pages.zh-TW.md)設定 Pages。本機上傳只選已審核的 `dist/`。Git 部署選個站根目錄，建置指令填 `npm run build`。預覽環境留空 `SITE_INDEXABLE`，正式站準備好才設為 `1`。到正式主機核對部署提交、深層文章連結、404 和搜尋。
 
 ## 升級與回退
 

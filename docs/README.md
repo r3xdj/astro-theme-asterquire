@@ -1,6 +1,6 @@
 # Asterquire Theme feature guide
 
-**English** · [繁體中文](README.zh-TW.md) · [Install the theme](../README.md) · [Configuration reference](../CONFIGURATION.md#english-guide) · [Cloudflare Pages](deploy.md#english) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
+**English** · [繁體中文](README.zh-TW.md) · [Install the theme](../README.md) · [Configuration reference](../CONFIGURATION.md#english-guide) · [Cloudflare Pages & GitHub Pages](pages.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
 
 [Start](#start) · [Write](#write) · [Connect posts](#connect-posts) · [Reading locks](#reading-locks) · [Fragments](#fragments) · [Books and fiction](#books-and-fiction) · [Profiles and directories](#profiles-and-directories) · [Stickies](#stickies) · [Standalone pages](#standalone-pages) · [Layout](#layout) · [Services](#services) · [Search and publishing](#search-and-publishing) · [Updates](#updates)
 
@@ -172,7 +172,7 @@ Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origi
 1. Run `npm test` to verify installed theme files, then `npm run check`, `npm run build` and `npm run preview`. The production build creates the Pagefind index. Use the preview URL to check search.
 2. On the home page press `/` outside a text field, enter a word from a public article and switch category tabs. Use the site search button for broader results. If search is missing, check `features.search`, rebuild and verify `pagefind/pagefind.js` under the configured base.
 3. Visit `/archives/`, `/rss.xml`, `/atom.xml`, `/sitemap.xml` and `/robots.txt`. Set `feedTitle`, `feedAuthor`, `feedDescription` and `feedLanguage` in `site.json` as needed. Check the dates and URLs of listed articles. Hiding the RSS button does not remove a feed.
-4. Follow the [Pages instructions](deploy.md#english). Deploy only the reviewed `dist/` directory for a local upload. For Git deployment use the site root and `npm run build`. Leave `SITE_INDEXABLE` unset on previews and set it to `1` only when the production site is ready. Check the deployed revision, a deep link, a missing URL and search on the public host.
+4. Follow the [Pages instructions](pages.md). Deploy only the reviewed `dist/` directory for a local upload. For Git deployment use the site root and `npm run build`. Leave `SITE_INDEXABLE` unset on previews and set it to `1` only when the production site is ready. Check the deployed revision, a deep link, a missing URL and search on the public host.
 
 ## Updates
 
