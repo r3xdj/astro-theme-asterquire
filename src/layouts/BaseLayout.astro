@@ -53,6 +53,11 @@ const {css:style, styles} = pageTheme(route, Astro.props.categories || []);
     <link rel="stylesheet" href="/atmosphere.css" />
     <link rel="stylesheet" href="/twilight.css" />
     {(design.designer || (import.meta.env.DEV && process.env.ASTERQUIRE_DESIGN==='1')) && <link rel="stylesheet" href="/designer.css" />}
+    <style is:inline>
+      /* Keep anchors clear of wrapped navigation. Author styles and the full-screen reader take precedence. */
+      html { scroll-padding-top: max(88px, var(--nav-clearance, 0px)); }
+      @media (max-width: 760px) { html { scroll-padding-top: max(110px, var(--nav-clearance, 0px)); } }
+    </style>
     <link rel="stylesheet" href="/custom.css" />
     {style && <style is:inline set:html={style} />}
     <script is:inline>
@@ -109,6 +114,17 @@ const {css:style, styles} = pageTheme(route, Astro.props.categories || []);
         </div>
       </div>
     </header>
+    <script is:inline>
+      if ('ResizeObserver' in window) {
+        const header = document.currentScript.previousElementSibling;
+        const measure = () => {
+          const sticky = getComputedStyle(header).position === 'sticky';
+          document.documentElement.style.setProperty('--nav-clearance', (sticky ? header.offsetHeight + 12 : 0) + 'px');
+        };
+        measure();
+        new ResizeObserver(measure).observe(header);
+      }
+    </script>
     <slot />
     <SiteSearch />
     <footer class="site-footer">

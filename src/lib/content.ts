@@ -66,7 +66,7 @@ async function loadCatalog() {
   const catalog = [...articles, ...protectedEntries.map(entry => ({ ...entry, slug: entry.data.slug }))];
   const seen = new Set<string>();
   for (const { slug } of catalog) {
-    const key = slug.toLowerCase();
+    const key = slug.toLowerCase().normalize('NFC');
     if (seen.has(key) || reservedSlugs.has(key)) throw new Error('Duplicate or reserved article URL: ' + slug);
     seen.add(key);
   }

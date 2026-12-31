@@ -72,6 +72,20 @@ test('paired locale catalogs and Studio contract', () => {
   assert.throws(()=>checked(root,'../package.json'))
 })
 
+test('first install rejects nested sites and unknown languages before writing', t => {
+  const temp = workspace(t)
+  const dir = path.join(temp, randomUUID() + ' 星冊')
+  assert.throws(() => create(dir, '--lang', randomUUID()), /--lang/)
+  assert(!existsSync(dir))
+  create(dir, '--blank', '--lang', 'en')
+  assert.equal(get(dir, 'src/lib/site.json').language, 'en')
+  assert.match(read(dir, 'source/about/index.md'), /title: About/)
+  const nested = path.join(dir, randomUUID())
+  assert.throws(() => create(nested), /outside the theme/)
+  assert(!existsSync(nested))
+  assert.throws(() => create(path.join(temp, randomUUID(), randomUUID())), /parent folder/)
+})
+
 test('theme update preserves user changes, blocks conflicts, and rolls back', t => {
   const temp = workspace(t)
   const dir = path.join(temp,'site')
@@ -134,16 +148,18 @@ function verifyLinks(dist) {
 test('empty site → English publication, locked article, drafts and image integrity', async t => {
   const temp = workspace(t)
   const dir = path.join(temp,'site')
-  create(dir,'--blank')
+  create(dir,'--blank', '--lang', 'en')
   // No npm network, sibling checkout, or cache writes to the source tree.
   cpSync(path.join(root,'node_modules'),path.join(dir,'node_modules'),{
     recursive:true,filter:name=>!['.astro','.vite','.cache'].includes(path.basename(name)),
   })
   const config = get(dir,'src/lib/site.json')
-  save(dir,'src/lib/site.json',json({...config, language:'en',tags:true}))
+  save(dir,'src/lib/site.json',json({...config,tags:true}))
   const dist = build(dir)
   verifyLinks(dist)
   assert.match(read(dist,'index.html'),/lang="en"/)
+  assert.equal(load(read(dist,'index.html'))('#articles .empty-state').text().trim(),'No articles published yet.')
+  assert.equal(load(read(dist,'index.html'))('#post-search, [data-library-navigation]').length,0)
   assert(!read(dist,'rss.xml').includes('<item>'))
   assert(!existsSync(path.join(dist,'observatory')))
   assert.equal(load(read(dist,'about/index.html'))('[data-activity-calendar]').length,0)
@@ -161,6 +177,21 @@ test('empty site → English publication, locked article, drafts and image integ
     certificate:[],competition:[],activity:[previous],
   }))
   const post = (...args) => run(dir,['scripts/post.mjs',...args])
+  const pageSlug = token()
+  assert.match(post('draft', pageSlug, pageSlug), /Created draft/)
+  const draftFile = 'source/_drafts/' + pageSlug + '.md'
+  const beforePublish = read(dir, draftFile)
+  save(dir, 'source/public/' + pageSlug + '/index.html', token())
+  assert.throws(() => post('publish', pageSlug), /reserved or in use/)
+  assert.equal(read(dir, draftFile), beforePublish)
+  assert.throws(() => post('post', pageSlug, pageSlug.toUpperCase()), /reserved or in use/)
+  const manualPost = 'source/_posts/' + pageSlug + '.md'
+  save(dir, manualPost, beforePublish)
+  assert.throws(() => run(dir,['scripts/prepare.mjs']), /reserved or in use/)
+  assert.equal(read(dir, manualPost), beforePublish)
+  save(dir, manualPost, null)
+  save(dir, draftFile, null)
+  save(dir, 'source/public/' + pageSlug + '/index.html', null)
   post('draft',slug,slug)
   post('publish',slug)
   post('draft',draft,draft)

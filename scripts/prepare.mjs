@@ -4,7 +4,7 @@ import settings from '../src/lib/site.json' with { type: 'json' };
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { isDraft, isProtected, markdownFiles, readArticle } from '../src/lib/article-source.mjs';
-import { assetRoot, projectRoot, sourceRoot, draftPreview } from '../src/lib/content-paths.mjs';
+import { assetRoot, projectRoot, sourceRoot, draftPreview, reservedSlugs } from '../src/lib/content-paths.mjs';
 import { workSources } from '../src/lib/work-source.mjs';
 import { sealProtectedPosts } from './seal-posts.mjs';
 import { optimizePublishedImages } from './optimize-images.mjs';
@@ -41,7 +41,13 @@ for (const name of draftPreview ? ['_posts', '_drafts'] : ['_posts']) {
     if (isProtected(data)) throw new Error(`Move protected article to source/_protected before building: ${file}`);
     if (!draftPreview && isDraft(data)) continue;
     if (name === '_posts' && !isDraft(data)) published.push({ slug, data });
-    articleNames.add(slug.toLowerCase().normalize('NFC'));
+    const route = slug.toLowerCase().normalize('NFC');
+    if (reservedSlugs.has(route) || articleNames.has(route)) {
+      throw Error(settings.language === 'en'
+        ? `/${slug}/ is reserved or in use. Check standalone pages and duplicate posts before renaming ${file} and its media folder.`
+        : `/${slug}/ 是保留或重複的網址。請檢查獨立頁面與同名文章，再調整 ${file} 和同名素材資料夾。`);
+    }
+    articleNames.add(route);
     const folder = file.slice(0, -3);
     if (fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
       fs.cpSync(folder, path.join(assetRoot, slug), { recursive: true, filter:publishFile });
