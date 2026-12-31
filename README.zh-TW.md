@@ -15,7 +15,7 @@
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach 90c13f828f19d46dff5d0fc6cff81fafa276f368
+git switch --detach be0cf35eaad22ec8ca08c3fe60be634a5a847d75
 git rev-parse HEAD
 node scripts/create.mjs ../my-site
 cd ../my-site
@@ -26,7 +26,7 @@ npm run dev
 開啟終端機顯示的網址，通常是 [localhost:4321](http://localhost:4321/)。先讀置頂的〈紙上的星軌〉，看看公式和刻度圖，或按 `/` 搜尋文章。按 Ctrl+C 停止預覽。
 
 - **想從空白站開始**，在建立網站的指令後加上 `--blank`。請選擇尚不存在的新目錄，上層資料夾須已存在。重複執行不會覆蓋既有網站。
-- **想切換英文介面**，在 [`src/lib/site.json`](src/lib/site.json) 設定 `"language": "en"` 後重啟預覽。作者原稿及自訂文字保留原文。
+- **想從英文空站開始**，執行 `node scripts/create.mjs ../my-site --blank --lang en`。日後也能在 [`src/lib/site.json`](src/lib/site.json) 設定 `"language": "en"` 後重啟預覽。作者原稿及自訂文字保留原文。
 - **想固定版本**，記下 Git 印出的完整提交編號。要重現特定版本，請在建立網站前執行 `git switch --detach 完整提交編號`。
 
 ## 寫第一篇文章

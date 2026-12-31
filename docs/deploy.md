@@ -2,9 +2,9 @@
 
 ## 線上示範 / Live demo
 
-[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/90c13f828f19d46dff5d0fc6cff81fafa276f368)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。
+[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/be0cf35eaad22ec8ca08c3fe60be634a5a847d75)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。
 
-The [live demo](https://asterquire.pages.dev/) uses the [public starter](https://github.com/r3xdj/astro-theme-asterquire/tree/90c13f828f19d46dff5d0fc6cff81fafa276f368) directly. Its sample writing, images and standalone pages live in `source/`. Settings live in `src/lib/`. The demo serves the reviewed output of the repository root via Pages Direct Upload. There is no separate content repository or automatic deployment on push.
+The [live demo](https://asterquire.pages.dev/) uses the [public starter](https://github.com/r3xdj/astro-theme-asterquire/tree/be0cf35eaad22ec8ca08c3fe60be634a5a847d75) directly. Its sample writing, images and standalone pages live in `source/`. Settings live in `src/lib/`. The demo serves the reviewed output of the repository root via Pages Direct Upload. There is no separate content repository or automatic deployment on push.
 
 **維護示範站 / Updating the demo**　維護者請用全新的公開副本，選取通過 CI 的提交，核對輸出與專案名稱後再上傳。以下是 Bash 範例。部署自己的網站時，請改用自己的 Pages 專案、網址和內容。
 

@@ -6,7 +6,7 @@
 
 ## 建立個站
 
-在已核對版本的主題目錄執行 `node scripts/create.mjs ../my-site`。需要空站就加上 `--blank`，建立時會略過範例文章及觀測站。請選擇尚未使用的資料夾名稱，上一層目錄必須存在。日後想看範例，可以用另一個名稱再建一站。
+在已核對版本的主題目錄執行 `node scripts/create.mjs ../my-site`。需要空站就加上 `--blank`，建立時會略過範例文章及觀測站。請選擇主題與既有網站之外的新資料夾，上一層目錄必須存在。要使用英文介面和英文預設頁名，可執行 `node scripts/create.mjs ../my-site --blank --lang en`。日後想看範例，可以用另一個名稱再建一站。
 
 接下來都在**新建的個站**操作。依序執行 `cd ../my-site`、`npm ci`、`npm run dev`，打開 Astro 顯示的網址。建議使用 Node.js 24.24.0。Windows PowerShell 可將 `npm` 換成 `npm.cmd`。切換預覽模式前，按 Ctrl+C 停止目前的伺服器。
 
@@ -14,7 +14,7 @@
 
 ## 寫作與發布
 
-1. 執行 `node scripts/post.mjs draft "屋頂上的夜晚" rooftop`，開啟 `source/_drafts/rooftop.md`，從第二個 `---` 下方寫正文。保留 `title`，補上 `description` 摘要及 `categories` 分類。不同月份也要使用不同的文章代號。取名前可查閱[保留路徑](../src/lib/content-paths.mjs)。
+1. 執行 `node scripts/post.mjs draft "屋頂上的夜晚" rooftop`，開啟 `source/_drafts/rooftop.md`，從第二個 `---` 下方寫正文。保留 `title`，補上 `description` 摘要及 `categories` 分類。代號不能與其他月份文章、文庫作品或獨立頁面重複。例如 `source/public/observatory/index.html` 已經使用 `/observatory/`。如果撞名，發布會停止，草稿和素材會留在原位。取名前可查閱[保留路徑](../src/lib/content-paths.mjs)。
 2. 把 `moon.jpg` 放在原稿旁的 `rooftop/` 資料夾，內文用 `![月出](moon.jpg)` 插圖。若要當封面，填 `cover: moon.jpg`。共用圖片放 `source/img/`，以 `/img/jetty.svg` 這類路徑引用。即使只有草稿使用，共用圖片仍會公開。
 3. 執行 `npm run dev -- --draft`，在本機打開預覽網址下的 `/rooftop/`，檢查圖片與排版。請勿對外開放草稿預覽，也不要上傳預覽檔案。
 4. 停止預覽後執行 `node scripts/post.mjs publish rooftop`。原稿與素材會移到 `source/_posts/YYYY-MM/`，並依台北時間填入發布日期、移除草稿標記。文章網址仍是 `/rooftop/`。推送到會觸發部署的分支前，先核對實際內容。

@@ -6,7 +6,7 @@
 
 ## Start
 
-In a trusted checkout of the theme, run `node scripts/create.mjs ../my-site`. Add `--blank` to start without the example writing or Observatory. Pick a new folder with an existing parent. To explore the examples later, create a second site with a different name.
+In a trusted checkout of the theme, run `node scripts/create.mjs ../my-site`. Add `--blank` to start without the example writing or Observatory. Choose a new folder outside the theme and any existing site. For an empty site with English page titles, run `node scripts/create.mjs ../my-site --blank --lang en` instead. To explore the examples later, create a second site with a different name.
 
 Run the remaining commands in **your generated site**, starting with `cd ../my-site`, `npm ci` and `npm run dev`. Use Node.js 24.24.0 and substitute `npm.cmd` in Windows PowerShell. Follow the link printed by Astro. Stop the preview with Ctrl+C before changing modes.
 
@@ -14,7 +14,7 @@ The file links below open the public examples. Edit the corresponding paths in y
 
 ## Write
 
-1. Run `node scripts/post.mjs draft "A night on the roof" rooftop`. Edit `source/_drafts/rooftop.md` below the second `---`. Keep `title`, add a short `description` and set `categories`. Use a unique slug across all months. Check the [reserved routes](../src/lib/content-paths.mjs) before choosing one.
+1. Run `node scripts/post.mjs draft "A night on the roof" rooftop`. Edit `source/_drafts/rooftop.md` below the second `---`. Keep `title`, add a short `description` and set `categories`. Use a unique slug across all months, books and standalone pages. A page at `source/public/observatory/index.html` already uses `/observatory/`. If a conflict blocks publication, your draft and photos stay in place. Check the [reserved routes](../src/lib/content-paths.mjs) before choosing one.
 2. Put `moon.jpg` inside the adjacent `rooftop/` directory. Insert `![Moonrise](moon.jpg)` in the body. Set `cover: moon.jpg` for the cover. For shared images use `source/img/` and a path such as `/img/jetty.svg`. Shared files are public even when only a draft links to them.
 3. Run `npm run dev -- --draft`. Check the draft at `/rooftop/` on this machine. Keep the server local. Never publish its preview files.
 4. Stop the preview. Run `node scripts/post.mjs publish rooftop` to move the text and media into `source/_posts/YYYY-MM/`. This sets the current Taipei date and removes draft flags. The URL stays `/rooftop/`. Review the result before pushing to a deployment branch.

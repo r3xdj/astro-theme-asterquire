@@ -15,9 +15,9 @@ Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). In Wi
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach 90c13f828f19d46dff5d0fc6cff81fafa276f368
+git switch --detach be0cf35eaad22ec8ca08c3fe60be634a5a847d75
 git rev-parse HEAD
-node scripts/create.mjs ../my-site
+node scripts/create.mjs ../my-site --lang en
 cd ../my-site
 npm ci
 npm run dev
@@ -26,7 +26,7 @@ npm run dev
 Open the address printed by Astro, usually [localhost:4321](http://localhost:4321/). Press `/` to search. Stop with Ctrl+C.
 
 - **Empty site** — Add `--blank` to the creation command. Pick a new directory with an existing parent. The installer refuses to overwrite a site.
-- **English interface** — Set `"language": "en"` in [`src/lib/site.json`](src/lib/site.json) and restart the preview. The bundled posts are in Traditional Chinese. These screenshots show the theme with English writing and navigation.
+- **Language** — The command above sets the interface to English. Omit `--lang en` for Traditional Chinese. To switch later, edit [`src/lib/site.json`](src/lib/site.json) and restart the preview. The sample writing stays in Traditional Chinese.
 - **Reproducible version** — Save the full SHA printed by Git. For a specific version, use `git switch --detach <full-commit-id>` before creating the site.
 
 ## Write your first post
