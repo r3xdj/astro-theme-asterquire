@@ -14,9 +14,10 @@ if (timeline && calendar) {
   const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[data-timeline-tab]')];
   const panels = tabs.map(tab => timeline.querySelector<HTMLElement>('#pane-' + tab.dataset.timelineTab)!);
   const entries = [...timeline.querySelectorAll<HTMLElement>('.timeline-item')].map(element => {
-    const date = element.querySelector('.time')?.textContent?.trim().match(/^(\d{4})\/(\d{1,2})/);
+    const date = element.querySelector('.time')?.textContent?.trim().match(/^(\d{4})[/-](0?[1-9]|1[0-2])(?:\D|$)/);
     const month = date ? date[1] + '-' + date[2].padStart(2, '0') : '';
-    return { element, month, panel: panels.find(panel => panel.contains(element))! };
+    const tags = new Set<string>(JSON.parse(element.dataset.tags || '[]'));
+    return { element, month, tags, panel: panels.find(panel => panel.contains(element))! };
   });
   const grid = calendar.querySelector<HTMLElement>('[data-calendar-grid]')!;
   const status = calendar.querySelector<HTMLElement>('[data-calendar-month]')!;
@@ -24,12 +25,22 @@ if (timeline && calendar) {
   let selected = 0;
   let month = '';
 
+  function filtersFor(panel: HTMLElement) {
+    const selectedValue = (key: string) => panel.querySelector<HTMLButtonElement>(
+      '[data-filter-group="' + key + '"] [aria-pressed=true]'
+    )?.dataset.timelineFilter || '';
+    return { category: selectedValue('category'), tag: selectedValue('tag') };
+  }
+
+  function matchesFilters({element,tags}: (typeof entries)[number], {category,tag}: ReturnType<typeof filtersFor>) {
+    return (!category || element.dataset.category === category) && (!tag || tags.has(tag));
+  }
+
   function update() {
-    for (const {element, month: entryMonth, panel} of entries) {
-      const kind = panel.id.slice(5);
-      const filter = panel.querySelector<HTMLButtonElement>('[data-timeline-filter][aria-pressed=true]')?.dataset.timelineFilter;
-      element.hidden = Boolean((month && entryMonth !== month) ||
-        (filter && filter !== 'all' && element.getAttribute('data-' + kind + '-category') !== filter));
+    const options = new Map(panels.map(panel => [panel, filtersFor(panel)]));
+    for (const entry of entries) {
+      entry.element.hidden = Boolean(month && entry.month !== month) ||
+        !matchesFilters(entry, options.get(entry.panel)!);
     }
     tabs.forEach((tab, index) => {
       const active = selected === index;
@@ -57,6 +68,8 @@ if (timeline && calendar) {
     reset.disabled = !month;
   }
 
+  tablist.hidden = false;
+  for (const label of timeline.querySelectorAll<HTMLElement>('.timeline-fallback')) label.hidden = true;
   tablist.setAttribute('role', 'tablist');
   tablist.setAttribute('aria-label', msg.pgTablist);
   tabs.forEach((tab, index) => {
@@ -84,8 +97,9 @@ if (timeline && calendar) {
     update();
     tabs[selected].focus();
   });
-  for (const panel of panels) {
-    const filters = [...panel.querySelectorAll<HTMLButtonElement>('[data-timeline-filter]')];
+  for (const group of timeline.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+    group.hidden = false;
+    const filters = [...group.querySelectorAll<HTMLButtonElement>('[data-timeline-filter]')];
     for (const filter of filters) filter.addEventListener('click', () => {
       for (const item of filters) {
         item.classList.toggle('active', item === filter);
@@ -129,7 +143,15 @@ if (timeline && calendar) {
           const firstMatch = matches.find(entry => entry.panel === panels[selected]) ?? matches[0];
           if (firstMatch) {
             selected = panels.indexOf(firstMatch.panel);
-            firstMatch.panel.querySelector<HTMLButtonElement>('[data-timeline-filter="all"]')?.click();
+            // Visibility still reflects the previous month. Test only the selected filters.
+            const options = filtersFor(firstMatch.panel);
+            if (!matches.some(entry => entry.panel === firstMatch.panel && matchesFilters(entry, options))) {
+              for (const button of firstMatch.panel.querySelectorAll<HTMLButtonElement>('[data-timeline-filter]')) {
+                const active = button.dataset.timelineFilter === '';
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', String(active));
+              }
+            }
           }
         }
         update();

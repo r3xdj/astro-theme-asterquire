@@ -4,17 +4,34 @@ import { getEntry } from 'astro:content';
 import TopicTags from './TopicTags.astro';
 
 const { data } = await getEntry('timeline', 'timeline');
-const panels = [
-  { id: 'certificate', style: 'cert', label: t.pgCertificate, filters: [] },
-  { id: 'competition', style: 'comp', label: t.pgCompetition, filters: [
-    ['all', t.all], ['cyber', 'Cyber'], ['oi', 'OI'], ['math', 'Math'], ['physics', 'Physics'], ['dev', 'Dev'],
-  ] },
-  { id: 'activity', style: 'act', label: t.pgActivity, filters: [
-    ['all', t.all], ['conference', t.pgConference], ['camp', t.pgCamp], ['workshop', t.pgWorkshop], ['other', t.pgOther],
-  ] },
-] as const;
+type Item = (typeof data.groups)[number]['items'][number];
+type Group = {id:string; label:string; items:Item[]; aliases?: Map<string,string>};
+
+// Keep the existing tab IDs and translated labels on sites using the earlier layout.
+// Custom labels are always content, never CSS selectors, IDs or translation keys.
+const groups: Group[] = [
+  ...data.groups.map(({title,items}, index) => ({id:'group-' + index, label:title, items})),
+  {id:'certificate', label:t.pgCertificate, items:data.certificate},
+  {id:'competition', label:t.pgCompetition, items:data.competition, aliases:new Map([
+    ['cyber','Cyber'], ['oi','OI'], ['math','Math'], ['physics','Physics'], ['dev','Dev'],
+  ])},
+  {id:'activity', label:t.pgActivity, items:data.activity, aliases:new Map([
+    ['conference',t.pgConference], ['camp',t.pgCamp], ['workshop',t.pgWorkshop], ['other',t.pgOther],
+  ])},
+];
+const panels = groups.filter(group => group.items.length).map(group => {
+  const categories = new Set(group.items.flatMap(item => item.category ? [item.category] : []));
+  const tags = new Set(group.items.flatMap(item => item.tags));
+  return {
+    ...group,
+    filters: [
+      {key:'category', title:t.categories, values:[...categories].map(value => [value, group.aliases?.get(value) ?? value])},
+      {key:'tag', title:t.tags, values:[...tags].map(value => [value, value])},
+    ].filter(filter => filter.values.length),
+  };
+});
 ---
-<section id="Timeline" class="activity-calendar" aria-labelledby="calendar-title" data-activity-calendar>
+{panels.length > 0 && <section id="Timeline" class="activity-calendar" aria-labelledby="calendar-title" data-activity-calendar>
   <h2 id="calendar-title">{titleFor('experience')}</h2>
   <div hidden data-calendar-controls>
     <div class="experience-heading">
@@ -26,25 +43,28 @@ const panels = [
   </div>
   <div class="prose profile-section">
     <div class="timeline-widget">
-      <div class="timeline-tabs">
-        {panels.map((panel, index) => <button type="button"
-          class:list={['timeline-tab', `timeline-tab-${panel.style}`, { active: index === 0 }]}
-          data-timeline-tab={panel.id}>{panel.label}</button>)}
+      <div class="timeline-tabs" hidden>
+        {panels.map(panel => <button type="button" class="timeline-tab" data-timeline-tab={panel.id}>{panel.label}</button>)}
       </div>
       <div class="timeline-hole-container">
         <div class="timeline-hole-content">
-          {panels.map((panel, index) => <div id={`pane-${panel.id}`}
-            class:list={['timeline-pane', `pane-${panel.style}`, { active: index === 0 }]}>
-            {panel.filters.length > 0 && <div class={`${panel.id}-filters`} role="group" aria-label={t.pgMonthChoice.replace('{title}', () => panel.label)}>
-              {panel.filters.map(([value, label]) => <button type="button"
-                class:list={[`${panel.id}-filter`, { active: value === 'all' }]}
-                aria-pressed={value === 'all' ? 'true' : 'false'} data-timeline-filter={value}>{label}</button>)}
-            </div>}
+          {panels.map(panel => <div id={`pane-${panel.id}`} class="timeline-pane active">
+            <h3 class="timeline-fallback">{panel.label}</h3>
+            {panel.filters.map(filter => <div hidden data-filter-group={filter.key} role="group"
+              aria-label={panel.label + ' · ' + filter.title}>
+              <span>{filter.title}</span>
+              <button type="button" class="active" aria-pressed="true" data-timeline-filter="">{t.all}</button>
+              {filter.values.map(([value, label]) => <button type="button"
+                aria-pressed="false" data-timeline-filter={value}>{label}</button>)}
+            </div>)}
             <div class="timeline">
-              {data[panel.id].map(item => <div class="timeline-item"
-                {...('category' in item ? { [`data-${panel.id}-category`]: item.category } : {})}>
+              {panel.items.map(item => <div class="timeline-item"
+                data-category={item.category} data-tags={JSON.stringify(item.tags)}>
                 <div class="time">{item.date}</div>
-                <div class="content">{item.title} <TopicTags tags={item.tags} /></div>
+                <div class="content">
+                  {item.category && <small>{panel.aliases?.get(item.category) ?? item.category} · </small>}
+                  {item.title} <TopicTags tags={[...new Set(item.tags)]} />
+                </div>
               </div>)}
             </div>
           </div>)}
@@ -52,7 +72,16 @@ const panels = [
       </div>
     </div>
   </div>
-</section>
+</section>}
 <script>
   import '../lib/timeline';
 </script>
+<style>
+  .timeline-pane, .timeline-tab, .timeline-item .content, [data-filter-group] button { overflow-wrap:anywhere; }
+  .timeline-item small, [data-filter-group] span { color:var(--muted); }
+  [data-filter-group] { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:0 0 .7rem; font-size:.87rem; }
+  [data-filter-group] span { min-width:5em; }
+  [data-filter-group] button { border:1px solid var(--line); border-radius:.45rem; padding:.3rem .65rem;
+    background:var(--surface); min-height:35px; max-width:100%; }
+  [data-filter-group] button:is(:hover,.active) { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+</style>

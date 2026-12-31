@@ -71,14 +71,20 @@ const about = defineCollection({
 });
 
 const tags = z.array(z.string().trim().min(1).max(40)).default([]);
-const entry = z.object({ date: z.string(), title: z.string(), tags });
+const entry = z.object({
+  date: z.string(), title: z.string(), tags,
+  category: z.string().trim().min(1).max(40).optional(),
+}).passthrough();
 const timeline = defineCollection({
   loader: glob({ base: './source/about', pattern: 'timeline.yml' }),
   schema: z.object({
-    certificate: z.array(entry),
-    competition: z.array(entry.extend({ category: z.enum(['cyber', 'oi', 'math', 'physics', 'dev']) })),
-    activity: z.array(entry.extend({ category: z.enum(['conference', 'camp', 'workshop', 'other']) })),
-  }),
+    groups: z.array(z.object({
+      title: z.string().trim().min(1).max(40), items: z.array(entry),
+    }).passthrough()).default([]),
+    certificate: z.array(entry).default([]),
+    competition: z.array(entry).default([]),
+    activity: z.array(entry).default([]),
+  }).passthrough(),
 });
 
 const groups = <T extends z.ZodType>(item: T) => z.object({ groups: z.array(z.object({

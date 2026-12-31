@@ -146,8 +146,20 @@ test('empty site → English publication, locked article, drafts and image integ
   assert.match(read(dist,'index.html'),/lang="en"/)
   assert(!read(dist,'rss.xml').includes('<item>'))
   assert(!existsSync(path.join(dist,'observatory')))
+  assert.equal(load(read(dist,'about/index.html'))('[data-activity-calendar]').length,0)
   const token = () => 'x' + randomUUID().replaceAll('-','').slice(0,24)
   const [slug, draft, locked, password, hidden, rawText] = Array.from({length:6},token)
+  const [label, category, tag, title, secondTitle, previousTitle] = Array.from({length:6},token)
+  const date = new Date().toISOString().slice(0,7)
+  const custom = { title:label, items:[
+    {date,title,category,tags:[tag,tag]},
+    {date,title:secondTitle,category:'all',tags:[]},
+  ]}
+  const previous = {date,title:previousTitle,category:'other'}
+  save(dir,'source/about/timeline.yml',json({
+    groups:[custom,{title:token(),items:[]}],
+    certificate:[],competition:[],activity:[previous],
+  }))
   const post = (...args) => run(dir,['scripts/post.mjs',...args])
   post('draft',slug,slug)
   post('publish',slug)
@@ -171,6 +183,21 @@ test('empty site → English publication, locked article, drafts and image integ
   save(dir,'src/lib/appearance.json',json({...appearance,images:{enabled:true,quality:70,maxWidth:320}}))
   build(dir)
   verifyLinks(dist)
+  const about = load(read(dist,'about/index.html'))
+  const tabs = about('[data-timeline-tab]')
+  assert.equal(tabs.length,2)
+  assert.equal(tabs.first().text(),label)
+  assert.equal(tabs.last().text(),get(root,'src/lib/i18n/pages.en.json').pgActivity)
+  const panel = about('#pane-group-0')
+  const filters = type => panel.find('[data-filter-group="'+type+'"] [data-timeline-filter]')
+    .map((_,el) => el.attribs['data-timeline-filter']).get()
+  assert.deepEqual(filters('category'),['',category,'all'])
+  assert.deepEqual(filters('tag'),['',tag])
+  assert.equal(panel.find('.about-tag').length,1)
+  assert(panel.text().includes(title) && panel.text().includes(secondTitle))
+  assert(about('#pane-activity').text().includes(previousTitle))
+  assert.equal(about('#pane-activity [data-filter-group="tag"]').length,0)
+  assert.equal(about('#pane-activity [data-timeline-filter="other"]').text(),get(root,'src/lib/i18n/pages.en.json').pgOther)
   assert(read(dist,'index.html').includes(base+slug+'/'))
   assert(read(dist,'index.html').includes(base+'categories/C-plus-plus/'))
   assert(read(dist,'tags/index.html').includes(slug))

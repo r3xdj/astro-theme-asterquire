@@ -1,7 +1,17 @@
-certificate: []
-competition: []
-activity:
-  - date: "2025/09"
-    title: 第一場屋頂觀星夜
-    category: other
-    tags: [觀測]
+groups:
+  - title: 生活
+    items:
+      - date: "2025/10"
+        title: 在碼頭記下月亮升起的時間
+        category: 散步
+        tags: [觀測, 湖畔]
+      - date: "2025/09"
+        title: 第一次在屋頂認出秋季四邊形
+        category: 日記
+        tags: [觀測]
+  - title: 創作
+    items:
+      - date: "2025/10"
+        title: 把兩首短詩和一封信裝訂成冊
+        category: 寫作
+        tags: [詩, 手作]

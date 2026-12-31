@@ -24,7 +24,7 @@ if (blank) {
     '---','title: 關於我','name: Author','handle: ""','headline: ""','avatar: ""','summary: ""',
     'skills: []','fields: []','socials: { GitHub: "", YouTube: "", Instagram: "", LinkedIn: "" }','---','',
   ].join('\n'))
-  files.set('source/about/timeline.yml','certificate: []\ncompetition: []\nactivity: []\n')
+  files.set('source/about/timeline.yml','groups: []\n')
   for (const [page,title] of Object.entries({goals:'目標',projects:'專案',links:'友情連結',resources:'學習資源'})) {
     files.set('source/'+page+'/index.md','---\ntitle: '+title+'\n---\n')
     if (page !== 'links') files.set('source/'+page+'/'+page+'.yml','groups: []\n')
