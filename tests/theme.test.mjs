@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync, cpSync, readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, cpSync, readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { gunzipSync } from 'node:zlib'
@@ -46,6 +46,26 @@ function workspace(t) {
   })
   return dir
 }
+
+test('the preview watcher owns its Astro child even when background mode is inherited', t => {
+  const dir = path.join(workspace(t), 'site')
+  create(dir, '--blank')
+  const bin = path.join(dir, 'node_modules/astro/bin')
+  mkdirSync(bin, { recursive: true })
+  cpSync(path.join(root, 'node_modules/zod'), path.join(dir, 'node_modules/zod'), { recursive: true })
+  writeFileSync(path.join(dir, 'scripts/prepare.mjs'), '')
+  // Observe the child environment without binding a port or launching a detached server.
+  writeFileSync(path.join(bin, 'astro.mjs'), `
+    if (process.argv[2] === 'dev') console.log('foreground=' + (process.env.ASTRO_DEV_BACKGROUND === '0'))
+  `)
+  const preview = (...args) => execFileSync(process.execPath, ['scripts/dev.mjs', ...args], {
+    cwd: dir, windowsHide: true, encoding: 'utf8', stdio: 'pipe', timeout: 15000,
+    env: { ...process.env, ASTRO_DEV_BACKGROUND: '1' },
+  })
+  assert.match(preview('--draft'), /foreground=true/)
+  assert.throws(() => preview('--background'), /Remove --background/)
+  assert.throws(() => preview('--draft', '--host'), /--host/)
+})
 
 test('paired locale catalogs and Studio contract', () => {
   for (const prefix of ['','pages.','reading.']) {

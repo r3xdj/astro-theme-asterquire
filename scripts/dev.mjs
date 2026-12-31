@@ -11,7 +11,18 @@ if (showDrafts && astroArgs.some(arg => /^--host(?:=|$)/.test(arg))) {
   console.error('草稿預覽僅供本機使用，請移除 --host。');
   process.exit(1);
 }
-const env = { ...process.env, BLOG_DEV_BUILD: '1', BLOG_PREVIEW_DRAFTS: showDrafts ? '1' : '0' };
+// The watcher must own the server to restart it after edits and stop it on exit.
+// Astro can otherwise detach automatically in automated development sessions.
+if (astroArgs.some(arg => /^--background(?:=|$)/.test(arg))) {
+  console.error('Preview must run in the foreground. Remove --background.');
+  process.exit(1);
+}
+const env = {
+  ...process.env,
+  ASTRO_DEV_BACKGROUND: '0',
+  BLOG_DEV_BUILD: '1',
+  BLOG_PREVIEW_DRAFTS: showDrafts ? '1' : '0',
+};
 let server;
 let build;
 let timer;
