@@ -219,4 +219,28 @@ test('empty site → English publication, locked article, drafts and image integ
       assert(!bytes.includes(value) && !file.name.includes(value),'Private content in '+file.name)
     }
   }
+
+  await t.test('timeline filter rows inherit separately without hiding item metadata', () => {
+    const variants = [
+      [undefined,['category']],
+      [{category:false},[]],
+      [{category:false,tag:true},['tag']],
+      [{tag:true},['category','tag']],
+    ]
+    save(dir,'source/about/timeline.yml',json({
+      filters:{tag:false},
+      groups:variants.map(([filters])=>({title:token(),items:[custom.items[0]],filters})),
+      activity:[{...previous,tags:[tag]}],
+    }))
+    const view = load(read(build(dir),'about/index.html'))
+    const verify = (id,visible,itemTitle,categoryLabel) => {
+      const pane = view('#pane-'+id)
+      assert.deepEqual(pane.find('[data-filter-group]').map((_,el)=>el.attribs['data-filter-group']).get(),visible)
+      const item = pane.find('.timeline-item')
+      assert(item.text().includes(itemTitle) && item.text().includes(categoryLabel))
+      assert.equal(item.find('.about-tag').text().trim(),tag)
+    }
+    variants.forEach(([,visible],i)=>verify('group-'+i,visible,title,category))
+    verify('activity',['category'],previousTitle,get(root,'src/lib/i18n/pages.en.json').pgOther)
+  })
 })

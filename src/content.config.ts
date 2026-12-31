@@ -75,11 +75,17 @@ const entry = z.object({
   date: z.string(), title: z.string(), tags,
   category: z.string().trim().min(1).max(40).optional(),
 }).passthrough();
+const timelineFilters = z.object({
+  category: z.boolean().optional(),
+  tag: z.boolean().optional(),
+}).passthrough().optional();
 const timeline = defineCollection({
   loader: glob({ base: './source/about', pattern: 'timeline.yml' }),
   schema: z.object({
+    filters: timelineFilters,
     groups: z.array(z.object({
       title: z.string().trim().min(1).max(40), items: z.array(entry),
+      filters: timelineFilters,
     }).passthrough()).default([]),
     certificate: z.array(entry).default([]),
     competition: z.array(entry).default([]),

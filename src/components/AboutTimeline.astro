@@ -5,12 +5,12 @@ import TopicTags from './TopicTags.astro';
 
 const { data } = await getEntry('timeline', 'timeline');
 type Item = (typeof data.groups)[number]['items'][number];
-type Group = {id:string; label:string; items:Item[]; aliases?: Map<string,string>};
+type Group = {id:string; label:string; items:Item[]; filters?:typeof data.filters; aliases?: Map<string,string>};
 
 // Keep the existing tab IDs and translated labels on sites using the earlier layout.
 // Custom labels are always content, never CSS selectors, IDs or translation keys.
 const groups: Group[] = [
-  ...data.groups.map(({title,items}, index) => ({id:'group-' + index, label:title, items})),
+  ...data.groups.map(({title,items,filters}, index) => ({id:'group-' + index, label:title, items, filters})),
   {id:'certificate', label:t.pgCertificate, items:data.certificate},
   {id:'competition', label:t.pgCompetition, items:data.competition, aliases:new Map([
     ['cyber','Cyber'], ['oi','OI'], ['math','Math'], ['physics','Physics'], ['dev','Dev'],
@@ -20,14 +20,16 @@ const groups: Group[] = [
   ])},
 ];
 const panels = groups.filter(group => group.items.length).map(group => {
+  const showCategory = group.filters?.category ?? data.filters?.category ?? true;
+  const showTag = group.filters?.tag ?? data.filters?.tag ?? true;
   const categories = new Set(group.items.flatMap(item => item.category ? [item.category] : []));
   const tags = new Set(group.items.flatMap(item => item.tags));
   return {
     ...group,
     filters: [
-      {key:'category', title:t.categories, values:[...categories].map(value => [value, group.aliases?.get(value) ?? value])},
-      {key:'tag', title:t.tags, values:[...tags].map(value => [value, value])},
-    ].filter(filter => filter.values.length),
+      {key:'category', visible:showCategory, title:t.categories, values:[...categories].map(value => [value, group.aliases?.get(value) ?? value])},
+      {key:'tag', visible:showTag, title:t.tags, values:[...tags].map(value => [value, value])},
+    ].filter(filter => filter.visible && filter.values.length),
   };
 });
 ---
