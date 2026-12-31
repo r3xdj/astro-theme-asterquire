@@ -15,7 +15,7 @@
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach be0cf35eaad22ec8ca08c3fe60be634a5a847d75
+git switch --detach d55eea8641ed0afa6f9b122e641380ac1007674c
 git rev-parse HEAD
 node scripts/create.mjs ../my-site
 cd ../my-site
