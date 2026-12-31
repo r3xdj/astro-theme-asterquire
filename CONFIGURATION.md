@@ -82,6 +82,10 @@ groups:
 
 點「觀測」會看到兩筆，再選「散步」只剩第一筆。每筆填入 `date` 和 `title`，日期用引號包起來，以 `YYYY/MM` 或 `YYYY-MM` 開頭就能依月份篩選。`category` 可選一個分類，`tags` 可填多個標籤，兩者都能省略。分頁名稱、分類和每個標籤各限 1–40 字元。選項依該分頁的內容自動產生，和文章分類、標籤互相獨立。
 
+**只顯示需要的篩選列。** 在 `groups` 同一層填入 `filters: { category: true, tag: false }`，所有分頁（含舊版）就只會顯示分類篩選列。若想在「生活」分頁也能按標籤篩選，請在該組的 `title` 下方加入 `filters: { tag: true }`，與 `items` 對齊。分頁沒指定的開關會沿用頂層值。兩個開關預設皆為 `true`，無選項的列會自動略過。
+
+要隱藏兩列，填入 `filters: { category: false, tag: false }`。每筆經歷旁的分類和標籤仍公開顯示，也能照常使用月份篩選。注意篩選開關用單數 `tag`，記錄上的標籤清單用複數 `tags`。
+
 在 `src/lib/site.json` 設定 `titles.experience` 可改區塊標題。空分頁會略過，空站只有 `groups: []`，不顯示經歷。想保留資料、暫時隱藏整個區塊，可將 `src/lib/appearance.json` 的 `features.timeline` 設為 `false`。
 
 舊站可以繼續使用 `certificate`、`competition`、`activity` 陣列。若同時有 `groups`，自訂分頁會排在前面。要改舊分頁的名稱，將原陣列移到新分頁的 `items`，並移除舊鍵以免重複。新分頁直接顯示所填的分類文字，如 `camp` 可以一併改為「營隊」。
@@ -117,6 +121,10 @@ groups:
 ```
 
 Select **Stargazing** to see both entries, then **Walks** to narrow it down to the first. Each entry needs a `date` and a `title`. Quote dates and start with `YYYY/MM` or `YYYY-MM` for month filtering. You can add one `category` and any number of `tags`. Use 1–40 characters per tab title, category or tag. Filters come from the entries on each tab, independently of post categories and tags.
+
+**Choose which filter rows to show.** Add `filters: { category: true, tag: false }` at the same indentation as `groups` to show only the category row across all tabs, including older ones. To allow tag filtering on Outdoors, add `filters: { tag: true }` under that group's title, aligned with `items`. Each omitted switch inherits the top-level value. Both default to `true`. Empty rows disappear automatically.
+
+Use `filters: { category: false, tag: false }` to hide both rows. Categories and tags on entries remain public, and readers can still filter by month. Use singular `tag` for the switch and plural `tags` for the list on an entry.
 
 Set `titles.experience` in `src/lib/site.json` to rename the section. Empty tabs disappear. A blank site contains just `groups: []` and shows no timeline. To keep your entries while hiding the section, set `features.timeline` to `false` in `src/lib/appearance.json`.
 
