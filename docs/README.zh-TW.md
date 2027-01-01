@@ -21,6 +21,18 @@
 
 若想直接建立公開文章，可以改用 `node scripts/post.mjs post "屋頂上的夜晚" rooftop`。把 `date` 改為未來日期**不會排程發布**。正式建置會排除 `source/_drafts/`、`draft: true` 或 `published: false` 的文章。需要置頂時加 `pinned: true`，創作日期另填 `writtenAt`。
 
+### 表格
+
+在表格前留一行空白。分隔列的冒號決定各欄對齊方式。下例的時間靠左、教室置中、座位數靠右。
+
+```markdown
+| 時間          | 教室  | 座位數 |
+| :------------ | :---: | -----: |
+| 09:00 - 10:30 | A12   |     24 |
+```
+
+短標籤與時間區間會保持在同一行，長說明會自動換行。螢幕放不下時，在表格內左右滑動，或按 Tab 將焦點移到表格後使用左右方向鍵。
+
 ### 數學、程式碼與自訂模組
 
 對照[紙上的星軌](../source/_posts/2025-10/polar-paper.md)裡的行內公式 `$…$`、獨立公式 `$$…$$`、備註與站內 SVG。[把夜晚分成十二份](../source/_posts/2025-10/clock-dots.md)的程式碼圍欄以 `js dial.js` 指定語言與檔名。檔名可省略。要調整複製、摺疊或放大按鈕，請編輯 [appearance.json](../src/lib/appearance.json) 下 `features` 的 `copy`、`fold`、`zoom`。正文也能使用腳註、工作清單和 `tikzcd` 圖表。
@@ -195,9 +207,9 @@
 
 ## 升級與回退
 
-Theme 0.2.1-beta 維持格式 1。建議使用 Studio 0.3.0-beta 的新版領域選單。主題和編輯器獨立編號，也可以使用其他 Markdown 編輯器。
+Theme 0.2.2-beta 維持格式 1。建議使用 Studio 0.3.0-beta 的新版領域選單。主題和編輯器獨立編號，也可以使用其他 Markdown 編輯器。
 
-儲存檔案、關閉預覽與 Studio，備份整個個站，包含 Git 忽略的原稿。在**獨立的主題目錄**切換至 `v0.2.1-beta`，核對完整提交 SHA。請用這份主題工具預覽差異和套用更新，尤其是從 0.1 升級時。回到含有 `theme.lock.json` 的**個站目錄**執行下列指令。
+儲存檔案、關閉預覽與 Studio，備份整個個站，包含 Git 忽略的原稿。在**獨立的主題目錄**切換至 `v0.2.2-beta`，核對完整提交 SHA。請用這份主題工具預覽差異和套用更新，尤其是從 0.1 升級時。回到含有 `theme.lock.json` 的**個站目錄**執行下列指令。
 
 ```sh
 node scripts/theme.mjs verify

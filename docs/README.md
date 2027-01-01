@@ -21,6 +21,18 @@ The file links below open the public examples. Edit the corresponding paths in y
 
 For an immediately listed source file, use `node scripts/post.mjs post "A night on the roof" rooftop` instead of the draft steps. A future `date` does **not** schedule publication. Production excludes `source/_drafts/`, `draft: true` and `published: false`. Set `pinned: true` for a featured post. Use `writtenAt` for a separate creation date.
 
+### Tables
+
+Leave a blank line before the table. Use colons in the separator row to align a column. In this example the room is centered and the count is right-aligned.
+
+```markdown
+| Time          | Room | Seats |
+| :------------ | :---: | ----: |
+| 09:00 - 10:30 | A12  |    24 |
+```
+
+Short labels and times stay together. Longer descriptions wrap. On narrow screens swipe inside a wide table, or focus it with Tab and press the left or right arrow key.
+
 ### Equations, code and custom blocks
 
 Open [Polar paper](../source/_posts/2025-10/polar-paper.md) to compare inline `$…$`, display `$$…$$`, a remark and a local SVG. [Clock dots](../source/_posts/2025-10/clock-dots.md) uses a code fence with `js dial.js` as its opening info string. Add a language for highlighting and an optional filename. Under `features` in [appearance.json](../src/lib/appearance.json), `copy`, `fold` and `zoom` control the code tools. Markdown also supports footnotes, task lists and `tikzcd` diagrams.
@@ -195,9 +207,9 @@ Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origi
 
 ## Updates
 
-Theme 0.2.1-beta uses format 1. For the updated field picker use Studio 0.3.0-beta. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
+Theme 0.2.2-beta uses format 1. For the updated field picker use Studio 0.3.0-beta. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
 
-Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.1-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
+Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.2-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
 
 ```sh
 node scripts/theme.mjs verify

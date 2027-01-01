@@ -15,7 +15,7 @@
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach v0.2.1-beta
+git switch --detach v0.2.2-beta
 git rev-parse HEAD
 node scripts/create.mjs ../my-site
 cd ../my-site
@@ -87,7 +87,7 @@ npm run dev -- --draft
 <details>
 <summary>相容性、升級與回退</summary>
 
-| 項目 | v0.2.1-beta |
+| 項目 | v0.2.2-beta |
 | --- | --- |
 | 平台 | Windows x64、Linux x86_64，CI 使用 Node 24.24.0 |
 | 框架 | Astro 7，使用 `package-lock.json` 與 `.npmrc` 的安裝設定 |
@@ -97,7 +97,7 @@ npm run dev -- --draft
 
 建立時，安裝程式將 [核心檔案清單](theme.files.json) 指定的版本放進個站，並把來源、提交與各檔案正規化為 LF 後的 SHA-256 寫入 `theme.lock.json`。保留這個檔案。個站可自行 `npm ci` 重裝，不會隨上游分支改變。若用無 Git 資訊的原始碼壓縮檔或改過核心的副本建立，提交欄位可能為空，仍會記錄版本和雜湊。建議使用有完整提交的乾淨 checkout，並在修改前先比對官方來源。
 
-**Studio 和 Theme 獨立編號。** 建議使用 Studio 0.3.0-beta 的新版領域選單。Theme 0.2.1-beta 維持格式 1。升級 0.1 或 0.2 網站時，請使用另外下載的新版主題工具。
+**Studio 和 Theme 獨立編號。** 建議使用 Studio 0.3.0-beta 的新版領域選單。Theme 0.2.2-beta 維持格式 1。升級 0.1 或 0.2 網站時，請使用另外下載的新版主題工具。
 
 升級前先備份整個個站，包含 Git 忽略的目錄。取得另一份已核對提交的 Theme checkout，下例假設它在 `../theme-next`，路徑可任選。在**個站**執行下列指令。
 

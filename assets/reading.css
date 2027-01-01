@@ -34,9 +34,43 @@
 .prose ul,.prose ol{padding-left:1.55em;margin:.8em 0}.prose li{margin:.18em 0}.prose .task-list-item{list-style:none}
 .prose img{max-width:100%;height:auto;display:block;margin:1.3em auto;border-radius:5px}
 .prose hr{border:0;border-top:1px solid var(--line);margin:2em 0}
-.prose table{display:block;overflow-x:auto;border-collapse:collapse;margin:1.3em 0;max-width:100%;font-size:.9em}
-.prose th,.prose td{border:1px solid var(--line);padding:7px 11px;text-align:left}
-.prose th{background:var(--accent-soft)}
+/* Keep HTML tables scrollable too. Markdown has its own scroll container
+   so the browser keeps native column sizing and alignment. */
+.prose table {
+  display:block; max-width:100%; overflow-x:auto; margin:1.25em 0;
+  border-collapse:collapse; border-spacing:0; font-size:.9em;
+  line-height:1.55; letter-spacing:normal; font-variant-numeric:tabular-nums;
+}
+.prose .table-scroll {
+  max-width:100%; margin:1.25em 0; overflow-x:auto; overscroll-behavior-x:contain;
+  border:1px solid var(--line); border-radius:9px;
+  scrollbar-width:thin; scrollbar-color:var(--muted) transparent;
+}
+.prose .table-scroll:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.prose .table-scroll > table { display:table; width:100%; margin:0; overflow:visible; border-collapse:separate }
+.prose :is(th,td) {
+  padding:.52em .8em; text-align:start; vertical-align:middle;
+  border-block-end:1px solid var(--line); border-inline-end:1px solid var(--line-soft);
+}
+.prose table:not(.table-scroll > table) :is(th,td) { border:1px solid var(--line) }
+.prose th { color:var(--ink); font-weight:700; background:var(--accent-soft) }
+.prose .table-scroll :is(th,td):last-child { border-inline-end:0 }
+.prose .table-scroll tbody tr:last-child td { border-block-end:0 }
+@media screen {
+  .prose .table-scroll .short-cell { white-space:nowrap }
+  .prose .table-scroll :is(th,td):not(.short-cell) { min-width:10em; overflow-wrap:anywhere }
+}
+.prose .table-scroll tbody tr:nth-child(even) { background:color-mix(in srgb,var(--accent) 4%,transparent) }
+@media (hover:hover) {
+  .prose .table-scroll tbody tr:hover { background:color-mix(in srgb,var(--accent) 10%,transparent) }
+}
+.prose .table-scroll table:has(th:nth-child(6)) { font-size:.84em }
+.prose .table-scroll table:has(th:nth-child(6)) :is(th,td) { padding:.5em .46em }
+@media print {
+  .prose .table-scroll { overflow:visible }
+  .prose .table-scroll :is(th,td) { overflow-wrap:anywhere }
+  .prose .table-scroll tr { break-inside:avoid }
+}
 .prose :not(pre)>code{font:0.88em var(--mono);padding:.15em .36em;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
 .prose .katex{font-size:1.07em;letter-spacing:0}
 .prose .katex-display{margin:1.05em 0;padding:.15em 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}

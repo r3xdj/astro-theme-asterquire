@@ -71,6 +71,28 @@ test('the preview watcher owns its Astro child even when background mode is inhe
   assert.throws(() => preview('--draft', '--host'), /--host/)
 })
 
+test('Markdown tables keep native headers, alignment, inline markup and a keyboard scroll area', () => {
+  const source = [
+    '| Slot | Time | Room | Notes |',
+    '| ---: | :--- | :---: | --- |',
+    '| 3 | 10:20 - 11:10 | [**B**](https://example.org/meeting) | A description with several words |',
+    '| 4 | 進階設計 | | `A\\|B` |',
+    '', 'Outside the table.',
+  ].join('\n')
+  const $ = load(renderMarkdown(source, 'guide', href => href).html)
+  const table = $('.table-scroll[tabindex="0"][aria-label] > table')
+  assert.equal(table.length, 1)
+  assert.equal(table.find('thead th[scope="col"]').length, 4)
+  const cells = table.find('tbody td')
+  assert.equal(cells.length, 8)
+  assert.deepEqual([0,1,2].map(i => cells.eq(i).css('text-align')), ['right','left','center'])
+  assert.equal(cells.eq(2).find('a strong').text(), 'B')
+  assert.deepEqual(cells.map((i,el) => $(el).hasClass('short-cell')).get(),
+    [true,true,true,false,true,true,true,true])
+  assert.equal(cells.eq(7).find('code').text(), 'A|B')
+  assert.equal($('.table-scroll + p').text(), 'Outside the table.')
+})
+
 test('fullwidth parentheses inside strikethrough need no spaces in running text', () => {
   const render = text => renderMarkdown(text, 'note', href => href).html.trim()
   for (const [left, right] of [['', ''], ['前文', ''], ['', '後文'], ['前文', '後文'], ['𠮷', '字']]) {
@@ -241,7 +263,7 @@ test('theme update preserves user changes, blocks conflicts, and rolls back', t 
 
 test('installer supports only format 1 and complete 0.1–0.2 release metadata', t => {
   const contract = get(root,'package.json').asterquire
-  for (const version of ['0.1.0-beta','0.2.0-beta','0.2.1-beta','0.2.12'])
+  for (const version of ['0.1.0-beta','0.2.0-beta','0.2.1-beta','0.2.2-beta','0.2.12'])
     compatible({...contract,version})
   for (const change of [{version:'0.3.0-beta'},{version:'0.2.0-'},{version:'0.2.1-.'},
     {version:'0.30.1'},{version:'1.0.0'},{format:2},{theme:2},{capabilities:'theme-updates'}])
@@ -268,6 +290,7 @@ test('installer supports only format 1 and complete 0.1–0.2 release metadata',
 for (const [version, commit] of [
   ['0.1.0-beta','d658de3af177e8b1857c5444114bd3b842337c8c'],
   ['0.2.0-beta','f7d3a2b8d3baa4d435152e7722bdea93867dd979'],
+  ['0.2.1-beta','1a2d22618e10564245e26bccf3e1ae2515b991be'],
 ]) test('upgrade and restore an original '+version+' starter', t => {
   const temp = workspace(t)
   const checkout = path.join(temp,'starter')

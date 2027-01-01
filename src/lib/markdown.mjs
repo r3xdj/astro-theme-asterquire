@@ -41,6 +41,21 @@ md.inline.ruler.before('link', 'note-brackets', (state, silent) => {
 md.validateLink = href => !!contentURL(href, true);
 md.renderer.rules.html_block = (tokens, i, options, env) => contentHTML(tokens[i].content, env.allowEmbed);
 md.renderer.rules.html_inline = (tokens, i) => contentHTML(tokens[i].content);
+// Keep the table semantic. Only its wrapper scrolls on narrow screens.
+md.renderer.rules.table_open = () => {
+  const label = siteSettings.language === 'en' ? 'Table' : '表格';
+  return '<div class="table-scroll" tabindex="0" role="group" aria-label="'+label+'"><table>\n';
+};
+md.renderer.rules.table_close = () => '</table></div>\n';
+md.renderer.rules.th_open = md.renderer.rules.td_open = (tokens,i,options,env,self) => {
+  const cell = tokens[i];
+  const inline = tokens[i+1];
+  if (cell.tag === 'th') cell.attrSet('scope','col');
+  // Count the displayed label, excluding link destinations and formatting.
+  const length = inline.children.reduce((n,t) => n + t.content.length, 0);
+  if (length <= 14) cell.attrJoin('class','short-cell');
+  return self.renderToken(tokens,i,options);
+};
 const oldImage=md.renderer.rules.image;
 md.renderer.rules.image=(tokens,i,options,env,self)=>{
   const t=tokens[i], src=assetUrl(env.slug,t.attrGet('src'));
