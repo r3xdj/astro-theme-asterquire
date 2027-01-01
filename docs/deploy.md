@@ -4,9 +4,17 @@
 
 ## 線上示範 / Live demo
 
-[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/be0cf35eaad22ec8ca08c3fe60be634a5a847d75)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。
+[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/main)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。
 
-The [live demo](https://asterquire.pages.dev/) uses the [public starter](https://github.com/r3xdj/astro-theme-asterquire/tree/be0cf35eaad22ec8ca08c3fe60be634a5a847d75) directly. Its sample writing, images and standalone pages live in `source/`. Settings live in `src/lib/`. The demo serves the reviewed output of the repository root via Pages Direct Upload. There is no separate content repository or automatic deployment on push.
+The [live demo](https://asterquire.pages.dev/) uses the [public starter](https://github.com/r3xdj/astro-theme-asterquire/tree/main) directly. Its sample writing, images and standalone pages live in `source/`. Settings live in `src/lib/`. The demo serves the reviewed output of the repository root via Pages Direct Upload. There is no separate content repository or automatic deployment on push.
+
+[觀測站夜班表 / Table example](https://asterquire.pages.dev/night-shift/) · [Markdown](../source/_posts/2025-10/night-shift.md)
+
+### 每次發行 / Every release
+
+每次 Theme 發行（含 beta）都要同步示範站。用通過 CI 的發行提交建置，在公開 Release 前上傳，再用下方的 `--live` 核對正式網址。若只在發行後補示範內容，請確認主題核心與標籤相同並記錄實際部署的提交。發行時 [Live demo](../.github/workflows/demo.yml) 會自動檢查首頁、文章版號、表格和樣式；這個唯讀檢查不持有 Cloudflare 憑證。若部署失敗，先修復或回退，再重跑檢查。
+
+For every Theme release, including prereleases, deploy the CI-tested revision and run the live check below before publishing the release. For a later example-only update, verify the same core as the tag and record the deployed commit. The [Live demo workflow](../.github/workflows/demo.yml) checks the public version, home link, tables and stylesheet on publication. It holds no Cloudflare credentials. Fix or roll back failed deployments before rerunning the check.
 
 **維護示範站 / Updating the demo**　維護者請用全新的公開副本，選取通過 CI 的提交，核對輸出與專案名稱後再上傳。以下是 Bash 範例。部署自己的網站時，請改用自己的 Pages 專案、網址和內容。
 
@@ -21,6 +29,7 @@ npm run build
 node scripts/verify-demo.mjs
 node scripts/public-check.mjs --history --clean
 npx wrangler@4.177.0 pages deploy dist --project-name asterquire --branch main --commit-hash "$(git rev-parse HEAD)"
+node scripts/verify-demo.mjs --live
 ```
 
 [README](../README.md) · [Configuration](../CONFIGURATION.md) · [Cloudflare build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Build image](https://developers.cloudflare.com/pages/configuration/build-image/) · [Rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)

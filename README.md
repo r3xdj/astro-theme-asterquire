@@ -1,6 +1,6 @@
 # Asterquire Theme
 
-**English** · [繁體中文](README.zh-TW.md) · [Feature guide](docs/README.md) · [Examples](source/_posts/2025-10/) · [Configuration](CONFIGURATION.md#english-guide) · [Deployment](docs/pages.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [Live demo](https://asterquire.pages.dev/)
+**English** · [繁體中文](README.zh-TW.md) · [Feature guide](docs/README.md) · [Examples](source/_posts/2025-10/) · [Configuration](CONFIGURATION.md#english-guide) · [Deployment](docs/pages.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [Live demo](https://asterquire.pages.dev/) · [Table example](https://asterquire.pages.dev/night-shift/)
 
 An Astro theme for technical notes, poems and fiction. Connect posts on a star map or collect them into books. Write in Markdown with any editor. For live previews, image management and visual layout editing, we recommend the optional desktop editor [Asterquire Studio](https://github.com/r3xdj/asterquire-studio).
 

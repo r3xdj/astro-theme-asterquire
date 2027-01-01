@@ -1,6 +1,6 @@
 # Asterquire Theme · 星冊
 
-[English](README.md) · **繁體中文** · [功能指南](docs/README.zh-TW.md) · [示例文章](source/_posts/2025-10/) · [自訂設定](CONFIGURATION.md) · [部署](docs/pages.zh-TW.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [線上示範](https://asterquire.pages.dev/)
+[English](README.md) · **繁體中文** · [功能指南](docs/README.zh-TW.md) · [示例文章](source/_posts/2025-10/) · [自訂設定](CONFIGURATION.md) · [部署](docs/pages.zh-TW.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio) · [線上示範](https://asterquire.pages.dev/) · [表格示範](https://asterquire.pages.dev/night-shift/)
 
 用 Astro 寫技術筆記、散文與小說。星圖串起系列與引用，文庫把作品裝訂成書。用熟悉的文字編輯器就能寫 Markdown。想邊寫邊看效果、整理圖片或拖曳調整版面，推薦試試 [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)。
 

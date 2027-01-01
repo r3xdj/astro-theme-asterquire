@@ -1,0 +1,33 @@
+name: Live demo
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'r3xdj/astro-theme-asterquire'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - run: npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund
+      - name: Check the production version and table example
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            node scripts/verify-demo.mjs --live "$RELEASE_TAG" && exit 0
+            if [ "$attempt" -lt 5 ]; then sleep 20; fi
+          done
+          echo "::error::Check the Pages deployment against docs/deploy.md"
+          exit 1

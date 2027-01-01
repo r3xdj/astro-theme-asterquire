@@ -6,34 +6,76 @@ import pkg from '../package.json' with {type:'json'}
 import { base, origin } from '../src/lib/services.mjs'
 
 const read = file => fs.readFileSync(path.join('dist',file),'utf8')
-const missing = load(read('404.html'))
-assert.match(missing('meta[name=robots]').attr('content'),/noindex/)
-assert.equal(missing('[rel=canonical]').length,0)
-const home = load(read('index.html'))
-assert.equal(home('html').attr('lang'),'zh-TW')
-assert.equal(home('.footer-credit a').last().text(),'Asterquire Theme v'+pkg.asterquire.version)
-assert.equal(home('.footer-credit a').last().attr('href'),'https://github.com/r3xdj/astro-theme-asterquire')
-assert.equal(home('[data-design-studio], [data-giscus], [data-contribution-player]').length,0)
-assert(home('[data-article-results] .entry').length > 1)
-assert(read('polar-paper/index.html').includes('katex'))
-assert(read('clock-dots/index.html').includes('code-toolbar'))
-assert(read('library/collections/before-dawn/index.html').includes('留白'))
-assert(read('map/index.html').includes('data-relation="series"'))
-assert(read('rss.xml').includes(origin+base+'polar-paper/'))
-assert(read('atom.xml').includes(origin+base+'clock-dots/'))
-assert(read('sitemap-0.xml').includes(origin+base+'library/'))
-assert(read('pagefind/pagefind.js').length > 0)
-assert(read('vendor/NOTICE.txt').includes('Open Font License'))
-for(const file of fs.readdirSync('dist',{recursive:true})) {
-  assert(!/(?:\.map$|\.post-passwords|_drafts|_protected|library[\\/]preview|_locked)/i.test(file),file)
-  if (!file.endsWith('.html')) continue
-  const $ = load(read(file))
-  $('a[href], img[src], link[href], script[src]').each((_,node) => {
-    const link = node.attribs.href || node.attribs.src
-    if (!link?.startsWith('/')) return
-    assert(link.startsWith(base),file+' → '+link)
-    const local = decodeURIComponent(new URL(link,origin).pathname).slice(base.length)
-    assert(fs.existsSync(path.join('dist',local,!local || local.endsWith('/') ? 'index.html' : '')),file+' → '+link)
-  })
+
+const live = process.argv.includes('--live')
+const url = 'https://asterquire.pages.dev'
+async function fetchPublic(route) {
+  const response = await fetch(url+route, { redirect:'error', signal:AbortSignal.timeout(15000) })
+  assert.equal(response.status,200,route)
+  return response.text()
 }
-console.log('Static routes, content, notices, feeds and local links verified.')
+
+// Exercise the same public example in the build directory and after a release.
+async function checkShowcase() {
+  const [index, article, css] = live
+    ? await Promise.all(['/', '/night-shift/', '/reading.css'].map(fetchPublic))
+    : [read('index.html'), read('night-shift/index.html'), read('reading.css')]
+  const home = load(index)
+  const page = load(article)
+  const version = 'Asterquire Theme v'+pkg.asterquire.version
+  for (const $ of [home,page]) {
+    assert.equal($('.footer-credit a').last().text(),version)
+    if (live) assert.match($('meta[name=robots]').attr('content'),/noindex/)
+  }
+  const route = (live ? '/' : base)+'night-shift/'
+  assert.equal(home('[data-article-results] .entry:not([hidden]) h3 a[href="'+route+'"]').length,1)
+  const tables = page('#article-content .table-scroll[tabindex="0"] > table')
+  assert.equal(tables.length,2)
+  assert.equal(tables.first().find('thead th[scope=col]').length,7)
+  assert.equal(tables.first().find('tbody tr').length,6)
+  assert.equal(tables.first().find('td.short-cell').eq(1).text(),'18:00 - 18:30')
+  assert(tables.last().find('td:not(.short-cell)').length > 0)
+  assert(page('#article-content .code-block code').text().includes('| ---: | :--- | :---: |'))
+  assert(css.includes('.table-scroll') && css.includes('.short-cell'))
+  console.log(version+' · home, table example and stylesheet verified.')
+}
+
+if (live) {
+  const tag = process.argv[process.argv.indexOf('--live')+1]
+  if (tag) assert.equal(tag,'v'+pkg.asterquire.version)
+}
+await checkShowcase()
+if (!live) checkBuild()
+
+function checkBuild() {
+  const missing = load(read('404.html'))
+  assert.match(missing('meta[name=robots]').attr('content'),/noindex/)
+  assert.equal(missing('[rel=canonical]').length,0)
+  const home = load(read('index.html'))
+  assert.equal(home('html').attr('lang'),'zh-TW')
+  assert.equal(home('.footer-credit a').last().attr('href'),'https://github.com/r3xdj/astro-theme-asterquire')
+  assert.equal(home('[data-design-studio], [data-giscus], [data-contribution-player]').length,0)
+  assert(home('[data-article-results] .entry').length > 1)
+  assert(read('polar-paper/index.html').includes('katex'))
+  assert(read('clock-dots/index.html').includes('code-toolbar'))
+  assert(read('library/collections/before-dawn/index.html').includes('留白'))
+  assert(read('map/index.html').includes('data-relation="series"'))
+  assert(read('rss.xml').includes(origin+base+'polar-paper/'))
+  assert(read('atom.xml').includes(origin+base+'clock-dots/'))
+  assert(read('sitemap-0.xml').includes(origin+base+'library/'))
+  assert(read('pagefind/pagefind.js').length > 0)
+  assert(read('vendor/NOTICE.txt').includes('Open Font License'))
+  for(const file of fs.readdirSync('dist',{recursive:true})) {
+    assert(!/(?:\.map$|\.post-passwords|_drafts|_protected|library[\\/]preview|_locked)/i.test(file),file)
+    if (!file.endsWith('.html')) continue
+    const $ = load(read(file))
+    $('a[href], img[src], link[href], script[src]').each((_,node) => {
+      const link = node.attribs.href || node.attribs.src
+      if (!link?.startsWith('/')) return
+      assert(link.startsWith(base),file+' → '+link)
+      const local = decodeURIComponent(new URL(link,origin).pathname).slice(base.length)
+      assert(fs.existsSync(path.join('dist',local,!local || local.endsWith('/') ? 'index.html' : '')),file+' → '+link)
+    })
+  }
+  console.log('Static routes, content, notices, feeds and local links verified.')
+}
