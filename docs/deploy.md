@@ -4,7 +4,7 @@
 
 ## 線上示範 / Live demo
 
-[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/main)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫，也沒有連接 Git 自動部署。推送到 main 後，需另行核對與上傳才會改變線上版本。
+[asterquire.pages.dev](https://asterquire.pages.dev/) 使用[這份公開範例](https://github.com/r3xdj/astro-theme-asterquire/tree/main)。文章、圖像和獨立頁放在 `source/`，設定在 `src/lib/`。示範站直接建置主題庫根目錄，以 Pages Direct Upload 部署 `dist/`。沒有另設內容庫。部署由 Release 觸發，推送到 main 不會更新示範站。
 
 The [live demo](https://asterquire.pages.dev/) uses the [public starter](https://github.com/r3xdj/astro-theme-asterquire/tree/main) directly. Its sample writing, images and standalone pages live in `source/`. Settings live in `src/lib/`. The demo serves the reviewed output of the repository root via Pages Direct Upload. There is no separate content repository or automatic deployment on push.
 
@@ -12,11 +12,18 @@ The [live demo](https://asterquire.pages.dev/) uses the [public starter](https:/
 
 ### 每次發行 / Every release
 
-每次 Theme 發行（含 beta）都要同步示範站。用通過 CI 的發行提交建置，在公開 Release 前上傳，再用下方的 `--live` 核對正式網址。若只在發行後補示範內容，請確認主題核心與標籤相同並記錄實際部署的提交。發行時 [Live demo](../.github/workflows/demo.yml) 會自動檢查首頁、文章版號、表格和樣式；這個唯讀檢查不持有 Cloudflare 憑證。若部署失敗，先修復或回退，再重跑檢查。
+正式庫發布 GitHub Release（含 beta）後，[Live demo](../.github/workflows/demo.yml) 會從該標籤的提交建置公開範例，核對檔案後上傳到 `asterquire` 的 `main`，再從正式網址驗證首頁、版本、夜班表和樣式。請先確認三平台 CI 通過，並從 GitHub 網頁或已授權的 `gh` 發行。一般推送、PR、草稿及只建立標籤都不會部署。手動執行工作流程只演練建置、下載與線上檢查。若部署失敗，請修復後重跑最新 Release 的工作流程，切勿移動標籤。
 
-For every Theme release, including prereleases, deploy the CI-tested revision and run the live check below before publishing the release. For a later example-only update, verify the same core as the tag and record the deployed commit. The [Live demo workflow](../.github/workflows/demo.yml) checks the public version, home link, tables and stylesheet on publication. It holds no Cloudflare credentials. Fix or roll back failed deployments before rerunning the check.
+Publishing a GitHub release, including a prerelease, builds the exact release commit, deploys the checked static files to the official demo and verifies the live site. Publish after CI passes using GitHub or an authenticated `gh` session. A push, PR, draft or tag alone does not deploy. Manual runs rehearse the build and check the live site without uploading. After a failure, fix the configuration and rerun the newest release workflow. The deploy job rejects stale releases.
 
-**維護示範站 / Updating the demo**　維護者請用全新的公開副本，選取通過 CI 的提交，核對輸出與專案名稱後再上傳。以下是 Bash 範例。部署自己的網站時，請改用自己的 Pages 專案、網址和內容。
+**維護者設定 / Maintainer setup**
+
+1. 在正式庫建立 GitHub Environment `demo-pages`，只允許符合 `v*.*.*` 的標籤。不要開放分支。Create the environment on the official repository only. Allow matching release tags only.
+2. 依 [Cloudflare Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) 建立限指定帳戶、僅有 Pages 編輯權的專用 API 權杖。此權限可能適用同帳戶的其他 Pages 專案。Use a dedicated Pages Edit token for the selected account. It may cover other Pages projects in that account.
+3. 在該環境加入 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN` 兩個 Secrets。只在上傳步驟使用，勿提交到 Git。Store both values as environment secrets, never in source. Only the upload step receives them.
+4. 若使用另一個 Actions 工作流程發行，預設的 `GITHUB_TOKEN` 通常不會觸發後續工作流程。A release created by another workflow with the default token does not normally trigger this workflow. See [GitHub event rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+
+**手動復原 / Manual recovery**　維護者請用全新的公開副本，選取通過 CI 的提交，核對輸出與專案名稱後再上傳。以下是 Bash 範例。部署自己的網站時，請改用自己的 Pages 專案、網址和內容。
 
 For maintainers, start in a fresh public clone at a reviewed revision. Inspect the output and destination before the last command. For your own site, use your project name, domain and site files instead.
 

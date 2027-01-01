@@ -7,14 +7,129 @@ on:
 permissions:
   contents: read
 
+# A manual run rehearses the build and checks production without uploading.
+concurrency:
+  group: live-demo-${{ github.event_name }}
+  cancel-in-progress: false
+
 jobs:
-  verify:
+  build:
     if: github.repository == 'r3xdj/astro-theme-asterquire'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.files.outputs.digest }}
+    env:
+      SITE_URL: https://asterquire.pages.dev
+      SITE_BASE: /
+      SITE_INDEXABLE: '0'
+      BLOG_DEV_BUILD: '0'
+      BLOG_PREVIEW_DRAFTS: '0'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Require the published tag and main history
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          test "$GITHUB_REF" = "refs/tags/$TAG"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          node -e 'const p=require("./package.json");require("node:assert")(p.asterquire.version===p.version && process.env.TAG==="v"+p.version)'
+      - run: node scripts/public-check.mjs --history --clean
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/verify-demo.mjs
+      - name: Accept only the checked static site
+        id: files
+        run: |
+          node scripts/public-check.mjs --history --clean
+          test -z "$(find dist \( -type l -o -name '_worker.js' -o -name '.env*' -o -name '.git' \) -print -quit)"
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/site.sha256"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/site.sha256" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+      - name: Rehearse the upload input
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-${{ github.run_id }}
+          path: ${{ runner.temp }}/rehearsal
+      - name: Check the downloaded files
+        if: github.event_name == 'workflow_dispatch'
+        run: cd "$RUNNER_TEMP/rehearsal" && sha256sum -c --quiet "$RUNNER_TEMP/site.sha256"
+
+  deploy:
+    needs: build
+    if: github.event_name == 'release' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: demo-pages
+      url: https://asterquire.pages.dev
+    steps:
+      # Never check out the repository or run its build scripts in this job.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - run: npm install --prefix "$RUNNER_TEMP/cli" --no-fund --no-audit wrangler@4.177.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-${{ github.run_id }}
+          path: dist
+      - name: Verify the exact build before publishing
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          cd dist
+          test "$(find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)" = "$DIGEST"
+      - name: Reject stale release reruns
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.draft == false)] | max_by(.published_at).id')
+          test "$RELEASE_ID" = "$latest" || { echo "::error::A newer release exists or this release is no longer public."; exit 1; }
+      - name: Publish to asterquire.pages.dev
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Configure the two demo-pages environment secrets in docs/deploy.md."
+            exit 1
+          fi
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist \
+            --project-name asterquire --branch main --commit-hash "$GITHUB_SHA" \
+            --commit-message "Asterquire Theme $GITHUB_REF_NAME"
+
+  verify:
+    needs: [build, deploy]
+    if: >-
+      always() && needs.build.result == 'success' &&
+      (needs.deploy.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
