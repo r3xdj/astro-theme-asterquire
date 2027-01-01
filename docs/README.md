@@ -104,6 +104,8 @@ Edit [About](../source/about/index.md). Keep the required keys. Set `name`, `han
 
 Add plain names or objects to `fields` and `skills`. For instance, `{ name: Sketching, symbol: "✎", color: "#8068ac" }` uses a symbol and `{ name: Mapping, icon: Python }` uses a [catalog icon](../src/lib/profile-icons.ts). For custom art put a licensed image in `source/img/` and set `image` to its site path, such as `/img/jetty.svg`. Check contrast in light and dark modes.
 
+Plain strings and explicit `icon` keys on older sites still display retired icons. To reuse a name for a custom field, write it as an object such as `{ name: Sketching }`. A name outside the current presets displays its first letter unless you supply a `symbol` or `image`.
+
 For each directory, edit `source/<page>/index.md` for the title and introduction, then use its YAML file for the entries. Keep indentation consistent. The [content schema](../src/content.config.ts) lists the accepted fields.
 
 | Page | Edit and verify |
@@ -193,21 +195,26 @@ Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origi
 
 ## Updates
 
-Save your work, stop previews and back up the entire site, including ignored originals. In the **separate theme checkout**, select a trusted release commit and verify its full SHA. In the **site** run the plan first.
+**Update Studio first** if you use the desktop editor. Studio 0.3.0-beta supports format 1 sites on Theme 0.1.x, 0.2.x and 0.3.x. Earlier Studio releases cannot open a 0.3.x site. A separate Markdown editor still works.
+
+Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.3.0-beta` and verify the full commit SHA. An older site's updater cannot read this release, so use the new checkout for both planning and applying. From the **site** directory containing `theme.lock.json`, run the following commands.
 
 ```sh
-node scripts/theme.mjs plan ../astro-theme-asterquire
+node scripts/theme.mjs verify
+node ../astro-theme-asterquire/scripts/theme.mjs plan ../astro-theme-asterquire --site .
 ```
 
 Compare `from`, `to`, `commit`, file changes and `settings`. A null commit cannot establish the revision. Compare changed defaults with your own settings. Keep customizations separate and resolve any `conflicts` before applying. For a clean, reviewed plan run the following commands.
 
 ```sh
-node scripts/theme.mjs apply ../astro-theme-asterquire
-npm ci
+node ../astro-theme-asterquire/scripts/theme.mjs apply ../astro-theme-asterquire --site .
+npm ci --include=optional
 npm test
 npm run check
 npm run build
 npm run preview
 ```
+
+The site's `npm test` checks the updated core against `theme.lock.json`. Keep that file with the matching `package.json` and `package-lock.json`. A missing or damaged lock needs its matching backup. Avoid replacing it with another site's lock.
 
 Review the Git diff, old URLs and customizations before pushing. The updater preserves author content and local settings. The latest update stores a local restore point in `.asterquire-backups/previous.json`. If necessary stop the server, run `node scripts/theme.mjs rollback`, reinstall with `npm ci` and repeat the checks. If a file changed after the update, save it separately and resolve the conflict first. A local rollback does not change an existing deployment.

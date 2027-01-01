@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { root as home, json, hash, read, save, checked, release, lockFile, settings, compatible, coreOnly } from './installer.mjs'
+import { root as home, json, hash, read, save, checked, release, lockFile, settings, compatible, coreOnly, coreList } from './installer.mjs'
 
 // Use a trusted newer starter to upgrade a site whose own installer predates that release.
 const args = process.argv.slice(2)
@@ -11,15 +11,40 @@ const backupFile = '.asterquire-backups/previous.json'
 const digest = body => body == null ? null : hash(body)
 const validate = name => name === lockFile ? name : coreOnly(name)
 
+// Check metadata before verify, plan and rollback. A missing lock entry must
+// never let the updater treat an installed core file as an unowned addition.
+function checkLock(lock, before) {
+  const pkg = JSON.parse(before('package.json'))
+  compatible(pkg?.asterquire)
+  const files = lock?.files
+  if (lock?.format !== pkg.asterquire.format || lock.version !== pkg.asterquire.version ||
+      pkg.version !== lock.version || !files || typeof files !== 'object' ||
+      (lock.commit !== null && !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(lock.commit)) ||
+      Object.values(files).some(value => typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value))) {
+    throw Error('Review theme.lock.json, the site format and the theme version.')
+  }
+  const names = coreList(Object.keys(files))
+  const body = before('theme.files.json')
+  // Edited core lists are reported as ordinary conflicts by plan.
+  if (digest(body) === files['theme.files.json']) {
+    const list = coreList(JSON.parse(body))
+    if (names.length !== list.length || list.some(name => !Object.hasOwn(files,name)))
+      throw Error('theme.lock.json does not match theme.files.json.')
+  }
+}
+
 function restore(backup) {
   if (!backup || !backup[lockFile]) throw Error('No rollback point.')
+  const previous = JSON.parse(backup[lockFile].before)
+  checkLock(previous, name => Object.hasOwn(backup,name) ? backup[name].before : read(root,name))
   for (const [name,{before,after}] of Object.entries(backup)) {
+    if (name !== lockFile && digest(before) !== (previous.files[name] ?? null))
+      throw Error('Rollback contents do not match the previous lock: ' + name)
     const found = digest(read(root,validate(name)))
     if (found !== after && found !== digest(before)) throw Error('Edited since update: ' + name)
   }
   for (const [name,{before}] of Object.entries(backup)) save(root,name,before)
-  const {version,commit} = JSON.parse(backup[lockFile].before)
-  return {version,commit}
+  return {version:previous.version, commit:previous.commit}
 }
 
 function update() {
@@ -30,9 +55,8 @@ function update() {
   if (flag !== -1 && !fs.existsSync(checked(root,lockFile))) throw Error('Choose an installed Asterquire site.')
   if (command === 'rollback') return restore(JSON.parse(read(root,backupFile)))
   const current = JSON.parse(read(root,lockFile))
-  const pkg = JSON.parse(read(root,'package.json'))
   if (!current) throw Error('Use a site created from the starter to manage theme versions.')
-  compatible(pkg.asterquire)
+  checkLock(current, name => read(root,name))
   const conflicts = Object.entries(current.files)
     .filter(([name,expected]) => digest(read(root,coreOnly(name))) !== expected).map(([name]) => name)
   if (command === 'verify') {
@@ -43,7 +67,6 @@ function update() {
   const dir = fs.realpathSync(checkout)
   if (fs.existsSync(checked(dir,lockFile))) throw Error('Choose the original Theme starter.')
   const { lock:next, files } = release(dir)
-  if (current.format !== next.format || current.version !== pkg.asterquire.version) throw Error('Review the site format and theme version.')
   const added = [...files.keys()].filter(name => !Object.hasOwn(current.files,name))
   const removed = Object.keys(current.files).filter(name => !files.has(name))
   const changed = [...files.keys()].filter(name => Object.hasOwn(current.files,name) && current.files[name] !== next.files[name])

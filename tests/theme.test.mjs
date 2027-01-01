@@ -8,14 +8,14 @@ import { tmpdir } from 'node:os'
 import { gunzipSync } from 'node:zlib'
 import { load } from 'cheerio/slim'
 import sharp from 'sharp'
-import { root, release, read, save, json, settings, checked } from '../scripts/installer.mjs'
+import { root, release, read, save, json, settings, checked, compatible } from '../scripts/installer.mjs'
 import { unlockHtml } from '../src/lib/protected-post.mjs'
 import { serviceSchema, services } from '../src/lib/services.mjs'
 import { resolveAuthor } from '../src/lib/author.ts'
 import { renderMarkdown } from '../src/lib/markdown.mjs'
 import { contentHTML, contentURL } from '../src/lib/content-html.mjs'
 import { projectIconKind } from '../src/lib/project-icon.ts'
-import { catalog, describeBadge } from '../src/lib/profile-icons.ts'
+import { catalog, describeBadge, domains, presets, tools } from '../src/lib/profile-icons.ts'
 
 const site = 'https://example.net'
 const base = '/journal/'
@@ -109,6 +109,22 @@ test('project icon values stay in the catalog, a single grapheme or public image
     assert.equal(projectIconKind(invalid,catalog),undefined)
 })
 
+test('retired drawings remain readable without affecting custom field names', () => {
+  assert.deepEqual([...presets.keys()], [...tools, ...domains])
+  for (const name of ['Cryptography','AI Safety','Algebra']) {
+    assert(!presets.has(name))
+    assert.equal(projectIconKind(name, catalog), 'catalog')
+    const legacy = describeBadge(name)
+    assert.ok(legacy.path && legacy.outline)
+    assert.equal(describeBadge({name: randomUUID(), icon: name}).path, legacy.path)
+    const custom = describeBadge({name})
+    assert.equal(custom.symbol, name[0])
+    assert.equal(custom.path, undefined)
+    assert.equal(custom.color, describeBadge({name: randomUUID()}).color)
+    assert.equal(describeBadge({name, symbol:'✎'}).symbol,'✎')
+  }
+})
+
 test('paired locale catalogs and Studio contract', () => {
   for (const prefix of ['','pages.','reading.']) {
     const keys = lang => Object.keys(get(root,'src/lib/i18n/'+prefix+lang+'.json')).sort()
@@ -171,6 +187,10 @@ test('theme update preserves user changes, blocks conflicts, and rolls back', t 
   const nextVersion = first.version.replace(/(\d+)-/,(_,patch)=>String(Number(patch)+1)+'-')
   pkg.version = pkg.asterquire.version = nextVersion
   save(source,'package.json',json(pkg))
+  assert.throws(()=>release(source), /complete Asterquire/)
+  const packages = get(source,'package-lock.json')
+  packages.version = packages.packages[''].version = nextVersion
+  save(source,'package-lock.json',json(packages))
   save(source,core,css+'\n')
   save(source,own,'/* */')
   save(dir,core,marker)
@@ -184,11 +204,97 @@ test('theme update preserves user changes, blocks conflicts, and rolls back', t 
   assert.deepEqual(manage(root,'plan',source,'--site',dir),plan)
   assert.deepEqual(manage(root,'apply',source,'--site',dir),plan)
   assert.equal(manage(dir,'verify').version,nextVersion)
+  const restoreFile = '.asterquire-backups/previous.json'
+  const backup = read(dir,restoreFile)
+  const damaged = JSON.parse(backup)
+  damaged[core].before = marker
+  save(dir,restoreFile,json(damaged))
+  assert.throws(()=>manage(dir,'rollback'), /previous lock/)
+  assert.equal(manage(dir,'verify').version,nextVersion)
+  save(dir,restoreFile,backup)
   assert.equal(manage(dir,'rollback').version,first.version)
   assert.equal(read(dir,core),css)
   assert.equal(get(dir,'src/lib/services.json')[marker],true)
   assert(read(dir,own).includes(marker))
   assert.equal(manage(dir,'verify').version,first.version)
+})
+
+
+test('installer supports only format 1 and complete 0.1–0.3 release metadata', t => {
+  const contract = get(root,'package.json').asterquire
+  for (const version of ['0.1.0-beta','0.2.1-beta','0.3.0-beta','0.3.12'])
+    compatible({...contract,version})
+  for (const change of [{version:'0.4.0-beta'},{version:'0.3.0-'},{version:'0.3.1-.'},
+    {version:'0.30.1'},{version:'1.0.0'},{format:2},{theme:2},{capabilities:'theme-updates'}])
+    assert.throws(()=>compatible({...contract,...change}),/Incompatible/)
+
+  const dir = path.join(workspace(t),'site')
+  create(dir,'--blank')
+  const lock = get(dir,'theme.lock.json')
+  for (const change of [{commit:'HEAD'},{format:2},{version:'0.2.0-beta'},
+    {files:{}},{files:{...lock.files,'assets/site.css':null}}]) {
+    save(dir,'theme.lock.json',json({...lock,...change}))
+    assert.throws(()=>manage(dir,'verify'))
+    assert.throws(()=>manage(root,'apply',root,'--site',dir))
+  }
+  const shortened = structuredClone(lock)
+  delete shortened.files['assets/site.css']
+  save(dir,'theme.lock.json',json(shortened))
+  assert.throws(()=>manage(root,'verify','--site',dir),/does not match/)
+  assert(!existsSync(path.join(dir,'.asterquire-backups')))
+})
+
+// Run the published installers at immutable revisions when history is present.
+// A source ZIP or shallow checkout can still run the current release's tests.
+for (const [version, commit] of [
+  ['0.1.0-beta','d658de3af177e8b1857c5444114bd3b842337c8c'],
+  ['0.2.0-beta','f7d3a2b8d3baa4d435152e7722bdea93867dd979'],
+]) test('upgrade and restore an original '+version+' starter', t => {
+  const temp = workspace(t)
+  const checkout = path.join(temp,'starter')
+  const site = path.join(temp,'site')
+  const options = {cwd:root,windowsHide:true,stdio:'pipe',env:{...process.env,GIT_NO_LAZY_FETCH:'1'}}
+  try { execFileSync('git',['cat-file','-e',commit+'^{commit}'],options) }
+  catch { return t.skip('Full release history unavailable') }
+  mkdirSync(checkout)
+  const input = execFileSync('git',['archive','--format=tar',commit],{...options,maxBuffer:32*1024*1024})
+  execFileSync('tar',['-xf','-'],{cwd:checkout,input,windowsHide:true})
+  run(checkout,['scripts/create.mjs',site,'--blank'])
+  const lock = get(site,'theme.lock.json')
+  assert.equal(lock.version,version)
+  assert.equal(lock.commit,null)
+  // Simulate the original checkout's recorded revision after verifying the archive.
+  save(site,'theme.lock.json',json({...lock,commit}))
+  const original = read(site,'theme.lock.json')
+  const marker = randomUUID()
+  const writing = 'source/about/index.md'
+  save(site,writing,read(site,writing)+'\n'+marker+'\n')
+  save(site,'assets/custom.css','/* '+marker+' */')
+  const config = read(site,'src/lib/site.json')
+  const next = release(root).lock
+  assert.throws(()=>manage(site,'plan',root),/Incompatible/)
+  const plan = manage(root,'plan',root,'--site',site)
+  assert.equal(plan.from,version)
+  assert.equal(plan.to,next.version)
+  assert.deepEqual(plan.conflicts,[])
+  assert.equal(read(site,'theme.lock.json'),original)
+  assert.deepEqual(manage(root,'apply',root,'--site',site),plan)
+  assert.deepEqual(get(site,'theme.lock.json'),next)
+  assert.equal(manage(site,'verify').version,next.version)
+  assert.equal(get(site,'package-lock.json').packages[''].version,next.version)
+  assert(read(site,writing).includes(marker))
+  assert(read(site,'assets/custom.css').includes(marker))
+  assert.equal(read(site,'src/lib/site.json'),config)
+  // A no-op upgrade cannot replace the restore point.
+  manage(root,'apply',root,'--site',site)
+  assert.deepEqual(manage(site,'rollback'),{version,commit})
+  assert.equal(read(site,'theme.lock.json'),original)
+  assert.equal(manage(site,'verify').version,version)
+  assert.equal(get(site,'package-lock.json').version,version)
+  for (const name of plan.added) assert.equal(read(site,name),null)
+  assert(read(site,writing).includes(marker))
+  assert(read(site,'assets/custom.css').includes(marker))
+  assert.equal(read(site,'src/lib/site.json'),config)
 })
 
 function build(dir) {
@@ -281,6 +387,10 @@ test('empty site → English publication, locked article, drafts and image integ
   const iconFile = '圖示 ' + token() + '.png'
   mkdirSync(path.join(dir,'source/img'),{recursive:true})
   writeFileSync(path.join(dir,'source/img',iconFile),pixels)
+  const fields = ['Cryptography', {name:label, icon:'AI Safety'}, {name:'Algebra'},
+    {name:'AI Safety',image:'/img/'+iconFile,color:'#7091ab'}]
+  const profile = 'source/about/index.md'
+  save(dir,profile,read(dir,profile).replace('fields: []','fields: '+JSON.stringify(fields)))
   const items = [undefined, 'Astro', '🧑‍💻', '/img/'+iconFile, '/img/'+token()+'.png'].map(icon =>
     ({ title: token(), kind: label, description: title, icon, links:[{ label, url:'/about/' }] }))
   const extra = [token(), token()]
@@ -301,6 +411,12 @@ test('empty site → English publication, locked article, drafts and image integ
   build(dir)
   verifyLinks(dist)
   assert.ok(read(dist,'resources/index.html').includes(legacyStamp))
+  const badges = load(read(dist,'about/index.html'))('.profile-fields li')
+  assert.equal(badges.eq(0).find('path').attr('d'),describeBadge('Cryptography').path)
+  assert.equal(badges.eq(1).find('path').attr('d'),describeBadge('AI Safety').path)
+  assert.equal(badges.eq(2).find('.profile-field-icon').text().trim(),'A')
+  assert.ok(decodeURI(badges.eq(3).find('img').attr('src')).endsWith('/img/'+iconFile))
+  assert.match(badges.eq(3).attr('style'), /#7091ab/)
   const projects = load(read(dist,'projects/index.html'))
   assert.equal(projects('.directory-intro script').length,0)
   assert.equal(projects('.directory-intro summary').text(),'Options')

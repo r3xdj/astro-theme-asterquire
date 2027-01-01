@@ -104,6 +104,8 @@
 
 領域 `fields` 和技能 `skills` 可填名稱或物件。例如 `{ name: 素描, symbol: "✎", color: "#8068ac" }` 自訂圖文，`{ name: 製圖, icon: Python }` 使用[內建圖示](../src/lib/profile-icons.ts)。要用自己的圖片，可把有使用權的圖檔放入 `source/img/`，`image` 填如 `/img/jetty.svg` 的站內路徑。請在深淺模式下都檢查對比。
 
+舊站用純文字或明示的 `icon` 指向已下架圖示時，會保留原圖。新增同名的自訂領域時，用 `{ name: 素描 }` 這種寫法。名稱未對應目前的內建項目時，預設顯示首字，可另填 `symbol` 或 `image`。
+
 各資料頁的標題與引言在 `source/<頁名>/index.md`，清單則寫在對應的 YAML。注意縮排。完整規則見[內容欄位](../src/content.config.ts)。
 
 | 頁面 | 操作與檢查 |
@@ -193,21 +195,26 @@
 
 ## 升級與回退
 
-儲存檔案、關閉預覽並備份整個個站，也要包含被忽略的原稿。在**獨立的主題目錄**切換到可信任的發行提交並核對完整 SHA。回到**個站目錄**，先預覽差異。
+**有使用 Studio 的話，請先更新編輯器。** Studio 0.3.0-beta 支援格式 1 的 Theme 0.1.x、0.2.x 和 0.3.x 個站。舊版 Studio 無法開啟 0.3.x 個站。若使用其他 Markdown 編輯器，仍可照常編輯。
+
+儲存檔案、關閉預覽與 Studio，備份整個個站，包含 Git 忽略的原稿。在**獨立的主題目錄**切換至 `v0.3.0-beta`，核對完整提交 SHA。舊站內附的更新工具無法讀取這個版本，預覽差異與套用時都要使用新版工具。回到含有 `theme.lock.json` 的**個站目錄**執行下列指令。
 
 ```sh
-node scripts/theme.mjs plan ../astro-theme-asterquire
+node scripts/theme.mjs verify
+node ../astro-theme-asterquire/scripts/theme.mjs plan ../astro-theme-asterquire --site .
 ```
 
 核對 `from`、`to`、`commit`、檔案清單與 `settings`。若提交顯示為空值，代表無法確認版本來源。將變動的預設值與個站設定比較。先另存自訂內容，解決 `conflicts` 列出的衝突。確認無誤再執行下列指令。
 
 ```sh
-node scripts/theme.mjs apply ../astro-theme-asterquire
-npm ci
+node ../astro-theme-asterquire/scripts/theme.mjs apply ../astro-theme-asterquire --site .
+npm ci --include=optional
 npm test
 npm run check
 npm run build
 npm run preview
 ```
+
+個站的 `npm test` 會依 `theme.lock.json` 核對已更新的核心。請同時保留對應的 `package.json` 與 `package-lock.json`。若主題鎖檔遺失或損壞，請從同一個站的相應備份復原，切勿套用其他個站的鎖檔。
 
 推送前檢查 Git 差異、舊網址與自訂版面。更新工具會保留作者內容與個站設定。最近一次更新的本機回退點在 `.asterquire-backups/previous.json`。需要回退時先關閉伺服器，執行 `node scripts/theme.mjs rollback`，以 `npm ci` 重裝，再重新檢查與建置。若升級後改過相關檔案，請先另存修改並處理衝突。本機回退不會改變已部署的網站。

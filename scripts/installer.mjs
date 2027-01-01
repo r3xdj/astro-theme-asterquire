@@ -50,8 +50,9 @@ export function coreOnly(name) {
   return name
 }
 export function compatible(info) {
-  if (info?.theme !== 1 || info?.format !== 1 || !info?.capabilities?.includes('theme-updates') ||
-      !/^0\.[12]\.\d+(?:-[a-z0-9.-]+)?$/.test(info.version)) throw Error('Incompatible Asterquire version or site format')
+  if (info?.theme !== 1 || info?.format !== 1 || !Array.isArray(info?.capabilities) ||
+      !info.capabilities.includes('theme-updates') || typeof info.version !== 'string' ||
+      !/^0\.[123]\.(?:0|[1-9]\d*)(?:-[a-z0-9-]+(?:\.[a-z0-9-]+)*)?$/.test(info.version)) throw Error('Incompatible Asterquire version or site format')
 }
 
 function revision(dir, files) {
@@ -64,18 +65,29 @@ function revision(dir, files) {
   return head
 }
 
+export function coreList(list) {
+  const required = ['scripts/theme.mjs','scripts/installer.mjs','src/components/HomePage.astro',
+    'package.json','package-lock.json','theme.files.json']
+  if (!Array.isArray(list) || !required.every(name => list.includes(name)) ||
+      new Set(list.map(name => coreOnly(name).toLowerCase())).size !== list.length) {
+    throw Error('Incomplete or duplicate theme files.')
+  }
+  return list
+}
+
 // Generate from an explicit list. Never traverse a customer's content or copy Git metadata.
 export function release(dir) {
-  const list = JSON.parse(read(dir,'theme.files.json'))
+  const list = coreList(JSON.parse(read(dir,'theme.files.json')))
   const pkg = JSON.parse(read(dir, 'package.json'))
   compatible(pkg?.asterquire)
+  const packages = JSON.parse(read(dir,'package-lock.json'))
   if (pkg.name !== 'astro-theme-asterquire' || pkg.asterquire.version !== pkg.version ||
-    !Array.isArray(list) || !['scripts/theme.mjs','src/components/HomePage.astro','package.json','theme.files.json'].every(name => list.includes(name))) {
+    packages?.version !== pkg.version || packages?.packages?.['']?.version !== pkg.version) {
     throw Error('Select a complete Asterquire Theme checkout.')
   }
   const files = new Map()
   for (const name of list) {
-    let body = read(dir, coreOnly(name))
+    let body = read(dir, name)
     if (body === null) throw Error('Missing theme file: ' + name)
     if (name === 'package.json') {
       // Keep a site's commands independent of the template repository and its development tools.

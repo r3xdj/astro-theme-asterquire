@@ -15,7 +15,7 @@
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach v0.2.0-beta
+git switch --detach v0.3.0-beta
 git rev-parse HEAD
 node scripts/create.mjs ../my-site
 cd ../my-site
@@ -87,15 +87,17 @@ npm run dev -- --draft
 <details>
 <summary>相容性、升級與回退</summary>
 
-| 項目 | v0.2.0-beta |
+| 項目 | v0.3.0-beta |
 | --- | --- |
 | 平台 | Windows x64、Linux x86_64，CI 使用 Node 24.24.0 |
 | 框架 | Astro 7，使用 `package-lock.json` 與 `.npmrc` 的安裝設定 |
 | 格式 | `package.json` 內 `asterquire.theme`、`format`、書目及設計格式均為 1 |
-| 編輯器 | Asterquire Studio 0.2.0-beta 或任意 UTF-8 編輯器 |
+| 編輯器 | Asterquire Studio 0.3.0-beta 或任意 UTF-8 編輯器 |
 | 局部覆寫 | `assets/custom.css`、[作者設定](CONFIGURATION.md)、`source/` 與另建的獨立頁留在個站 |
 
 建立時，安裝程式將 [核心檔案清單](theme.files.json) 指定的版本放進個站，並把來源、提交與各檔案正規化為 LF 後的 SHA-256 寫入 `theme.lock.json`。保留這個檔案。個站可自行 `npm ci` 重裝，不會隨上游分支改變。若用無 Git 資訊的原始碼壓縮檔或改過核心的副本建立，提交欄位可能為空，仍會記錄版本和雜湊。建議使用有完整提交的乾淨 checkout，並在修改前先比對官方來源。
+
+**若有使用 Studio，請先將編輯器更新至 0.3.0-beta。** 舊版 Studio 無法辨識新版主題。0.1.x 和 0.2.x 個站可以直接升級，請用新下載的主題工具，舊站內附的工具無法讀取 0.3.x。
 
 升級前先備份整個個站，包含 Git 忽略的目錄。取得另一份已核對提交的 Theme checkout，下例假設它在 `../theme-next`，路徑可任選。在**個站**執行下列指令。
 
@@ -108,12 +110,13 @@ node ../theme-next/scripts/theme.mjs plan ../theme-next --site .
 
 ```sh
 node ../theme-next/scripts/theme.mjs apply ../theme-next --site .
-npm ci
+node scripts/theme.mjs verify
+npm ci --include=optional
 npm run check
 npm run build
 ```
 
-此流程支援同格式 0.1.x 與 0.2.x，相容性不明時會停止。作者設定只會列出變更，請手動合併需要的欄位。最近一次還原點存於 `.asterquire-backups/previous.json`。在再次升級前可用 `node scripts/theme.mjs rollback` 回退，再重跑安裝與檢查。若升級後又修改核心，還原會提示先保留修改。指令不會提交或推送。升級完成後可移除額外的 Theme checkout。如需移除整個個站，請先另存原稿、圖片、設定及還原點。
+此流程支援格式 1 的 0.1.x、0.2.x 與 0.3.x 個站，相容性不明時會停止。作者設定只會列出變更，請手動合併需要的欄位。最近一次還原點存於 `.asterquire-backups/previous.json`。在再次升級前可用 `node scripts/theme.mjs rollback` 回退，再重跑安裝與檢查。若升級後又修改核心，還原會提示先保留修改。指令不會提交或推送。升級完成後可移除額外的 Theme checkout。如需移除整個個站，請先另存原稿、圖片、設定及還原點。
 
 </details>
 
