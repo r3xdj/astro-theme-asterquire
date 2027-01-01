@@ -52,7 +52,7 @@ export function coreOnly(name) {
 export function compatible(info) {
   if (info?.theme !== 1 || info?.format !== 1 || !Array.isArray(info?.capabilities) ||
       !info.capabilities.includes('theme-updates') || typeof info.version !== 'string' ||
-      !/^0\.[123]\.(?:0|[1-9]\d*)(?:-[a-z0-9-]+(?:\.[a-z0-9-]+)*)?$/.test(info.version)) throw Error('Incompatible Asterquire version or site format')
+      !/^0\.[12]\.(?:0|[1-9]\d*)(?:-[a-z0-9-]+(?:\.[a-z0-9-]+)*)?$/.test(info.version)) throw Error('Incompatible Asterquire version or site format')
 }
 
 function revision(dir, files) {

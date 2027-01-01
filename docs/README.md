@@ -195,9 +195,9 @@ Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origi
 
 ## Updates
 
-**Update Studio first** if you use the desktop editor. Studio 0.3.0-beta supports format 1 sites on Theme 0.1.x, 0.2.x and 0.3.x. Earlier Studio releases cannot open a 0.3.x site. A separate Markdown editor still works.
+Theme 0.2.1-beta uses format 1. For the updated field picker use Studio 0.3.0-beta. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
 
-Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.3.0-beta` and verify the full commit SHA. An older site's updater cannot read this release, so use the new checkout for both planning and applying. From the **site** directory containing `theme.lock.json`, run the following commands.
+Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.1-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
 
 ```sh
 node scripts/theme.mjs verify

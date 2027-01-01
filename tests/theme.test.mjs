@@ -220,11 +220,11 @@ test('theme update preserves user changes, blocks conflicts, and rolls back', t 
 })
 
 
-test('installer supports only format 1 and complete 0.1–0.3 release metadata', t => {
+test('installer supports only format 1 and complete 0.1–0.2 release metadata', t => {
   const contract = get(root,'package.json').asterquire
-  for (const version of ['0.1.0-beta','0.2.1-beta','0.3.0-beta','0.3.12'])
+  for (const version of ['0.1.0-beta','0.2.0-beta','0.2.1-beta','0.2.12'])
     compatible({...contract,version})
-  for (const change of [{version:'0.4.0-beta'},{version:'0.3.0-'},{version:'0.3.1-.'},
+  for (const change of [{version:'0.3.0-beta'},{version:'0.2.0-'},{version:'0.2.1-.'},
     {version:'0.30.1'},{version:'1.0.0'},{format:2},{theme:2},{capabilities:'theme-updates'}])
     assert.throws(()=>compatible({...contract,...change}),/Incompatible/)
 
@@ -272,7 +272,8 @@ for (const [version, commit] of [
   save(site,'assets/custom.css','/* '+marker+' */')
   const config = read(site,'src/lib/site.json')
   const next = release(root).lock
-  assert.throws(()=>manage(site,'plan',root),/Incompatible/)
+  if (version === '0.1.0-beta') assert.throws(()=>manage(site,'plan',root),/Incompatible/)
+  else assert.equal(manage(site,'plan',root).to, next.version)
   const plan = manage(root,'plan',root,'--site',site)
   assert.equal(plan.from,version)
   assert.equal(plan.to,next.version)
