@@ -46,6 +46,7 @@ const inputId = stickyId ? 'password-' + stickyId : 'post-password';
   [hidden] {display:none!important}
 </style>
 <script>
+  import DOMPurify from 'dompurify';
   import { reading as r } from '../lib/reader-language';
   import { unlockHtml } from '../lib/protected-post.mjs';
 
@@ -95,7 +96,23 @@ const inputId = stickyId ? 'password-' + stickyId : 'post-password';
           }
           const html = await unlockHtml(payload, password);
           if (request !== generation) return;
-          content.innerHTML = html;
+          const fragment = DOMPurify.sanitize(html, {
+            RETURN_DOM_FRAGMENT: true,
+            FORBID_TAGS: ['style', 'form', 'object', 'embed', 'template'],
+            FORBID_ATTR: ['srcdoc'],
+            ADD_TAGS: ['iframe'],
+          });
+          for (const frame of fragment.querySelectorAll('iframe')) {
+            if (!frame.matches('.theme-embed[data-light]')) {
+              frame.remove();
+              continue;
+            }
+            frame.removeAttribute('src');
+            frame.setAttribute('sandbox', 'allow-scripts allow-presentation');
+            if (![frame.dataset.light, frame.dataset.dark].every(url =>
+              url && /^(?:https:\/\/|\/(?!\/))/i.test(url) && !/[\s\\]/.test(url))) frame.remove();
+          }
+          content.replaceChildren(fragment);
           if (relock) relock.hidden = false;
           input.value = '';
           form.hidden = true;

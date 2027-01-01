@@ -1,0 +1,7 @@
+---
+import { getLinkResolver } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown.mjs';
+const { body, slug } = Astro.props as { body?: string; slug: string };
+const { html } = renderMarkdown(body ?? '', slug, await getLinkResolver());
+---
+<Fragment set:html={html} />

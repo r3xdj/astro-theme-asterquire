@@ -1,16 +1,17 @@
 ---
+import { contentURL } from '../lib/content-html.mjs';
 import { copy, t, titleFor } from '../lib/site';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
+import PageBody from '../components/PageBody.astro';
 import DirectoryLayout from '../components/DirectoryLayout.astro';
 import { renderMarkdown } from '../lib/markdown.mjs';
 
 const page = await getEntry('pages', 'resources');
-const { Content } = await render(page);
 const { data: { groups } } = await getEntry('resources', 'resources');
 ---
 <DirectoryLayout slug="resources" title={titleFor('resources', page.data.title)} groups={groups}>
   <Fragment slot="intro">
-    <Content />
+    <PageBody body={page.body} slug="resources" />
     {page.data.updated && <div class="resource-toolbar">
       {copy.resources.text&&<span class="resource-count">{copy.resources.text}</span>}
       <span>{t.pgUpdated}<time datetime={page.data.updated}>{page.data.updated}</time></span>
@@ -24,8 +25,8 @@ const { data: { groups } } = await getEntry('resources', 'resources');
           <span class="resource-type">{resource.kind}</span>
           {resource.badge && <span class="resource-status">{resource.badge}</span>}
         </div>
-        <h3><a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.title}</a></h3>
-        {resource.description && <Fragment set:html={renderMarkdown(resource.description, 'resources', (href: string) => href).html} />}
+        <h3><a href={contentURL(resource.url)} target="_blank" rel="noopener noreferrer">{resource.title}</a></h3>
+        {resource.description && <Fragment set:html={renderMarkdown(resource.description, 'resources', (href: string) => href, undefined, false).html} />}
         {resource.note && <div class="resource-meta">{resource.note}</div>}
       </article>)}
     </div>

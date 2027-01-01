@@ -190,6 +190,12 @@ pagefind-modal, pagefind-modal-trigger {
   border-radius: .22em;
 }
 .interior-projects .project-icon svg { width: 85%; height: 85%; border-radius: 0; }
+.interior-projects .project-card[id] { scroll-margin-top: 6rem; }
+.interior-projects .project-card:target { border-color: var(--accent); }
+.interior-projects .project-articles { margin-block: 1em; font-size: .95rem; }
+.interior-projects .project-articles ul { margin: .35em 0 0; padding-inline-start: 1.3em; }
+.interior-projects .project-articles li { margin-block: .25em; }
+.interior-projects .project-articles a, .related-projects a { overflow-wrap: anywhere; }
 .interior-projects .project-desc { margin-top: 12px; color: var(--body); font-size: 17px; line-height: 1.85; }
 .interior-projects .project-desc > p { margin: 0; }
 .interior-projects .project-desc details { margin-top: 9px; }

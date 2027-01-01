@@ -108,6 +108,8 @@ const projects = defineCollection({
   loader: glob({ base: './source/projects', pattern: 'projects.yml' }),
   schema: groups(z.object({
     title: z.string(), kind: z.string(), description: z.string(), details: z.string().optional(),
+    relatedArticles: z.array(z.string().trim().min(1).max(255).regex(/^[^/\\?#\u0000-\u001f]+$/u))
+      .refine(items => new Set(items).size === items.length, 'Duplicate article slug').optional(),
     icon: z.string().trim().max(400).refine(value => !!projectIconKind(value, catalog),
       'Use a built-in icon, one symbol or an image under /img/.').optional(),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]), note: z.string().optional(),

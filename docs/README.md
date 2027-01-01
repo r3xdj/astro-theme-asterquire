@@ -107,6 +107,12 @@ For each directory, edit `source/<page>/index.md` for the title and introduction
 
 **Give a project an icon.** In `source/projects/projects.yml`, add one `icon` key alongside `kind` on the item you want to change. Try `icon: Astro` for a [built-in icon](../src/lib/profile-icons.ts) or `icon: "🧭"` for a single symbol. For your own artwork, save the file as `source/img/projects/compass.svg` and use `icon: /img/projects/compass.svg`. Leave out the site's base path. Remote URLs are unsupported. Open `/projects/` to check the result. Omit the key to keep the original title layout. If the image is missing, the build warns and shows the title alone.
 
+**Connect a project to articles.** Add `relatedArticles: [part-one, part-two, field-notes]` next to `kind`. Use the article filenames without `.md` or the date folders. The order in this list is the reading order on the card. A post can belong to several projects. Each public post links directly back to its project cards. A journal entry or event recap works just as well as a technical write-up.
+
+Only public, unlocked posts are shown. Missing slugs stay in the source but are skipped on the site. Hiding the Projects page hides backlinks. When editing outside Studio, update the list after changing a slug. Remove the association before reusing an old slug for unrelated work.
+
+**HTML in Markdown.** You can mix Markdown with headings, lists, tables, `<details>`, `<kbd>`, links and images. A [per-element allowlist](../src/lib/content-html.mjs) controls the HTML and attributes that appear on the site. Inline styles, event handlers and executable scripts are not part of the supported markup. To teach HTML, use a fenced code block. For interactive work, link to a standalone page or use Studio's sandboxed embed block. Review the code of standalone sites separately. These rules apply when rendering content and leave the source untouched.
+
 **Adjust the timeline filters.** Add `filters: { category: false, tag: true }` at the top of `timeline.yml`. Check About for a tag row only on tabs with tags. To bring back category filtering on one tab, insert `filters: { category: true }` aligned with that tab's `items`. Both switches default to on and inherit independently from the top level. Hidden controls leave the category and tags visible on each entry.
 
 Projects, goals and resources all use `groups`. Each group needs a stable `id` for its anchor, a `title` and an `items` array.

@@ -1,13 +1,20 @@
 ---
 import { t } from '../lib/site'
 import {library,workNote,passages} from '../lib/library'
+import { relatedProjects } from '../lib/project-articles'
 import type { Post } from '../lib/content'
 const {post}=Astro.props as {post:Post}
+const projects=await relatedProjects(post)
 const note=workNote(post.slug)
 const quotes=passages(post)
 const {volumes}=await library()
 const books=volumes.filter(v=>v.items.some(x=>x.work.slug===post.slug))
 ---
+{projects.length>0 && <aside class="in-books related-projects" data-pagefind-ignore>
+  <section><strong>{t.pgRelatedProjects}</strong>
+    <div>{projects.map(project=><a href={project.url}>{project.title} ↗</a>)}</div>
+  </section>
+</aside>}
 {(books.length||note?.note||quotes.length)? <aside class="in-books" data-pagefind-ignore>
  {note?.note&&<details><summary>{t.rNotes}　<time>{note.date}</time></summary><p>{note.note}</p></details>}
  {quotes.map((q,i)=><span hidden data-quote={q} id={'excerpt-'+(i+1)}></span>)}

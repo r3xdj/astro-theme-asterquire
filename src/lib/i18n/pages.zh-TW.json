@@ -1,6 +1,8 @@
 {
   "pgNavMap": "前往文章星圖",
   "pgUpdated": "最後更新：",
+  "pgRelatedArticles": "相關文章",
+  "pgRelatedProjects": "相關專案",
   "pgDetails": "詳細說明",
   "pgIntro": "自我介紹",
   "pgSubgoals": "分項進度",

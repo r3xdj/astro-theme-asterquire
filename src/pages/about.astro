@@ -1,8 +1,10 @@
 ---
+import { contentURL } from '../lib/content-html.mjs';
 import { t, titleFor } from '../lib/site';
 import { avatar, profileName, github } from '../lib/identity';
 import DesignerPage from '../components/DesignerPage.astro';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
+import PageBody from '../components/PageBody.astro';
 import { feature } from '../lib/appearance';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GiscusComments from '../components/GiscusComments.astro';
@@ -14,7 +16,6 @@ import SocialLinks from '../components/SocialLinks.astro';
 
 import {services} from '../lib/services.mjs';
 const page = await getEntry('about', 'about');
-const { Content } = await render(page);
 const profile = page.data;
 ---
 <BaseLayout title={titleFor('about', page.data.title)} section="/about/">
@@ -25,7 +26,7 @@ const profile = page.data;
       <header class="profile-masthead">
         <img src={avatar} width="96" height="96" alt="" />
         <h2>{profileName}</h2>
-        {profile.handle && profile.socials.GitHub && <a class="profile-handle" href={profile.socials.GitHub}>@{profile.handle}</a>}
+        {profile.handle && profile.socials.GitHub && <a class="profile-handle" href={contentURL(profile.socials.GitHub)}>@{profile.handle}</a>}
         <p>{profile.headline}</p>
         <SocialLinks links={profile.socials} />
         <ProfileSkills skills={profile.skills} />
@@ -33,7 +34,7 @@ const profile = page.data;
       <div class="profile-overview">
         <section class="profile-readme" aria-labelledby="profile-intro">
           <h2 id="profile-intro">{t.pgIntro}</h2>
-          <div class="prose profile-bio"><Content /></div>
+          <div class="prose profile-bio"><PageBody body={page.body} slug="about" /></div>
         </section>
       </div>
     </div></Fragment>

@@ -14,7 +14,8 @@
       "services",
       "theme-updates",
       "profile-icons",
-      "project-icons"
+      "project-icons",
+      "project-articles"
     ]
   },
   "type": "module",

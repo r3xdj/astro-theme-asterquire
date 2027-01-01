@@ -12,6 +12,8 @@ import { root, release, read, save, json, settings, checked } from '../scripts/i
 import { unlockHtml } from '../src/lib/protected-post.mjs'
 import { serviceSchema, services } from '../src/lib/services.mjs'
 import { resolveAuthor } from '../src/lib/author.ts'
+import { renderMarkdown } from '../src/lib/markdown.mjs'
+import { contentHTML, contentURL } from '../src/lib/content-html.mjs'
 import { projectIconKind } from '../src/lib/project-icon.ts'
 import { catalog, describeBadge } from '../src/lib/profile-icons.ts'
 
@@ -68,6 +70,35 @@ test('the preview watcher owns its Astro child even when background mode is inhe
   assert.throws(() => preview('--draft', '--host'), /--host/)
 })
 
+test('authored HTML stays inert while formatting, code and approved embeds survive', () => {
+  const sample='<script>sample</script>'
+  const excerpt=renderMarkdown([sample, '**bold** and <kbd>F1</kbd>', '- [x] done', '- [ ] todo',
+    '```html\n'+sample+'\n```', '<details open><summary>Title</summary>More</details>'].join('\n\n'),'note',x=>x)
+  const $=load(excerpt.html)
+  assert.equal($('script').length,0)
+  assert.equal($('pre code').text().trim(),sample)
+  assert.equal($('strong').text(),'bold')
+  assert.equal($('kbd').text(),'F1')
+  assert.equal($('input:disabled').length,2)
+  assert.equal($('details summary').text(),'Title')
+  const frame='<iframe src="https://example.org/" title="Demo"></iframe>'
+  assert.equal(load(contentHTML(frame))('iframe').length,0)
+  const embedded=load(contentHTML(frame,true))('iframe')
+  assert.equal(embedded.attr('sandbox'),'allow-scripts allow-presentation')
+  assert.equal(embedded.attr('data-light'),'https://example.org/')
+  const picture=load(contentHTML('<img src="/img/one.png" alt="An image" width="80" onerror="" onclick="" style="" data-custom="x">'))('img')
+  assert.deepEqual(Object.keys(picture.attr()).sort(),['alt','src','width'])
+  const video=load(contentHTML('<video controls poster="/img/cover.png" autoplay><source src="/clip.mp4"></video>'))
+  assert.ok(video('video').is('[controls]'))
+  assert.equal(video('video').attr('autoplay'),undefined)
+  assert.equal(video('source').attr('src'),'/clip.mp4')
+  const themed=load(contentHTML('<iframe class="theme-embed keep-ratio" data-light="/light/" data-dark="/dark/" width="320" height="180"></iframe>',true))('iframe')
+  assert.equal(themed.attr('data-dark'),'/dark/')
+  assert.equal(themed.attr('width'),'320')
+  assert.equal(contentURL('file:///example'),undefined)
+  assert.equal(contentURL('/projects/'),'/projects/')
+})
+
 test('project icon values stay in the catalog, a single grapheme or public image directory', () => {
   for (const key of catalog.keys()) assert.equal(projectIconKind(key,catalog),'catalog')
   for (const glyph of ['星','🧑‍💻','🏳️‍🌈','🧭']) assert.equal(projectIconKind(glyph,catalog),'symbol')
@@ -88,7 +119,7 @@ test('paired locale catalogs and Studio contract', () => {
   assert.equal(pkg.asterquire.theme,1)
   assert.equal(pkg.asterquire.format,1)
   assert.equal(get(root,'package-lock.json').version,pkg.version)
-  for (const capability of ['articles','library','designer','site','services','theme-updates','profile-icons','project-icons']) {
+  for (const capability of ['articles','library','designer','site','services','theme-updates','profile-icons','project-icons','project-articles']) {
     assert(pkg.asterquire.capabilities.includes(capability))
   }
   assert(!services.giscus.repo && !services.contributions)
@@ -232,13 +263,14 @@ test('empty site → English publication, locked article, drafts and image integ
     return path.join(folder,readdirSync(folder,{recursive:true}).find(file=>file.endsWith(slug+'.md')))
   }
   const sealed = lookup('_protected',locked)
-  writeFileSync(sealed,readFileSync(sealed,'utf8')+'\n'+rawText)
+  writeFileSync(sealed,readFileSync(sealed,'utf8')+'\n'+rawText+'\n\n<script>sample</script>')
   save(dir,'source/_protected/.post-passwords.json',json({[locked]:password}))
   const published = lookup('_posts',slug)
   const original = readFileSync(published,'utf8')
   writeFileSync(path.join(path.dirname(published),hidden+'.md'),original.replace('---','---\ndraft: true')+hidden)
-  writeFileSync(published,original.replace('categories: []','categories: [C++]\ntags: ['+slug+']'))
+  writeFileSync(published,original.replace('categories: []','categories: [C++]\ntags: ['+slug+']')+'\n\n<script>sample</script>\n')
   const pixels = await sharp({create:{width:600,height:60,channels:3,background:'white'}}).png({compressionLevel:0}).toBuffer()
+  save(dir,'source/projects/index.md','---\ntitle: '+title+'\n---\n\n<details><summary>Options</summary>More</details>\n\n<script>sample</script>')
   const legacyStamp = '2026-12-31 23:59:59'
   save(dir,'source/resources/index.md','---\ntitle: '+label+'\nupdated: '+legacyStamp+'\n---\n')
   const iconFile = '圖示 ' + token() + '.png'
@@ -246,6 +278,13 @@ test('empty site → English publication, locked article, drafts and image integ
   writeFileSync(path.join(dir,'source/img',iconFile),pixels)
   const items = [undefined, 'Astro', '🧑‍💻', '/img/'+iconFile, '/img/'+token()+'.png'].map(icon =>
     ({ title: token(), kind: label, description: title, icon, links:[{ label, url:'/about/' }] }))
+  const extra = [token(), token()]
+  for (const part of extra) post('post',part,part)
+  items[0].description = '<script>sample</script>'
+  items[0].details = '**text**'
+  items[0].relatedArticles = [extra[1],slug,extra[0],locked,hidden,draft,token()]
+  items[1].title = items[0].title
+  items[1].relatedArticles = [slug]
   save(dir,'source/projects/projects.yml',json({groups:[{id:token(),title,items}]}))
   const image = path.join(published.slice(0,-3),slug+'.png')
   writeFileSync(image,pixels)
@@ -255,6 +294,8 @@ test('empty site → English publication, locked article, drafts and image integ
   verifyLinks(dist)
   assert.ok(read(dist,'resources/index.html').includes(legacyStamp))
   const projects = load(read(dist,'projects/index.html'))
+  assert.equal(projects('.directory-intro script').length,0)
+  assert.equal(projects('.directory-intro summary').text(),'Options')
   const headers = projects('.project-card .project-name')
   assert.equal(headers.length,items.length)
   assert.equal(headers.eq(0).find('.project-icon').length,0)
@@ -265,6 +306,19 @@ test('empty site → English publication, locked article, drafts and image integ
   assert.equal(headers.eq(4).find('.project-icon').length,0)
   assert.equal(headers.find('.project-icon[aria-hidden=true]').length,3)
   assert.equal(projects('.project-links a').length,items.length)
+  const cards = projects('.project-card')
+  const related = cards.first().find('.project-articles a')
+  assert.deepEqual(related.map((_,el) => el.attribs.href).get(),[extra[1],slug,extra[0]].map(s=>base+s+'/'))
+  assert.equal(cards.eq(2).find('.project-articles').length,0)
+  const article = load(read(dist,slug+'/index.html'))
+  assert.equal(article('#article-content script').length,0)
+  assert.ok(article('#article-content').text().includes('<script>sample</script>'))
+  assert.equal(cards.find('script').length,0)
+  assert.equal(cards.first().find('details strong').text(),'text')
+  const refs = article('.related-projects a').map((_,el)=>el.attribs.href).get()
+  assert.deepEqual(refs,[0,1].map(i=>base+'projects/#'+cards.eq(i).attr('id')))
+  assert.notEqual(refs[0],refs[1])
+  assert.equal(load(read(dist,locked+'/index.html'))('.related-projects').length,0)
   const about = load(read(dist,'about/index.html'))
   const tabs = about('[data-timeline-tab]')
   assert.equal(tabs.length,2)
@@ -291,7 +345,10 @@ test('empty site → English publication, locked article, drafts and image integ
   assert.equal((await sharp(path.join(dist,slug,slug+'.png')).metadata()).width,320)
   const [bundle] = readdirSync(path.join(dist,'_locked'))
   const sealedPayload = get(dist,'_locked/'+bundle)
-  assert((await unlockHtml(sealedPayload,password)).includes(rawText))
+  const protectedBody=await unlockHtml(sealedPayload,password)
+  assert(protectedBody.includes(rawText))
+  assert.equal(load(protectedBody)('script').length,0)
+  assert.ok(load(protectedBody).text().includes('<script>sample</script>'))
   await assert.rejects(unlockHtml(sealedPayload,token()))
   for (const file of readdirSync(dist,{recursive:true,withFileTypes:true})) {
     if (!file.isFile()) continue

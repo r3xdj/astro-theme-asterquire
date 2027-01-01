@@ -1,16 +1,16 @@
 ---
 import { t, titleFor } from '../lib/site';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
+import PageBody from '../components/PageBody.astro';
 import DirectoryLayout from '../components/DirectoryLayout.astro';
 import GoalProgress from '../components/GoalProgress.astro';
 import TopicTags from '../components/TopicTags.astro';
 
 const page = await getEntry('pages', 'goals');
-const { Content } = await render(page);
 const { data: { groups } } = await getEntry('goals', 'goals');
 ---
 <DirectoryLayout slug="goals" title={titleFor('goals', page.data.title)} groups={groups}>
-  {page.body?.trim() && <Content slot="intro" />}
+  {page.body?.trim() && <PageBody body={page.body} slug="goals" slot="intro" />}
   {groups.map(group => <section class="directory-group" aria-labelledby={group.id}>
     <h2 id={group.id}>{group.title}</h2>
     {group.items.map(goal => {

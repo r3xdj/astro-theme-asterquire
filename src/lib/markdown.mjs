@@ -2,6 +2,7 @@ import siteSettings from './site.json' with {type:'json'};
 import { createRequire } from 'node:module';
 import mathBlocks from './math-blocks.mjs';
 import { renderDiagram, renderQuiverFrames } from './quiver.mjs';
+import { contentHTML, contentURL } from './content-html.mjs';
 import { postUrl } from './site-links.mjs';
 const require=createRequire(import.meta.url);
 const MarkdownIt=require('markdown-it');
@@ -35,6 +36,9 @@ md.inline.ruler.before('link', 'note-brackets', (state, silent) => {
   state.pos = end + 2;
   return true;
 });
+md.validateLink = href => !!contentURL(href, true);
+md.renderer.rules.html_block = (tokens, i, options, env) => contentHTML(tokens[i].content, env.allowEmbed);
+md.renderer.rules.html_inline = (tokens, i) => contentHTML(tokens[i].content);
 const oldImage=md.renderer.rules.image;
 md.renderer.rules.image=(tokens,i,options,env,self)=>{
   const t=tokens[i], src=assetUrl(env.slug,t.attrGet('src'));
@@ -66,8 +70,8 @@ export const renderCodeFence=(tokens,i)=>{
 };
 md.renderer.rules.fence=renderCodeFence;
 /** @param {(src:string)=>boolean} [missingImage] */
-export function renderMarkdown(body,slug,resolveLink,missingImage=undefined){
-  const env={slug,resolveLink,missingImage},tokens=md.parse(body,env);
+export function renderMarkdown(body,slug,resolveLink,missingImage=undefined,allowEmbed=true){
+  const env={slug,resolveLink,missingImage,allowEmbed},tokens=md.parse(body,env);
   const headings = tokens.flatMap((token, index) => {
     if (token.type !== 'heading_open') return [];
     const label = headingLabelTokens(tokens[index + 1]?.children ?? []);
