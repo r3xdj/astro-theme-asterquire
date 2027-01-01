@@ -6,10 +6,11 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import { boardCards, intro } from '../lib/stickies'
 import LockedPost from '../components/LockedPost.astro'
 import MarkdownIt from 'markdown-it'
+import { parenthesizedStrike } from '../lib/parenthesized-strike.mjs'
 import {renderCodeFence} from '../lib/markdown.mjs'
 import {categoryUrl,getPosts} from '../lib/content'
 const hasFragments = (await getPosts()).some(post => post.categories[0] === 'Fragments')
-const md = new MarkdownIt({html:false,breaks:true,linkify:false})
+const md = new MarkdownIt({html:false,breaks:true,linkify:false}).use(parenthesizedStrike)
 md.renderer.rules.fence = renderCodeFence
 const published = await boardCards()
 const labels = [...new Set(published.map(n=>n.label).filter(Boolean))]

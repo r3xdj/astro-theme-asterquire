@@ -1,6 +1,7 @@
 import siteSettings from './site.json' with {type:'json'};
 import { createRequire } from 'node:module';
 import mathBlocks from './math-blocks.mjs';
+import { parenthesizedStrike } from './parenthesized-strike.mjs';
 import { renderDiagram, renderQuiverFrames } from './quiver.mjs';
 import { contentHTML, contentURL } from './content-html.mjs';
 import { postUrl } from './site-links.mjs';
@@ -24,6 +25,7 @@ const headingLabelTokens = tokens => tokens.filter(token =>
   ['text', 'code_inline', 'math_inline'].includes(token.type));
 
 const md=new MarkdownIt({html:true,breaks:true,linkify:true,typographer:false}).use(katex,{strict:false,throwOnError:false}).use(footnote).use(taskLists,{label:true}).use(mathBlocks)
+  .use(parenthesizedStrike)
   .use(anchor,{slugify,level:[1,2,3,4,5,6],getTokensText:t=>headingLabelTokens(t).map(c=>c.content).join('')});
 // Keep [[note]](aside) intact until the note resolver runs. Otherwise the
 // standard Markdown link rule consumes the entire aside as a URL.

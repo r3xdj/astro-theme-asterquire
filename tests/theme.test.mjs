@@ -13,6 +13,7 @@ import { unlockHtml } from '../src/lib/protected-post.mjs'
 import { serviceSchema, services } from '../src/lib/services.mjs'
 import { resolveAuthor } from '../src/lib/author.ts'
 import { renderMarkdown } from '../src/lib/markdown.mjs'
+import { renderCard } from '../src/lib/rich-card.ts'
 import { contentHTML, contentURL } from '../src/lib/content-html.mjs'
 import { projectIconKind } from '../src/lib/project-icon.ts'
 import { catalog, describeBadge, domains, presets, tools } from '../src/lib/profile-icons.ts'
@@ -68,6 +69,24 @@ test('the preview watcher owns its Astro child even when background mode is inhe
   assert.match(preview('--draft'), /foreground=true/)
   assert.throws(() => preview('--background'), /Remove --background/)
   assert.throws(() => preview('--draft', '--host'), /--host/)
+})
+
+test('fullwidth parentheses inside strikethrough need no spaces in running text', () => {
+  const render = text => renderMarkdown(text, 'note', href => href).html.trim()
+  for (const [left, right] of [['', ''], ['前文', ''], ['', '後文'], ['前文', '後文'], ['𠮷', '字']]) {
+    const text = left + '~~（文字）~~' + right
+    const html = '<p>' + left + '<s>（文字）</s>' + right + '</p>'
+    assert.equal(render(text), html)
+    assert.equal(renderCard({format:'markdown', text}).trim(), html)
+  }
+  assert.equal(render('出發~~（**遲到**）~~再~~（重來~）~~。'),
+    '<p>出發<s>（<strong>遲到</strong>）</s>再<s>（重來~）</s>。</p>')
+  assert.equal(render('前~~文字~~（補充）~~後文~~'), '<p>前<s>文字</s>（補充）<s>後文</s></p>')
+  assert.equal(render('前~~（文字）後'), '<p>前~~（文字）後</p>')
+  assert.equal(render('前~（文字）~後'), '<p>前~（文字）~後</p>')
+  assert.equal(render('前\\~\\~（文字）\\~\\~後'), '<p>前~~（文字）~~後</p>')
+  assert.equal(render('`前~~（文字）~~後`'), '<p><code>前~~（文字）~~後</code></p>')
+  assert.equal(load(render('~~~text\n前~~（文字）~~後\n~~~'))('pre code').text().trim(), '前~~（文字）~~後')
 })
 
 test('authored HTML stays inert while formatting, code and approved embeds survive', () => {

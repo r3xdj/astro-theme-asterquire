@@ -108,6 +108,7 @@
   "src/lib/notes.ts",
   "src/lib/novel-reader.ts",
   "src/lib/page-policy.mjs",
+  "src/lib/parenthesized-strike.mjs",
   "src/lib/poem-pages.ts",
   "src/lib/post-date.ts",
   "src/lib/presentation.ts",

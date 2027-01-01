@@ -1,7 +1,8 @@
 import MarkdownIt from 'markdown-it'
+import { parenthesizedStrike } from './parenthesized-strike.mjs'
 import { FilterXSS } from 'xss'
 import type { DesignBlock } from './appearance-schema'
-const markdown = new MarkdownIt({ html: false, breaks: true })
+const markdown = new MarkdownIt({ html: false, breaks: true }).use(parenthesizedStrike)
 const sanitizer = new FilterXSS({
   whiteList: Object.fromEntries(
     [

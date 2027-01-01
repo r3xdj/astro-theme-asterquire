@@ -12,6 +12,7 @@ import { getEntry } from 'astro:content';
 import FragmentShelf from './FragmentShelf.astro';
 import { published } from '../lib/stickies';
 import MarkdownIt from 'markdown-it'
+import { parenthesizedStrike } from '../lib/parenthesized-strike.mjs'
 import SidebarCards from './SidebarCards.astro'
 
 const studio = import.meta.env.DEV && process.env.ASTERQUIRE_DESIGN==='1';
@@ -20,7 +21,7 @@ const layout = design.designer;
 const {item}=Astro.props as {item:DesignBlock}
 const boardMode=design.home?.board ?? 'random'
 // Keep Markdown links like the full note, but keep remote images out of the carousel.
-const md = new MarkdownIt({html:false,breaks:true,linkify:false})
+const md = new MarkdownIt({html:false,breaks:true,linkify:false}).use(parenthesizedStrike)
 md.renderer.rules.image=(tokens,i)=>md.utils.escapeHtml(tokens[i].content)
 const recent=[...published].sort((a,b)=>b.date.localeCompare(a.date))
 const excerpts = item.kind!=='board'||boardMode==='link'?[]:
