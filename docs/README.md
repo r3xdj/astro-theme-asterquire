@@ -105,6 +105,8 @@ For each directory, edit `source/<page>/index.md` for the title and introduction
 | [Resources](../source/resources/resources.yml) | Add `title`, `url` and `kind`, optionally `badge`, `description` and `note`. Check the directory links. |
 | [Friends](../source/links/friends.yml) | Add `name` and `link` to each entry in `friends`. Optionally add `avatar` and `descr`. Open `/links/`. Click the center star for a suggestion, press Esc to clear it or switch to list mode. |
 
+**Give a project an icon.** In `source/projects/projects.yml`, add one `icon` key alongside `kind` on the item you want to change. Try `icon: Astro` for a [built-in icon](../src/lib/profile-icons.ts) or `icon: "🧭"` for a single symbol. For your own artwork, save the file as `source/img/projects/compass.svg` and use `icon: /img/projects/compass.svg`. Leave out the site's base path. Remote URLs are unsupported. Open `/projects/` to check the result. Omit the key to keep the original title layout. If the image is missing, the build warns and shows the title alone.
+
 **Adjust the timeline filters.** Add `filters: { category: false, tag: true }` at the top of `timeline.yml`. Check About for a tag row only on tabs with tags. To bring back category filtering on one tab, insert `filters: { category: true }` aligned with that tab's `items`. Both switches default to on and inherit independently from the top level. Hidden controls leave the category and tags visible on each entry.
 
 Projects, goals and resources all use `groups`. Each group needs a stable `id` for its anchor, a `title` and an `items` array.

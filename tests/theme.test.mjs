@@ -12,7 +12,8 @@ import { root, release, read, save, json, settings, checked } from '../scripts/i
 import { unlockHtml } from '../src/lib/protected-post.mjs'
 import { serviceSchema, services } from '../src/lib/services.mjs'
 import { resolveAuthor } from '../src/lib/author.ts'
-import { describeBadge } from '../src/lib/profile-icons.ts'
+import { projectIconKind } from '../src/lib/project-icon.ts'
+import { catalog, describeBadge } from '../src/lib/profile-icons.ts'
 
 const site = 'https://example.net'
 const base = '/journal/'
@@ -67,6 +68,16 @@ test('the preview watcher owns its Astro child even when background mode is inhe
   assert.throws(() => preview('--draft', '--host'), /--host/)
 })
 
+test('project icon values stay in the catalog, a single grapheme or public image directory', () => {
+  for (const key of catalog.keys()) assert.equal(projectIconKind(key,catalog),'catalog')
+  for (const glyph of ['星','🧑‍💻','🏳️‍🌈','🧭']) assert.equal(projectIconKind(glyph,catalog),'symbol')
+  for (const img of ['/img/標記 1.svg','/img/sub/icon.webp']) assert.equal(projectIconKind(img,catalog),'image')
+  for (const invalid of ['', 'two', 'https://example.org/a.png', '//cdn.example/a.png',
+    '/img/../x.svg', '/img/.hidden/x.png', '/img/a/./x.png', '/img/a.png?x', '/img/x.js',
+    '/img//x.svg', '/img/%2e%2e/x.png','/img/a.svg#one', '🧭🧭'])
+    assert.equal(projectIconKind(invalid,catalog),undefined)
+})
+
 test('paired locale catalogs and Studio contract', () => {
   for (const prefix of ['','pages.','reading.']) {
     const keys = lang => Object.keys(get(root,'src/lib/i18n/'+prefix+lang+'.json')).sort()
@@ -77,7 +88,7 @@ test('paired locale catalogs and Studio contract', () => {
   assert.equal(pkg.asterquire.theme,1)
   assert.equal(pkg.asterquire.format,1)
   assert.equal(get(root,'package-lock.json').version,pkg.version)
-  for (const capability of ['articles','library','designer','site','services','theme-updates','profile-icons']) {
+  for (const capability of ['articles','library','designer','site','services','theme-updates','profile-icons','project-icons']) {
     assert(pkg.asterquire.capabilities.includes(capability))
   }
   assert(!services.giscus.repo && !services.contributions)
@@ -228,12 +239,32 @@ test('empty site → English publication, locked article, drafts and image integ
   writeFileSync(path.join(path.dirname(published),hidden+'.md'),original.replace('---','---\ndraft: true')+hidden)
   writeFileSync(published,original.replace('categories: []','categories: [C++]\ntags: ['+slug+']'))
   const pixels = await sharp({create:{width:600,height:60,channels:3,background:'white'}}).png({compressionLevel:0}).toBuffer()
+  const legacyStamp = '2026-12-31 23:59:59'
+  save(dir,'source/resources/index.md','---\ntitle: '+label+'\nupdated: '+legacyStamp+'\n---\n')
+  const iconFile = '圖示 ' + token() + '.png'
+  mkdirSync(path.join(dir,'source/img'),{recursive:true})
+  writeFileSync(path.join(dir,'source/img',iconFile),pixels)
+  const items = [undefined, 'Astro', '🧑‍💻', '/img/'+iconFile, '/img/'+token()+'.png'].map(icon =>
+    ({ title: token(), kind: label, description: title, icon, links:[{ label, url:'/about/' }] }))
+  save(dir,'source/projects/projects.yml',json({groups:[{id:token(),title,items}]}))
   const image = path.join(published.slice(0,-3),slug+'.png')
   writeFileSync(image,pixels)
   const appearance = get(dir,'src/lib/appearance.json')
   save(dir,'src/lib/appearance.json',json({...appearance,images:{enabled:true,quality:70,maxWidth:320}}))
   build(dir)
   verifyLinks(dist)
+  assert.ok(read(dist,'resources/index.html').includes(legacyStamp))
+  const projects = load(read(dist,'projects/index.html'))
+  const headers = projects('.project-card .project-name')
+  assert.equal(headers.length,items.length)
+  assert.equal(headers.eq(0).find('.project-icon').length,0)
+  assert.equal(headers.eq(1).find('svg path').attr('d'),catalog.get('Astro').path)
+  assert.equal(headers.eq(2).find('.project-icon').text().trim(),'🧑‍💻')
+  assert.equal(decodeURI(headers.eq(3).find('img').attr('src')),base+'img/'+iconFile)
+  assert.equal(headers.eq(3).find('img').attr('alt'),'')
+  assert.equal(headers.eq(4).find('.project-icon').length,0)
+  assert.equal(headers.find('.project-icon[aria-hidden=true]').length,3)
+  assert.equal(projects('.project-links a').length,items.length)
   const about = load(read(dist,'about/index.html'))
   const tabs = about('[data-timeline-tab]')
   assert.equal(tabs.length,2)

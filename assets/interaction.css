@@ -170,6 +170,26 @@ pagefind-modal, pagefind-modal-trigger {
   letter-spacing: .01em;
   text-wrap: balance;
 }
+.interior-projects .project-name.with-icon { display: flex; align-items: center; gap: .52em; }
+.interior-projects .project-name.with-icon > span:last-child { min-width: 0; }
+.interior-projects .project-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  color: color-mix(in srgb, var(--icon-color) 72%, var(--ink));
+  line-height: 1;
+}
+.interior-projects .project-icon :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  margin: 0;
+  border-radius: .22em;
+}
+.interior-projects .project-icon svg { width: 85%; height: 85%; border-radius: 0; }
 .interior-projects .project-desc { margin-top: 12px; color: var(--body); font-size: 17px; line-height: 1.85; }
 .interior-projects .project-desc > p { margin: 0; }
 .interior-projects .project-desc details { margin-top: 9px; }

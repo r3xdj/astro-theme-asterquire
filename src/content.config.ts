@@ -1,6 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { catalog } from './lib/profile-icons';
+import { projectIconKind } from './lib/project-icon';
 import { articleLoader } from './lib/article-loader';
 import { protectedManifest } from './lib/content-paths.mjs';
 
@@ -45,7 +47,12 @@ const protectedArticles = defineCollection({
 const pages = defineCollection({
   loader: glob({ base: './source', pattern: '{projects,goals,resources,links}/index.md',
     generateId: ({ entry }) => entry.split('/')[0] }),
-  schema: z.object({ title: z.string(), updated: z.string().optional() }),
+  schema: z.object({
+    title: z.string(),
+    // Older Studio versions wrote unquoted Taipei wall times. The YAML
+    // loader reads them as UTC Dates, so retain the original clock digits.
+    updated: z.union([z.string(), z.date().transform(d => d.toISOString().slice(0, 19).replace('T', ' '))]).optional(),
+  }),
 });
 
 const about = defineCollection({
@@ -101,6 +108,8 @@ const projects = defineCollection({
   loader: glob({ base: './source/projects', pattern: 'projects.yml' }),
   schema: groups(z.object({
     title: z.string(), kind: z.string(), description: z.string(), details: z.string().optional(),
+    icon: z.string().trim().max(400).refine(value => !!projectIconKind(value, catalog),
+      'Use a built-in icon, one symbol or an image under /img/.').optional(),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]), note: z.string().optional(),
   })),
 });

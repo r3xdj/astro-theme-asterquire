@@ -1,9 +1,28 @@
 ---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { assetRoot } from '../lib/content-paths.mjs';
+import { catalog, describeBadge } from '../lib/profile-icons';
+import { projectIconKind } from '../lib/project-icon';
 import { t, titleFor } from '../lib/site';
 import { getEntry, render } from 'astro:content';
 import DirectoryLayout from '../components/DirectoryLayout.astro';
 import { getLinkResolver } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown.mjs';
+
+function projectIcon(value?: string) {
+  if (!value) return;
+  const type = projectIconKind(value, catalog);
+  if (type === 'image') {
+    if (!statSync(join(assetRoot, value), { throwIfNoEntry: false })?.isFile()) {
+      console.warn('[projects] Missing icon · ' + value);
+      return;
+    }
+    return describeBadge({ name: value, image: value });
+  }
+  if (type === 'catalog') return describeBadge(value);
+  if (type === 'symbol') return describeBadge({ name: value, symbol: value });
+}
 
 const page = await getEntry('pages', 'projects');
 const { Content } = await render(page);
@@ -16,20 +35,31 @@ const markdown = (body: string) => renderMarkdown(body, 'projects', resolveLink)
   {groups.map(group => <section class="directory-group" aria-labelledby={group.id}>
     <h2 id={group.id}>{group.title}</h2>
     <div class="project-container">
-      {group.items.map(project => <article class="project-card">
-        <h3 class="project-name">{project.title}</h3>
-        <div class="project-desc">
-          <Fragment set:html={markdown(project.description)} />
-          {project.details && <details><summary>{t.pgDetails}</summary><Fragment set:html={markdown(project.details)} /></details>}
-        </div>
-        {project.note && <p class="project-note">{project.note}</p>}
-        <footer class="project-meta">
-          <span class="project-kind">{project.kind}</span>
-          <div class="project-links">
-            {project.links.map(link => <a href={resolveLink(link.url)}>{link.label}<span aria-hidden="true"> ↗</span></a>)}
+      {group.items.map(project => {
+        const icon = projectIcon(project.icon);
+        return <article class="project-card">
+          <h3 class:list={['project-name', { 'with-icon': !!icon }]}>
+            {icon && <span class="project-icon" aria-hidden="true" style={{'--icon-color':icon.color}}>
+              {icon.image ? <img src={icon.image} alt="" width="40" height="40" loading="lazy" /> :
+                icon.path ? <svg viewBox="0 0 24 24" focusable="false">
+                  <path d={icon.path} fill={icon.outline?'none':'currentColor'} stroke={icon.outline?'currentColor':'none'} stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" />
+                </svg> : icon.symbol}
+            </span>}
+            {icon ? <span>{project.title}</span> : project.title}
+          </h3>
+          <div class="project-desc">
+            <Fragment set:html={markdown(project.description)} />
+            {project.details && <details><summary>{t.pgDetails}</summary><Fragment set:html={markdown(project.details)} /></details>}
           </div>
-        </footer>
-      </article>)}
+          {project.note && <p class="project-note">{project.note}</p>}
+          <footer class="project-meta">
+            <span class="project-kind">{project.kind}</span>
+            <div class="project-links">
+              {project.links.map(link => <a href={resolveLink(link.url)}>{link.label}<span aria-hidden="true"> ↗</span></a>)}
+            </div>
+          </footer>
+        </article>
+      })}
     </div>
   </section>)}
 </DirectoryLayout>

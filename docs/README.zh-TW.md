@@ -105,6 +105,8 @@
 | [資源](../source/resources/resources.yml) | 新增 `title`、`url` 和 `kind`，可補 `badge`、`description`、`note`。逐一檢查目錄連結。 |
 | [友站](../source/links/friends.yml) | 在 `friends` 中填 `name` 和 `link`，另可加 `avatar` 與 `descr`。開啟 `/links/`，點中央星星隨機選一位友站，按 Esc 清除選取，也可改用列表模式。 |
 
+**替單一專案加圖示。** 開啟 `source/projects/projects.yml`，找到想調整的專案，在與 `kind` 相同的縮排層級加一行 `icon: Astro`，即可使用[內建圖示](../src/lib/profile-icons.ts)。也可以改成單一符號，例如 `icon: "🧭"`。若要用自己的圖片，把檔案放在 `source/img/projects/compass.svg`，填入 `icon: /img/projects/compass.svg`。不必加網站子路徑，也不支援外部網址。到 `/projects/` 預覽。刪除 `icon` 就能恢復原本的標題排版。找不到圖片時，建置會顯示警告，卡片只顯示標題文字。
+
 **調整經歷篩選列。** 在 `timeline.yml` 最上方加一行 `filters: { category: false, tag: true }`，再到「關於」確認分頁上方只有標籤篩選列。要在某分頁恢復分類篩選，與該分頁的 `items` 對齊加上 `filters: { category: true }`。兩個開關預設開啟，分頁未指定的選項沿用頂層值。關閉後，記錄上的分類和標籤仍會公開顯示。
 
 專案、目標和資源都採 `groups` 分組，每組有供頁內連結使用的固定 `id`、標題 `title` 和項目陣列 `items`。
