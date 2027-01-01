@@ -1,4 +1,13 @@
 {
+  "rRememberProgress": "Remember reading positions",
+  "rForgetProgress": "Turn off and clear article positions",
+  "rForgetArticle": "Clear this article",
+  "rProgressScope": "Only in this browser, for long articles on this site.",
+  "rProgressOn": "Saving reading positions in this browser.",
+  "rProgressOff": "All saved article positions cleared.",
+  "rProgressClear": "Position cleared for this article.",
+  "rProgressChanged": "This article has changed. Its previous position was cleared.",
+  "rProgressUnavailable": "This browser can’t save reading positions.",
   "rWordCount": "About % words",
   "rTime": "% min read",
   "rProtected": "Password protected",

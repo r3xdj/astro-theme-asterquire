@@ -156,6 +156,9 @@ test('theme update preserves user changes, blocks conflicts, and rolls back', t 
   const core = 'assets/site.css'
   const first = create(dir,'--blank')
   assert(manage(dir,'verify').verified > 100)
+  assert.deepEqual(manage(root,'verify','--site',dir),manage(dir,'verify'))
+  assert.throws(()=>manage(root,'plan',root,'--site'))
+  assert.throws(()=>manage(root,'verify','--site',root))
   const css = read(dir,core)
   const marker = randomUUID()
   save(dir,own,'/* '+marker+' */')
@@ -178,7 +181,8 @@ test('theme update preserves user changes, blocks conflicts, and rolls back', t 
   const plan = manage(dir,'plan',source)
   assert.equal(plan.to,nextVersion)
   assert.deepEqual(plan.settings,[own])
-  assert.deepEqual(manage(dir,'apply',source),plan)
+  assert.deepEqual(manage(root,'plan',source,'--site',dir),plan)
+  assert.deepEqual(manage(root,'apply',source,'--site',dir),plan)
   assert.equal(manage(dir,'verify').version,nextVersion)
   assert.equal(manage(dir,'rollback').version,first.version)
   assert.equal(read(dir,core),css)
@@ -262,8 +266,9 @@ test('empty site → English publication, locked article, drafts and image integ
     const folder = path.join(dir,'source',area)
     return path.join(folder,readdirSync(folder,{recursive:true}).find(file=>file.endsWith(slug+'.md')))
   }
+  const paragraphs = Array.from({length:50},()=>Array.from({length:12},token).join(' ')).join('\n\n')
   const sealed = lookup('_protected',locked)
-  writeFileSync(sealed,readFileSync(sealed,'utf8')+'\n'+rawText+'\n\n<script>sample</script>')
+  writeFileSync(sealed,readFileSync(sealed,'utf8')+'\n'+paragraphs+'\n'+rawText+'\n\n<script>sample</script>')
   save(dir,'source/_protected/.post-passwords.json',json({[locked]:password}))
   const published = lookup('_posts',slug)
   const original = readFileSync(published,'utf8')
@@ -280,6 +285,9 @@ test('empty site → English publication, locked article, drafts and image integ
     ({ title: token(), kind: label, description: title, icon, links:[{ label, url:'/about/' }] }))
   const extra = [token(), token()]
   for (const part of extra) post('post',part,part)
+  const longPost = lookup('_posts',extra[0])
+  const beforeEdit = readFileSync(longPost,'utf8')+'\n\n'+paragraphs
+  writeFileSync(longPost,beforeEdit)
   items[0].description = '<script>sample</script>'
   items[0].details = '**text**'
   items[0].relatedArticles = [extra[1],slug,extra[0],locked,hidden,draft,token()]
@@ -310,6 +318,14 @@ test('empty site → English publication, locked article, drafts and image integ
   const related = cards.first().find('.project-articles a')
   assert.deepEqual(related.map((_,el) => el.attribs.href).get(),[extra[1],slug,extra[0]].map(s=>base+s+'/'))
   assert.equal(cards.eq(2).find('.project-articles').length,0)
+  const position = () => load(read(dist,extra[0]+'/index.html'))('[data-reading-position]')
+  assert.match(position().attr('data-reading-position'),/^[a-f0-9]{32}$/)
+  const version = position().attr('data-version')
+  assert.match(version,/^[a-f0-9]{32}$/)
+  assert.equal(position().attr('data-pagefind-ignore'),'all')
+  for(const shortOrLocked of [slug,locked]) {
+    assert.equal(load(read(dist,shortOrLocked+'/index.html'))('[data-reading-position]').length,0)
+  }
   const article = load(read(dist,slug+'/index.html'))
   assert.equal(article('#article-content script').length,0)
   assert.ok(article('#article-content').text().includes('<script>sample</script>'))
@@ -359,7 +375,7 @@ test('empty site → English publication, locked article, drafts and image integ
     }
   }
 
-  await t.test('timeline filter rows inherit separately without hiding item metadata', () => {
+  await t.test('editing article content expires its position and timeline filters preserve item metadata', () => {
     const variants = [
       [undefined,['category']],
       [{category:false},[]],
@@ -371,7 +387,10 @@ test('empty site → English publication, locked article, drafts and image integ
       groups:variants.map(([filters])=>({title:token(),items:[custom.items[0]],filters})),
       activity:[{...previous,tags:[tag]}],
     }))
+    writeFileSync(longPost,beforeEdit+'\n\n'+token())
     const view = load(read(build(dir),'about/index.html'))
+    assert.match(position().attr('data-version'),/^[a-f0-9]{32}$/)
+    assert.notEqual(position().attr('data-version'),version)
     const verify = (id,visible,itemTitle,categoryLabel) => {
       const pane = view('#pane-'+id)
       assert.deepEqual(pane.find('[data-filter-group]').map((_,el)=>el.attribs['data-filter-group']).get(),visible)

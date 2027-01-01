@@ -15,7 +15,7 @@ Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). In Wi
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach v0.1.0-beta
+git switch --detach v0.2.0-beta
 git rev-parse HEAD
 node scripts/create.mjs ../my-site --lang en
 cd ../my-site
@@ -87,12 +87,12 @@ Run these from **your site**.
 <details>
 <summary>Compatibility, updates and rollback</summary>
 
-| Component | v0.1.0-beta |
+| Component | v0.2.0-beta |
 | --- | --- |
 | Platforms | Windows x64 and Linux x86_64. CI uses Node 24.24.0. |
 | Framework | Astro 7 with `package-lock.json` and `.npmrc` |
 | Formats | Theme, site, library and design format 1 |
-| Editor | Asterquire Studio 0.1.0-beta or any UTF-8 editor |
+| Editor | Asterquire Studio 0.2.0-beta or any UTF-8 editor |
 
 The installer copies the [theme core](theme.files.json) into your site and records the source, commit and SHA-256 digests of files with LF line endings in `theme.lock.json`. Keep this file. A modified checkout or an archive without Git history can produce a null commit. Use a clean checkout pinned to a trusted revision.
 
@@ -100,19 +100,19 @@ Back up the entire site, including ignored files. Check out the new theme at a v
 
 ```sh
 node scripts/theme.mjs verify
-node scripts/theme.mjs plan ../theme-next
+node ../theme-next/scripts/theme.mjs plan ../theme-next --site .
 ```
 
 Review the version, commit, file changes, changed defaults and conflicts. Local core edits block installation. Preserve your changes before resolving conflicts. Keep styles in `assets/custom.css`. The updater leaves your writing, author settings and custom pages in place. Merge any new settings manually.
 
 ```sh
-node scripts/theme.mjs apply ../theme-next
+node ../theme-next/scripts/theme.mjs apply ../theme-next --site .
 npm ci
 npm run check
 npm run build
 ```
 
-Updates support format 1 within the 0.1.x line. To restore the most recent snapshot in `.asterquire-backups/previous.json`, run `node scripts/theme.mjs rollback`, reinstall dependencies and repeat the checks. Later core edits block rollback until you preserve and resolve them. These commands never commit or push.
+Updates support format 1 within the 0.1.x and 0.2.x line. To restore the most recent snapshot in `.asterquire-backups/previous.json`, run `node scripts/theme.mjs rollback`, reinstall dependencies and repeat the checks. Later core edits block rollback until you preserve and resolve them. These commands never commit or push.
 
 Your site can reinstall independently. You may remove the theme checkout after creation. Archive manuscripts, images, settings and recovery files before removing the site itself.
 

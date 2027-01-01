@@ -1,4 +1,13 @@
 {
+  "rRememberProgress": "記住閱讀位置",
+  "rForgetProgress": "關閉並清除所有長文位置",
+  "rForgetArticle": "清除此篇位置",
+  "rProgressScope": "只在這個瀏覽器記住本站長文的閱讀位置。",
+  "rProgressOn": "已開啟，閱讀位置只存於這個瀏覽器。",
+  "rProgressOff": "已關閉並清除所有文章的閱讀位置。",
+  "rProgressClear": "已清除此篇的閱讀位置。",
+  "rProgressChanged": "文章內容已更新，已清除舊的閱讀位置。",
+  "rProgressUnavailable": "這個瀏覽器無法儲存閱讀位置。",
   "rWordCount": "約 % 字",
   "rTime": "約 % 分鐘",
   "rProtected": "密碼保護",

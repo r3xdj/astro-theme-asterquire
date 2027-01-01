@@ -1,8 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { root, json, hash, read, save, checked, release, lockFile, settings, compatible, coreOnly } from './installer.mjs'
+import { root as home, json, hash, read, save, checked, release, lockFile, settings, compatible, coreOnly } from './installer.mjs'
 
-const [command, checkout] = process.argv.slice(2)
+// Use a trusted newer starter to upgrade a site whose own installer predates that release.
+const args = process.argv.slice(2)
+const flag = args.indexOf('--site')
+const root = flag === -1 ? home : (flag === args.length - 2 && args[flag + 1] ? fs.realpathSync(args[flag + 1]) : null)
+const [command, checkout] = flag === -1 ? args : args.slice(0, flag)
 const backupFile = '.asterquire-backups/previous.json'
 const digest = body => body == null ? null : hash(body)
 const validate = name => name === lockFile ? name : coreOnly(name)
@@ -19,6 +23,11 @@ function restore(backup) {
 }
 
 function update() {
+  const expected = ['plan', 'apply'].includes(command) ? 2 : 1
+  if (!root || (flag === -1 ? args.length : flag) !== expected || checkout === '--site') {
+    throw Error('Usage: theme.mjs plan|apply <checkout> [--site <site>] or verify|rollback [--site <site>]')
+  }
+  if (flag !== -1 && !fs.existsSync(checked(root,lockFile))) throw Error('Choose an installed Asterquire site.')
   if (command === 'rollback') return restore(JSON.parse(read(root,backupFile)))
   const current = JSON.parse(read(root,lockFile))
   const pkg = JSON.parse(read(root,'package.json'))

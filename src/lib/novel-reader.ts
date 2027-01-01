@@ -40,6 +40,8 @@ function init(root: HTMLElement) {
   const size = find<HTMLInputElement>('#story-size');
   const spacing = find<HTMLInputElement>('#story-leading');
   const theme = find<HTMLSelectElement>('#story-paper');
+  const persist = !root.hasAttribute('data-preview-reader') && window.top === window &&
+    !new URLSearchParams(location.search).has('studio-chapter');
   const key = document.documentElement.dataset.readerKey! + root.dataset.novel!;
   const defaults = (): Memory => ({
     marks: [],
@@ -54,7 +56,7 @@ function init(root: HTMLElement) {
   });
   const state = defaults();
   try {
-    Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}'));
+    if (persist) Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}'));
   } catch {}
   if (!['on', 'still', 'off'].includes(state.light)) state.light = 'on';
   if (!Number.isFinite(state.strength)) state.strength = 85;
@@ -88,6 +90,7 @@ function init(root: HTMLElement) {
   const currentHash = () => chapters.findIndex((c) => '#' + c.id === location.hash);
   const at = (n: number): Position => ({ chapter: n, paragraph: -1 });
   function store() {
+    if (!persist) return false;
     try {
       localStorage.setItem(key, JSON.stringify(state));
       return true;

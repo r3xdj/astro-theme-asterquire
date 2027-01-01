@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](README.zh-TW.md) · [Install the theme](../README.md) · [Configuration reference](../CONFIGURATION.md#english-guide) · [Cloudflare Pages & GitHub Pages](pages.md) · [Asterquire Studio](https://github.com/r3xdj/asterquire-studio)
 
-[Start](#start) · [Write](#write) · [Connect posts](#connect-posts) · [Reading locks](#reading-locks) · [Fragments](#fragments) · [Books and fiction](#books-and-fiction) · [Profiles and directories](#profiles-and-directories) · [Stickies](#stickies) · [Standalone pages](#standalone-pages) · [Layout](#layout) · [Services](#services) · [Search and publishing](#search-and-publishing) · [Updates](#updates)
+[Start](#start) · [Write](#write) · [Connect posts](#connect-posts) · [Reading locks](#reading-locks) · [Reading positions](#reading-positions) · [Fragments](#fragments) · [Books and fiction](#books-and-fiction) · [Profiles and directories](#profiles-and-directories) · [Stickies](#stickies) · [Standalone pages](#standalone-pages) · [Layout](#layout) · [Services](#services) · [Search and publishing](#search-and-publishing) · [Updates](#updates)
 
 ## Start
 
@@ -60,6 +60,15 @@ For a page outside the article list use `source/_protected/room/index.md` with t
 
 Build locally. Open the page in a fresh browser session and check the locked view before entering the password. Verify that a distinctive private phrase is absent from public HTML, feeds and search. **The URL, title, date, categories and prompt may be visible.** Static locks allow offline guessing and cannot revoke copies. Keep confidential material off the site. Back up the ignored originals and password file privately. A Git build without these files cannot publish the locked page.
 
+## Reading positions
+
+On an ordinary article or essay with an estimated reading time of at least three minutes, select **Remember reading positions** under the heading. It starts off. Scroll down, open another page, then revisit the article. **Continue reading** takes you back to the saved paragraph. Opening a link to a heading or using the browser’s Back button still works as usual. The site never jumps to a saved paragraph on its own.
+
+- **Clear this article** removes one position. Scroll again to save a new one. **Turn off and clear article positions** stops saving and removes all of this site’s article positions in the current browser. Novel bookmarks are separate.
+- The browser keeps up to 40 positions in local storage. Each has a digest of the article identifier and rendered text, a block number and two ratios. The theme stores no title, body or reading time and sends no progress to a server. Other scripts on the same origin can access local storage. On a shared device, turn off saving before you leave.
+- If the body changes, the saved position is discarded on the next visit. Changing the URL slug or the site's storage prefix starts a separate record. A browser that blocks local storage can still read the page.
+- To try it as an author, run `npm run build` and `npm run preview`. Locked posts, drafts and editor previews do not record positions. Novels and collections keep their own chapter controls.
+
 ## Fragments
 
 Start with a post whose first category is `Fragments`. Set `fragment` to one of the following values. Check the card in `/categories/Fragments/` and the full article separately.
@@ -111,7 +120,7 @@ For each directory, edit `source/<page>/index.md` for the title and introduction
 
 Only public, unlocked posts are shown. Missing slugs stay in the source but are skipped on the site. Hiding the Projects page hides backlinks. When editing outside Studio, update the list after changing a slug. Remove the association before reusing an old slug for unrelated work.
 
-**HTML in Markdown.** You can mix Markdown with headings, lists, tables, `<details>`, `<kbd>`, links and images. A [per-element allowlist](../src/lib/content-html.mjs) controls the HTML and attributes that appear on the site. Inline styles, event handlers and executable scripts are not part of the supported markup. To teach HTML, use a fenced code block. For interactive work, link to a standalone page or use Studio's sandboxed embed block. Review the code of standalone sites separately. These rules apply when rendering content and leave the source untouched.
+**HTML in Markdown.** You can mix Markdown with headings, lists, tables, `<details>`, `<kbd>`, links and images. A [per-element allowlist](../src/lib/content-html.mjs) controls the HTML and attributes that appear on the site. Inline styles, event handlers and executable scripts are not part of the supported markup. To teach HTML, use a fenced code block. For interactive work, link to a standalone page or use Studio's sandboxed embed block. Review the code of standalone sites separately. These rules apply when rendering content and leave the source untouched. When upgrading, build a copy first and inspect posts, directory pages and locked articles that use custom HTML. Move inline styling into `assets/custom.css` and check supported elements and attributes against the allowlist.
 
 **Adjust the timeline filters.** Add `filters: { category: false, tag: true }` at the top of `timeline.yml`. Check About for a tag row only on tabs with tags. To bring back category filtering on one tab, insert `filters: { category: true }` aligned with that tab's `items`. Both switches default to on and inherit independently from the top level. Hidden controls leave the category and tags visible on each entry.
 

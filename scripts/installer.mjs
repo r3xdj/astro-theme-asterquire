@@ -51,7 +51,7 @@ export function coreOnly(name) {
 }
 export function compatible(info) {
   if (info?.theme !== 1 || info?.format !== 1 || !info?.capabilities?.includes('theme-updates') ||
-      !/^0\.1\.\d+(?:-[a-z0-9.-]+)?$/.test(info.version)) throw Error('Incompatible Asterquire version or site format')
+      !/^0\.[12]\.\d+(?:-[a-z0-9.-]+)?$/.test(info.version)) throw Error('Incompatible Asterquire version or site format')
 }
 
 function revision(dir, files) {

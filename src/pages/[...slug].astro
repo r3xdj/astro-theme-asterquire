@@ -6,6 +6,7 @@ import { design, feature } from '../lib/appearance';
 import { articleLayout, articleWidth } from '../lib/designer.mjs';
 import { articleAuthor, avatar } from '../lib/identity';
 import WorkCard from '../components/WorkCard.astro';
+import ReadingPosition from '../components/ReadingPosition.astro';
 import BookExtras from '../components/BookExtras.astro';
 import NovelReader from '../components/NovelReader.astro';
 import EssayArt from '../components/EssayArt.astro';
@@ -68,6 +69,7 @@ const related = all.filter(candidate => post?.references?.includes(candidate.slu
           </div>
           {feature('articleDeck') && post.description && (!isFragment || post.description !== post.title) && <p class="article-deck">{post.description}</p>}
         </header>
+        {(!isFragment || post.fragment === 'essay') && <ReadingPosition post={post} />}
         {current >= 0 && <details open={feature('seriesOpen')} class="series-index" id="系列文章目錄" data-pagefind-ignore>
           <summary>{post.series} <span>{t.rSeriesItem.replace('%',`${current + 1} / ${series.length}`)}</span></summary>
           <ol>{series.map((part,i) => <li><a href={part.url} aria-current={i === current ? 'page' : undefined}>{part.title}</a></li>)}

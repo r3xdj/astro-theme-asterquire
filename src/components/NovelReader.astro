@@ -3,6 +3,7 @@ import { t,locale,titleFor } from '../lib/site';
 import { bookChapters } from '../lib/fiction';
 import type { Post } from '../lib/content';
 import { volumeChapters,fontOf, type Volume } from '../lib/library';
+import { devBuild } from '../lib/content-paths.mjs';
 import BookExtras from './BookExtras.astro'
 import '@fontsource/lxgw-wenkai-tc/400.css'
 import './volume.css'
@@ -10,6 +11,8 @@ import './story-sky.css';
 import './novel.css';
 const { post,volume } = Astro.props as {post: Post;volume?:Volume};
 const book=volume?.book;
+const preview = import.meta.env.DEV || devBuild || post.draft || !!post.locked || (!book && !post.listed) ||
+  process.env.ASTERQUIRE_LIBRARY === '1' || process.env.ASTERQUIRE_DESIGN === '1';
 const chapters=volume?volumeChapters(volume):bookChapters(post);
 const serial=post.novel?.status==='serial';
 const short=chapters.length===1 && !serial;
@@ -17,7 +20,7 @@ const story=post.description;
 const updated = 'updated' in post && typeof post.updated === 'string' ? post.updated : '';
 const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,34][i%5]]);
 ---
-<main id="main" class="novel" data-season={book?.season} style={book?{'--cloth':book.color,'--book-serif':fontOf(book)}:undefined} data-pagefind-ignore={book?'all':undefined} data-novel={post.url?post.slug:'preview/'+post.slug} data-pagefind-body={book?undefined:true} data-pagefind-filter={book?undefined:"kind:article"}>
+<main id="main" class="novel" data-preview-reader={preview || undefined} data-season={book?.season} style={book?{'--cloth':book.color,'--book-serif':fontOf(book)}:undefined} data-pagefind-ignore={book?'all':undefined} data-novel={post.url?post.slug:'preview/'+post.slug} data-pagefind-body={book?undefined:true} data-pagefind-filter={book?undefined:"kind:article"}>
   <section class="novel-cover" id="cover" aria-labelledby="novel-title" data-pagefind-filter="visibility:public">
     {post.cover && <img class="novel-landscape" src={post.cover} alt="" fetchpriority="high"/>}
     {chapters[0].light==='rain' && <div class="novel-rain" aria-hidden="true"></div>}

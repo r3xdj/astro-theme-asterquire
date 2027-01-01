@@ -1,0 +1,45 @@
+---
+import { createHash } from 'node:crypto';
+import type { Post } from '../lib/content';
+import { devBuild } from '../lib/content-paths.mjs';
+import { t } from '../lib/site';
+
+const {post} = Astro.props as {post: Post};
+const eligible = post.listed && !post.draft && !post.locked && !post.novel && post.minutes >= 3 &&
+  !devBuild && import.meta.env.PROD && process.env.BLOG_PREVIEW_DRAFTS !== '1' &&
+  process.env.ASTERQUIRE_DESIGN !== '1' && process.env.ASTERQUIRE_LIBRARY !== '1';
+const fingerprint = (text: string) => createHash('sha256').update(text).digest('hex').slice(0,32);
+---
+{eligible && <aside hidden class="reading-position" data-pagefind-ignore="all"
+  data-reading-position={fingerprint(post.slug)} data-version={fingerprint(post.html)}
+  aria-label={t.rRememberProgress}>
+  <div>
+    <button hidden type="button" data-resume>{t.rResume}</button>
+    <button hidden type="button" data-clear>{t.rForgetArticle}</button>
+    <button type="button" data-switch aria-describedby="position-info">{t.rRememberProgress}</button>
+  </div>
+  <small id="position-info" role="status">{t.rProgressScope}</small>
+</aside>}
+<script>
+  import { reading } from '../lib/reader-language';
+  import { initReadingPosition } from '../lib/reading-position';
+  const controls = document.querySelector<HTMLElement>('[data-reading-position]');
+  const article = document.querySelector<HTMLElement>('#article-content');
+  if (controls && article && window.top === window &&
+      !new URLSearchParams(location.search).has('studio-chapter') &&
+      !document.documentElement.hasAttribute('data-design-studio')) {
+    initReadingPosition(controls,article,reading);
+  }
+</script>
+<style>
+  .reading-position { margin:0 0 1.2rem; font-size:.9rem; }
+  .reading-position div { display:flex; flex-wrap:wrap; gap:.45rem; }
+  .reading-position button {
+    border:1px solid var(--line); border-radius:.55rem; background:var(--surface);
+    color:var(--ink); min-height:44px; padding:.45rem .8rem; overflow-wrap:anywhere;
+  }
+  .reading-position [data-resume], .reading-position button:hover {
+    border-color:var(--accent); color:var(--accent); background:var(--accent-soft);
+  }
+  .reading-position small { display:block; color:var(--muted); margin-top:.4rem; font-size:.85rem; }
+</style>
