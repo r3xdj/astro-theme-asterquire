@@ -26,9 +26,10 @@ function init(root: HTMLElement) {
   const stars = all('.chapter-sky a');
   const index = all('.reader-index .chapter-row a');
   const intro = root.querySelector<HTMLElement>('.volume-intro');
+  const preface = root.querySelector<HTMLElement>('.volume-preface');
   const afterword = root.querySelector<HTMLElement>('.volume-afterword');
   // Front and back matter never take a chapter number or replace a reading position.
-  const pages = [intro, afterword].filter((page): page is HTMLElement => !!page);
+  const pages = [intro, preface, afterword].filter((page): page is HTMLElement => !!page);
   const pageFor = (hash: string) => pages.find(page => '#' + page.id === hash);
   let separatePage = intro;
   const paper = find('.novel-paper');
@@ -122,6 +123,8 @@ function init(root: HTMLElement) {
   function updateCover() {
     const resume = nextPosition();
     const finished = chapters.every((_, i) => state.read.includes(i));
+    if (preface) find<HTMLAnchorElement>('.open-story').href =
+      !resume || finished ? '#preface' : hash(resume.chapter);
     find('.open-story span').textContent = finished
       ? reading.rRestart
       : resume
@@ -170,9 +173,10 @@ function init(root: HTMLElement) {
   quiet.addEventListener('change', setSky);
   document.addEventListener('visibilitychange', setSky);
   function render() {
+    const opening = !!preface && separatePage === preface;
     const ending = !!afterword && separatePage === afterword;
     root.toggleAttribute('data-contents', !!intro && separatePage === intro);
-    root.toggleAttribute('data-afterword', ending);
+    root.toggleAttribute('data-matter', !!separatePage);
     for (const page of pages) page.hidden = page !== separatePage;
     for (const link of all('.reader-index .volume-index')) {
       if (separatePage && link.getAttribute('href') === '#' + separatePage.id)
@@ -193,11 +197,19 @@ function init(root: HTMLElement) {
     });
     const final = state.full || active === chapters.length - 1;
     find('.story-end').hidden = afterword ? !ending : !!separatePage || !final;
-    prev.hidden = state.full && !ending;
-    const previous = ending ? chapters.length - 1 : active - 1;
-    prev.href = previous < 0 ? '#cover' : hash(previous);
-    prev.textContent = '← ' + (previous < 0 ? reading.rCover : intro ? reading.rPrevious : reading.rPrevChapter);
-    if (ending || (final && !afterword)) {
+    prev.hidden = state.full && !separatePage && !preface;
+    const previous = ending ? chapters.length - 1 : state.full || opening ? -1 : active - 1;
+    if (previous < 0 && preface && !opening) {
+      prev.href = '#preface';
+      prev.textContent = '← ' + find('#preface-title').textContent;
+    } else {
+      prev.href = previous < 0 ? '#cover' : hash(previous);
+      prev.textContent = '← ' + (previous < 0 ? reading.rCover : intro ? reading.rPrevious : reading.rPrevChapter);
+    }
+    if (opening) {
+      next.href = hash(0);
+      next.textContent = reading.rNext + ' →';
+    } else if (ending || (final && !afterword)) {
       next.href = '#cover';
       next.textContent = reading.rReturnCover + ' ↑';
     } else if (final) {
@@ -467,8 +479,9 @@ function init(root: HTMLElement) {
   const previewPoem = !intro && root.hasAttribute('data-preview-reader') &&
     chapters[0].dataset.format === 'poem' && location.hash !== '#cover';
   const initial = restart || previewPoem ? 0 : currentHash();
-  const initialPage = pageFor(location.hash);
+  const initialPage = restart && preface ? preface : pageFor(location.hash);
   if (initialPage) {
+    if (restart) history.replaceState(null, '', '#preface');
     requestAnimationFrame(() => showPage(initialPage, false));
   } else if (initial >= 0) {
     const target =

@@ -106,7 +106,7 @@
 3. 若希望某篇只收進合集，不建立獨立文章網址，請在 `source/_works/poetry/`、`essays/` 或 `fiction/` 中新增含 `title` 的 Markdown 原稿，參考[留白](../source/_works/poetry/margin.md)。檔名去掉 `.md` 就是作品代號。限定稿只要被任一本公開書收錄並顯示，就**人人可讀**。此類原稿不支援密碼。
 4. 確認後將 `visibility` 改為 `public` 並建置。示例書網址是 `/library/collections/before-dawn/`，請換成自己的書籍代號。逐篇點開，核對順序。
 
-**閱讀作品集**時，[目錄頁](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro)只放扉頁、序和篇目。點篇名才進入正文。即使使用連續閱讀，也可以從文末按「目錄」返回。分享指定作品可在書籍網址加上 `#chapter-3`，編號依收錄順序而定。
+**閱讀作品集**時，[目錄頁](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro)只列導覽連結與分輯篇目。從目錄選擇[序](https://asterquire.pages.dev/library/collections/before-dawn/#preface)即可閱讀獻詞和序文。只有獻詞時，頁名顯示「獻詞」。兩欄都留空就會直接從第一篇開始。已有閱讀進度時可從封面繼續上次的篇章。即使使用連續閱讀，也可以從文末按「目錄」返回。分享指定作品可在書籍網址加上 `#chapter-3`，編號依收錄順序而定。
 
 在 Studio「序與跋」填寫後記，或編輯書籍的 `afterword` 欄位。讀者能從目錄或末篇下方打開[獨立的後記頁](https://asterquire.pages.dev/library/collections/before-dawn/#afterword)。連續閱讀也會在末篇停下。後記不占篇號，不影響書籤與正文進度。留空時不會出現後記連結。
 
