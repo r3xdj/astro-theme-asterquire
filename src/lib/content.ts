@@ -6,6 +6,7 @@ import { penName } from './identity';
 import { connectNotes } from './notes';
 import { getCollection } from 'astro:content';
 import { categoriesOf, isDraft } from './article-source.mjs';
+import { poemAlignment } from './article-loader';
 import { assetRoot, draftPreview, reservedSlugs } from './content-paths.mjs';
 import { assetUrl, renderMarkdown } from './markdown.mjs';
 import { categorySegments, categoryUrl, createLinkResolver, postUrl } from './site-links.mjs';
@@ -100,7 +101,8 @@ async function renderPosts(): Promise<Post[]> {
     return {
       pinned: data.pinned, novel: data.novel, work: data.work, writtenAt: data.writtenAt,
       signature: data.fragment === 'poem' || data.fragment === 'essay' ? penName : undefined,
-      fragment: data.fragment, poemAlign: data.poemAlign, tags: postTags(data.tags),
+      fragment: data.fragment, tags: postTags(data.tags),
+      poemAlign: poemAlignment('poemAlign' in data ? data.poemAlign : undefined, slug),
       series: data.series, order: data.order, pendingChapter,
       slug, minutes, words: han + tokens, draft, listed: true, url: postUrl(slug), title: data.title, publishedAt,
       description: data.description ?? '', date: publishedAt.slice(0, 10), categories: categoriesOf(data.categories),

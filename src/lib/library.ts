@@ -3,6 +3,7 @@ import { load } from 'cheerio/slim';
 import { librarySchema, type Collection } from './library-schema';
 import { connectNotes } from './notes';
 import { workSources } from './work-source.mjs';
+import { poemAlignment } from './article-loader';
 import { isDraft } from './article-source.mjs';
 import { assetUrl, renderMarkdown } from './markdown.mjs';
 import { getLinkResolver } from './content';
@@ -51,8 +52,6 @@ export function manuscripts() {
 async function loadManuscripts(): Promise<Post[]> {
   const resolve = await getLinkResolver();
   const drafts: Post[] = Array.from(workSources(), ({ data, slug, body, genre }) => {
-    if (data.poemAlign !== undefined && !['left','center','right'].includes(data.poemAlign))
-      throw Error('Invalid poemAlign (left, center, right) · ' + slug);
     const { html, headings } = renderMarkdown(body, slug, resolve);
     const words = body.match(/\p{Script=Han}|[A-Za-z0-9]+/gu)?.length ?? 0;
     return {
@@ -64,7 +63,7 @@ async function loadManuscripts(): Promise<Post[]> {
       date: '',
       publishedAt: '',
       writtenAt: data.writtenAt ? String(data.writtenAt) : undefined,
-      poemAlign: data.poemAlign,
+      poemAlign: poemAlignment(data.poemAlign, slug),
       categories: [],
       words,
       minutes: Math.max(1, Math.ceil(words / 280)),
