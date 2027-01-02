@@ -467,6 +467,7 @@ test('empty site → English publication, locked article, drafts and image integ
   build(dir)
   verifyLinks(dist)
   const reader = load(read(dist,'library/collections/'+volume+'/index.html'))
+  assert.equal(load(read(dist,'index.html'))('.home-note').text().includes(exclusive),false)
   assert.equal(reader('.volume-parts a').length,2)
   assert.equal(reader('#preface, a[href="#preface"]').length,0)
   assert.equal(reader('.open-story').attr('href'),'#chapter-1')
@@ -584,7 +585,25 @@ test('empty site → English publication, locked article, drafts and image integ
       activity:[{...previous,tags:[tag]}],
     }))
     writeFileSync(longPost,beforeEdit+'\n\n'+token())
+    save(dir,'src/lib/site.json',json({...config,tags:true,includeCollectionWorks:true}))
+    const catalog = get(dir,'source/_collections/library.json')
+    const book = catalog.books[0]
+    const omitted = token(), privateWork = token()
+    for (const name of [omitted,privateWork])
+      save(dir,'source/_works/poetry/'+name+'.md','---\ntitle: '+name+'\n---\n'+name)
+    book.sections[0].works.unshift({slug:omitted,hidden:true})
+    catalog.books.push({...book,id:token()},{...book,id:token(),visibility:'draft',
+      sections:[{title,works:[{slug:privateWork,hidden:false}]}]})
+    catalog.notes.push({slug:exclusive,quotes:[label],note:'',date:'',listing:'auto'})
+    save(dir,'source/_collections/library.json',json(catalog))
     const view = load(read(build(dir),'about/index.html'))
+    const home = load(read(dist,'index.html'))
+    const cards = home('.home-note .deck-title a')
+    assert.deepEqual(cards.map((_,a)=>a.attribs.href).get(),[
+      base+poem+'/',base+'library/collections/'+volume+'/#chapter-2',
+    ])
+    assert.equal(home('.home-note .deck-text').last().text(),label)
+    for (const name of [omitted,privateWork]) assert(!home('.home-note').text().includes(name))
     assert.match(position().attr('data-version'),/^[a-f0-9]{32}$/)
     assert.notEqual(position().attr('data-version'),version)
     const verify = (id,visible,itemTitle,categoryLabel) => {

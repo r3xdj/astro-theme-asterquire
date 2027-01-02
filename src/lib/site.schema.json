@@ -20,6 +20,11 @@
       "default": false,
       "description": "啟用公開文章標籤與 /tags/ 入口。"
     },
+    "includeCollectionWorks": {
+      "type": "boolean",
+      "default": false,
+      "description": "首頁碎片側欄自動選文時，也收錄公開作品集的可見篇目。"
+    },
     "homePageSize": {
       "type": "integer",
       "minimum": 1,

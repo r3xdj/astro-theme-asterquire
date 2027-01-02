@@ -83,6 +83,8 @@ On an ordinary article or essay with an estimated reading time of at least three
 
 ## Fragments
 
+To include pieces from public books in the homepage sidebar, add `"includeCollectionWorks": true` to [site.json](../src/lib/site.json). Omit it or set it to `false` to keep the regular selection. In rotation and random mode the automatic selection alternates recent fragments with visible pieces in bookshelf order, up to `shelf.limit`. A piece appears once even if several books include it. Standalone posts open their own page. Book-only pieces open the chapter in the first public book that shows them. Drafts, locked posts and hidden chapters stay out. Fixed and manual cards keep their own sources.
+
 Start with a post whose first category is `Fragments`. Set `fragment` to one of the following values. Check the card in `/categories/Fragments/` and the full article separately.
 
 | Style | How to write it |

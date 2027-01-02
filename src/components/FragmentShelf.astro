@@ -1,5 +1,5 @@
 ---
-import { t } from '../lib/site';
+import { site, t } from '../lib/site';
 import { penName } from '../lib/identity';
 import { design } from '../lib/appearance';
 import { enabledPage } from '../lib/page-policy.mjs';
@@ -25,23 +25,30 @@ function excerpts(post:Story){
   const range=mode==='fixed'?design.home?.storyRange:undefined
   const base={post,href:post.url,title:post.title,signature:post.signature||penName}
   const quotes=passages(post)
-  if(!range&&quotes.length)return quotes.map((text,i)=>({...base,text,href:post.url+'#excerpt-'+(i+1)}))
+  if(!range&&quotes.length)return quotes.map((text,i)=>({...base,text,href:post.listed?post.url+'#excerpt-'+(i+1):post.url}))
   const lines=linesOf(post)
   const text=range?lines.slice(range.start-1,range.start-1+range.lines).join('\n'):''
   return [{...base,text:text||Array.from(lines.join('\n')||post.description).slice(0,160).join('')}]
 }
-const auto=fragments.slice(0,shelf.limit).flatMap(excerpts)
 // Resolve only publicly listed source documents. Never extract from a draft,
 // private page or password-protected work, even if its slug is entered by hand.
 const sources = new Map(published.map(post => [post.slug, post] as const));
-if (enabledPage('library') && shelf.mode !== 'auto' && shelf.cards.some(c => c.source.startsWith('work/'))) {
+const collected: Story[] = []
+const seen = new Set(fragments.map(p => p.slug))
+const includeBooks = site.includeCollectionWorks && shelf.mode !== 'manual' && mode !== 'link' && mode !== 'fixed'
+if (enabledPage('library') && (includeBooks || (shelf.mode !== 'auto' && shelf.cards.some(c => c.source.startsWith('work/'))))) {
   const { volumes } = await library();
   for (const { book, url, items } of volumes) {
     if (book.visibility !== 'public') continue;
     items.forEach(({ work }, i) => {
-      const key = 'work/' + work.slug;
-      if (!work.listed && !work.draft && !work.locked && !sources.has(key)) {
+      if (work.draft || work.locked) return;
+      const key = work.listed ? work.slug : 'work/' + work.slug;
+      if (!work.listed && !sources.has(key))
         sources.set(key, { ...work, url: url + '#chapter-' + (i + 1) });
+      const source = sources.get(key);
+      if (includeBooks && source && !seen.has(work.slug)) {
+        collected.push(source);
+        seen.add(work.slug);
       }
     });
   }
@@ -60,6 +67,14 @@ const chosen = shelf.cards.flatMap(card => {
   return text ? [{post, href:post?.url, title:card.title.trim() || post?.title || '', signature:card.signature.trim() || post?.signature || '',text}] : [];
 });
 const selected=fragments.find(p=>p.slug===design.home?.story)
+// Manuscripts have no publication date. Alternate in shelf order before
+// applying the limit so a full list of dated posts cannot bury every book.
+const pool: Story[] = []
+for (let i = 0; i < Math.max(fragments.length,collected.length) && pool.length < shelf.limit; i++) {
+  if (fragments[i]) pool.push(fragments[i])
+  if (collected[i]) pool.push(collected[i])
+}
+const auto=pool.slice(0,shelf.limit).flatMap(excerpts)
 const notes = mode==='link'?[]:mode==='latest'?auto.slice(0,1):
   mode==='fixed'?(selected?excerpts(selected).slice(0,1):[]):[
   ...(shelf.mode==='auto'?[]:chosen),
@@ -67,4 +82,4 @@ const notes = mode==='link'?[]:mode==='latest'?auto.slice(0,1):
 ]
 ---
 <SidebarCards mode={mode} blockId={Astro.props.blockId} label={label||t.pgAllSlips+' ↗'}
- destination={fragments.length && enabledPage('categories')?categoryUrl(['Fragments']):undefined} cards={notes}/>
+ destination={fragments.length && enabledPage('categories')?categoryUrl(['Fragments']):collected.length?'/library/':undefined} cards={notes}/>

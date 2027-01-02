@@ -17,6 +17,7 @@ export const site = z.strictObject({
   $schema: z.string().optional(),
   language: z.enum(['zh-TW', 'en']).default('zh-TW'),
   tags: z.boolean().default(false),
+  includeCollectionWorks: z.boolean().default(false),
   homePageSize: z.number().int().positive().default(8),
   archivePageSize: z.number().int().positive().default(10),
   titles: z.record(z.string(), z.string().trim().max(80)).default({}),
