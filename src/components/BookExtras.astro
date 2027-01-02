@@ -1,5 +1,6 @@
 ---
 import { t } from '../lib/site'
+import { workHash } from '../lib/work-link'
 import {library,workNote,passages} from '../lib/library'
 import { relatedProjects } from '../lib/project-articles'
 import type { Post } from '../lib/content'
@@ -20,11 +21,11 @@ const books=volumes.filter(v=>v.items.some(x=>x.work.slug===post.slug))
  {quotes.map((q,i)=><span hidden data-quote={q} id={'excerpt-'+(i+1)}></span>)}
  {books.map(({items,book,url})=>{
    const i=items.findIndex(x=>x.work.slug===post.slug)
-   const link=(pos:number)=>items[pos].work.url||url+'#chapter-'+(pos+1)
+   const link=(pos:number)=>items[pos].work.url||url+workHash(items[pos].work.slug)
    return <section>
      <a href={url}>{t.rInCollection.replace('%',()=>book.title)}</a>
      <small>{items[i].section}　·　{ i+1 } / {items.length}</small>
-     <div>{i>0&&<a href={link(i-1)}>← {items[i-1].work.title}</a>}<a href={url+'#chapter-'+(i+1)}>{t.rReadInside}</a>{i+1<items.length&&<a href={link(i+1)}>{items[i+1].work.title} →</a>}</div>
+     <div>{i>0&&<a href={link(i-1)}>← {items[i-1].work.title}</a>}<a href={url+workHash(post.slug)}>{t.rReadInside}</a>{i+1<items.length&&<a href={link(i+1)}>{items[i+1].work.title} →</a>}</div>
    </section>
  })}
 </aside>:null}

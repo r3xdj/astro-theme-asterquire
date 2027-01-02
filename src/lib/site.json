@@ -2,6 +2,8 @@
   "$schema": "./site.schema.json",
   "language": "zh-TW",
   "tags": false,
+  "includeCollectionWorks": true,
+  "includeCollectionWorksInTimeline": true,
   "homePageSize": 8,
   "archivePageSize": 10,
   "titles": {},

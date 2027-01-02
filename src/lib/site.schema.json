@@ -25,6 +25,11 @@
       "default": false,
       "description": "首頁碎片側欄自動選文時，也收錄公開作品集的可見篇目。"
     },
+    "includeCollectionWorksInTimeline": {
+      "type": "boolean",
+      "default": false,
+      "description": "時間書架也顯示公開作品集中的可見限定作品。"
+    },
     "homePageSize": {
       "type": "integer",
       "minimum": 1,

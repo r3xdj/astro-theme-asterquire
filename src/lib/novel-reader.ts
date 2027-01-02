@@ -1,3 +1,4 @@
+import { workHash, workId } from './work-link';
 import { reading } from './reader-language';
 type Position = { chapter: number; paragraph: number };
 type Memory = {
@@ -93,8 +94,14 @@ function init(root: HTMLElement) {
     frame = 0,
     notice = 0;
   const code = (n: number) => String(n + 1).padStart(2, '0');
-  const hash = (n: number) => '#chapter-' + (n + 1);
-  const currentHash = () => chapters.findIndex((c) => '#' + c.id === location.hash);
+  const workSlugs = chapters.map(c => intro ? c.dataset.work : undefined);
+  const hash = (n: number) => workSlugs[n] ? workHash(workSlugs[n]) : '#chapter-' + (n + 1);
+  function chapterFor(fragment: string) {
+    let id: string;
+    try { id = decodeURIComponent(fragment.slice(1)); } catch { return -1; }
+    return chapters.findIndex((c,i) => c.id === id || (workSlugs[i] && workId(workSlugs[i]!) === id));
+  }
+  const currentHash = () => chapterFor(location.hash);
   const at = (n: number): Position => ({ chapter: n, paragraph: -1 });
   function store() {
     if (!persist) return false;
@@ -220,6 +227,15 @@ function init(root: HTMLElement) {
       next.textContent = intro ? reading.rNext + ' →'
         : reading.rNextChapter + '　' + index[active + 1].lastChild?.textContent + ' →';
     }
+    if (intro && !separatePage && !state.full) {
+      for (const [link, i] of [[prev,active-1],[next,active+1]] as const) {
+        if (!chapters[i]) continue;
+        const title = document.createElement('span');
+        title.className = 'turn-title';
+        title.textContent = chapters[i].querySelector('.scene h2')!.textContent;
+        link.append(' ', title);
+      }
+    }
     updateCover();
   }
   function controls() {
@@ -330,7 +346,7 @@ function init(root: HTMLElement) {
       showPage(page);
       return;
     }
-    const idx = chapters.findIndex((c) => '#' + c.id === link.hash);
+    const idx = chapterFor(link.hash);
     if (idx < 0 && link.hash !== '#cover') return;
     e.preventDefault();
     navigate(idx < 0 ? undefined : link.matches('.open-story') ? (nextPosition() ?? at(idx)) : at(idx));
@@ -385,7 +401,7 @@ function init(root: HTMLElement) {
     track();
     updateCover();
   };
-  function openPanel(style: boolean) {
+  function openPanel(style: boolean, bookmarks = false) {
     updateCover();
     listMarks();
     find('.reader-index').hidden = style;
@@ -393,8 +409,27 @@ function init(root: HTMLElement) {
     find('form strong').textContent = style ? reading.rSettings : intro ? reading.rBookmarks : reading.rSection;
     panel.showModal();
     panel.scrollTop = 0;
-    if (!style) panel.querySelector('[aria-current="location"]')?.scrollIntoView({ block: 'nearest' });
+    if (style) return;
+    panel.style.setProperty('--dialog-head', find('.reader-dialog form').offsetHeight + 'px');
+    if (bookmarks) {
+      const heading = find('.marks-heading');
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start'});
+      return;
+    }
+    const current = panel.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!current) return;
+    const heading = current.closest('.index-group')?.querySelector<HTMLElement>('.volume-section');
+    const top = find('.reader-dialog form').getBoundingClientRect().bottom;
+    const bottom = panel.getBoundingClientRect().bottom - 16;
+    const row = current.getBoundingClientRect();
+    if (row.bottom <= bottom) return;
+    const start = heading?.getBoundingClientRect().top;
+    panel.scrollTop = start && row.bottom - start < bottom - top - 12
+      ? start - top - 8
+      : row.top - top - Math.max(0, (bottom - top - row.height + (heading?.offsetHeight ?? 0)) / 2);
   }
+  root.querySelector('.show-marks')?.addEventListener('click', () => openPanel(false, true));
   all('.show-index').forEach((b) => (b.onclick = () => openPanel(false)));
   find('.reader-style').onclick = () => openPanel(true);
   find('.finish-reader').onclick = () => panel.close();
@@ -479,7 +514,9 @@ function init(root: HTMLElement) {
   const previewPoem = !intro && root.hasAttribute('data-preview-reader') &&
     chapters[0].dataset.format === 'poem' && location.hash !== '#cover';
   const initial = restart || previewPoem ? 0 : currentHash();
-  const initialPage = restart && preface ? preface : pageFor(location.hash);
+  const missing = intro && location.hash.startsWith('#work-') && initial < 0;
+  const initialPage = missing ? intro : restart && preface ? preface : pageFor(location.hash);
+  if (missing) feedback(reading.rWorkMissing);
   if (initialPage) {
     if (restart) history.replaceState(null, '', '#preface');
     requestAnimationFrame(() => showPage(initialPage, false));

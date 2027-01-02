@@ -1,11 +1,11 @@
 ---
-import { titleFor, t, locale } from '../../lib/site';
+import { titleFor, t, locale, site } from '../../lib/site';
 import DesignerPage from '../../components/DesignerPage.astro';
 import { penName } from '../../lib/identity';
 import { copy } from '../../lib/site';
 import TimeShelf from '../../components/TimeShelf.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import {library,workKind,readingDate,fontOf} from '../../lib/library'
+import {library,workKind,readingDate,fontOf,timelineWorks} from '../../lib/library'
 import {kinds} from '../../lib/library-schema'
 import {bookChapters} from '../../lib/fiction'
 import '@fontsource/lxgw-wenkai-tc/400.css'
@@ -14,6 +14,7 @@ import '../../components/volume.css'
 export function getStaticPaths(){return [undefined,'novels','poetry','essays','collections','works','timeline'].map(shelf=>({params:{shelf}}))}
 const {shelf}=Astro.params
 const {volumes,works}=await library()
+const timelinePosts = site.includeCollectionWorksInTimeline ? timelineWorks(works, volumes) : works
 const nav=[['',t.all],...Object.entries(kinds).map(([k,label])=>[k,locale==='zh-TW'?label:t[k as keyof typeof kinds]]),['works',t.works],['timeline',t.timeline]]
 const title=nav.find(row=>row[0]===(shelf||''))![1]
 const books = volumes
@@ -40,7 +41,7 @@ const rows=[...books.map(v=>({kind:v.book.type,slugs:v.items.map(i=>i.work.slug)
 <h2><a href={r.url}>{r.title}</a></h2><p>{r.subtitle}</p><a class="read-on" hidden></a>
 </article>)}
 </div></Fragment>
-      <Fragment slot="leaves"><div data-timeline hidden={tab!=='timeline'}><TimeShelf posts={works} /></div>
+      <Fragment slot="leaves"><div data-timeline hidden={tab!=='timeline'}><TimeShelf posts={timelinePosts} /></div>
 <section class="loose" hidden={!works.some(p=>leafTabs(p).includes(tab||'all'))}>
 <h2>{t.scattered}</h2>
 {works.map(p=><a hidden={!leafTabs(p).includes(tab||'all')} data-kinds={leafTabs(p).join(' ')} href={p.url} data-leaf><time>{(readingDate(p)||t.rUndated).replaceAll('-','.')}<small>{p.writtenAt?t.rWritten:t.rPosted}</small></time><strong>{p.title}</strong><span>{workKind(p)}</span></a>)}
@@ -50,6 +51,7 @@ const rows=[...books.map(v=>({kind:v.book.type,slugs:v.items.map(i=>i.work.slug)
   </main>
 </BaseLayout>
 <script>
+ import { workHash } from '../../lib/work-link'
  import { reading as r } from '../../lib/reader-language'
  import "../../lib/seasons"
  const host=document.querySelector<HTMLElement>('.stacks')!
@@ -57,6 +59,10 @@ const rows=[...books.map(v=>({kind:v.book.type,slugs:v.items.map(i=>i.work.slug)
  const volumes = Array.from(host.querySelectorAll<HTMLElement>('[data-volume]'))
  const singles = Array.from(host.querySelectorAll<HTMLAnchorElement>('.loose [data-leaf]'))
  const timeline = host.querySelector<HTMLElement>('[data-timeline]')
+ const timeLinks = Array.from(host.querySelectorAll<HTMLAnchorElement>('[data-timeline] [data-leaf]'))
+ function pieceLink(el: HTMLElement, i: number) {
+   return el.dataset.slugs ? workHash(JSON.parse(el.dataset.slugs)[i]) : '#chapter-'+(i+1)
+ }
  const shuffle = host.querySelector<HTMLButtonElement>('.shuffle-leaf')
  let books: HTMLElement[]=[]
  function select(key:string, remember=false) {
@@ -81,11 +87,11 @@ const rows=[...books.map(v=>({kind:v.book.type,slugs:v.items.map(i=>i.work.slug)
   })
   const loose=host.querySelector<HTMLElement>('.loose')
   if(loose) loose.hidden=!leaves.length
-  if(timeline) timeline.hidden=key!=='timeline'||!singles.length
+  if(timeline) timeline.hidden=key!=='timeline'||!timeLinks.length
   const choices=books.map(el=>{
     const link=el.querySelector<HTMLAnchorElement>('.binding')!
-    return ()=>link.href+'#chapter-'+(Math.floor(Math.random()*Number(el.dataset.total))+1)
-  }).concat((key==='timeline'?singles:leaves).map(a=>()=>a.href))
+    return ()=>link.href+pieceLink(el,Math.floor(Math.random()*Number(el.dataset.total)))
+  }).concat((key==='timeline'?timeLinks:leaves).map(a=>()=>a.href))
   const empty=host.querySelector<HTMLElement>('.quiet-stack')
   if(empty) empty.hidden=!!choices.length
   if(shuffle){
@@ -130,7 +136,7 @@ const rows=[...books.map(v=>({kind:v.book.type,slugs:v.items.map(i=>i.work.slug)
      const todo=Array.from({length:count},(_,i)=>i).filter(i=>!m.read?.includes(i))
      const idx=todo.includes(m.last?.chapter)?m.last.chapter:todo[0]
      link.hidden=false
-     link.href=el.querySelector<HTMLAnchorElement>('a')!.href+(idx==null?'#begin':'#chapter-'+(idx+1))
+     link.href=el.querySelector<HTMLAnchorElement>('a')!.href+(idx==null?'#begin':pieceLink(el,idx))
      link.textContent=idx==null?(el.dataset.ongoing==='true'?r.rCaughtUp:r.rDone)+' · '+r.rReadAgain+' →':r.rContinue+'　'+(count-todo.length)+' / '+count+' →'
      if(idx!=null && (m.touched||1)>recent){
        recent=m.touched||1;strip.hidden=false

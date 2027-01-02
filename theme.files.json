@@ -130,6 +130,7 @@
   "src/lib/studio-surface.ts",
   "src/lib/tags.ts",
   "src/lib/timeline.ts",
+  "src/lib/work-link.ts",
   "src/lib/work-source.mjs",
   "src/middleware.ts",
   "src/pages/404.astro",

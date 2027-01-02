@@ -38,7 +38,8 @@ if (language) {
 if (blank) {
   files.set('src/lib/navigation.json','[]\n')
   const site = JSON.parse(files.get('src/lib/site.json'))
-  files.set('src/lib/site.json', json({...site,description:'',subtitle:''}))
+  files.set('src/lib/site.json', json({...site,description:'',subtitle:'',
+    includeCollectionWorks:false,includeCollectionWorksInTimeline:false}))
   const labels = JSON.parse(files.get('src/lib/presentation.json'))
   files.set('src/lib/presentation.json',json({...labels,brand:'Notebook',footer:''}))
   const english = site.language === 'en'

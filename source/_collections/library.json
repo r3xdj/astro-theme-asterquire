@@ -20,7 +20,7 @@
       "afterword": "校到最後一頁，我才發現，這幾篇裡總有人醒著。\n\n第一盞燈亮起來的時候，信還沒寫完。等到窗外的山有了輪廓，末尾那幾行，我決定留給清晨。\n\n謝謝你陪我讀到天亮。",
       "sections": [
         {
-          "title": "開窗",
+          "title": "第一輯　開窗",
           "works": [
             {
               "slug": "lamp",
@@ -29,7 +29,12 @@
             {
               "slug": "mail",
               "hidden": false
-            },
+            }
+          ]
+        },
+        {
+          "title": "第二輯　晨光",
+          "works": [
             {
               "slug": "margin",
               "hidden": false

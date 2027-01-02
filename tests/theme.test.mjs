@@ -292,6 +292,7 @@ for (const [version, commit] of [
   ['0.2.0-beta','f7d3a2b8d3baa4d435152e7722bdea93867dd979'],
   ['0.2.1-beta','1a2d22618e10564245e26bccf3e1ae2515b991be'],
   ['0.2.2-beta','2d6a593d9ecfb9a871d4389f66392b9c2673fd68'],
+  ['0.2.4-beta','0ea4bab465f27bddb7e9794f32aeaac4d31ed9ba'],
   ['0.2.3-beta','0caa2c43b547929f8d3436e217044eeb04747eb2'],
 ]) test('upgrade and restore an original '+version+' starter', t => {
   const temp = workspace(t)
@@ -467,10 +468,16 @@ test('empty site → English publication, locked article, drafts and image integ
   build(dir)
   verifyLinks(dist)
   const reader = load(read(dist,'library/collections/'+volume+'/index.html'))
+  for (const toc of ['.volume-parts', '.reader-index']) {
+    assert.deepEqual(reader(toc+' .volume-section').map((_,h)=>reader(h).text()).get(),[title])
+    assert.deepEqual(reader(toc+' a[href^="#work-"]').map((_,a)=>reader(a).text().trim()).get(),
+      ['01'+poem,'02'+exclusive])
+  }
   assert.equal(load(read(dist,'index.html'))('.home-note').text().includes(exclusive),false)
   assert.equal(reader('.volume-parts a').length,2)
   assert.equal(reader('#preface, a[href="#preface"]').length,0)
-  assert.equal(reader('.open-story').attr('href'),'#chapter-1')
+  assert.equal(reader('.volume-dedication').length,0)
+  assert.equal(reader('.open-story').attr('href'),'#work-'+poem)
   assert.equal(reader('#afterword, a[href="#afterword"]').length,0)
   assert.equal(reader('.story-next').attr('href'),'#cover')
   assert.equal(reader('.volume-intro .novel-chapter').length,0)
@@ -480,6 +487,7 @@ test('empty site → English publication, locked article, drafts and image integ
   assert.equal(load(read(dist,poem+'/index.html'))('.fragment-note').attr('data-poem-align'),'center')
   assert.equal(reader('#chapter-2 .poem-leaf p').length,2)
   assert.equal(reader('#chapter-2 .volume-byline time').length,0)
+  assert.equal(load(read(dist,'library/timeline/index.html'))('.time-shelf a[href*="#work-"]').length,0)
   assert.equal(reader('#chapter-1 .volume-byline time').text().trim(),'Published 2024-02-29')
   const credit = load(read(dist,poem+'/index.html'))('.fragment-signature time')
   assert.equal(credit.attr('datetime'),'2024-02-29')
@@ -585,22 +593,49 @@ test('empty site → English publication, locked article, drafts and image integ
       activity:[{...previous,tags:[tag]}],
     }))
     writeFileSync(longPost,beforeEdit+'\n\n'+token())
-    save(dir,'src/lib/site.json',json({...config,tags:true,includeCollectionWorks:true}))
+    save(dir,'src/lib/site.json',json({...config,tags:true,includeCollectionWorks:true,includeCollectionWorksInTimeline:true}))
     const catalog = get(dir,'source/_collections/library.json')
     const book = catalog.books[0]
+    book.dedication = label+'\n'+secondTitle
     const omitted = token(), privateWork = token()
     for (const name of [omitted,privateWork])
       save(dir,'source/_works/poetry/'+name+'.md','---\ntitle: '+name+'\n---\n'+name)
-    book.sections[0].works.unshift({slug:omitted,hidden:true})
+    // A hidden first entry must not suppress a heading. Empty groups disappear,
+    // but separate groups with identical names must not collapse into one.
+    const [first, second] = book.sections[0].works
+    book.sections = [
+      {title,works:[{slug:omitted,hidden:true},first]},
+      {title:token(),works:[]},
+      {title,works:[second]},
+    ]
     catalog.books.push({...book,id:token()},{...book,id:token(),visibility:'draft',
       sections:[{title,works:[{slug:privateWork,hidden:false}]}]})
     catalog.notes.push({slug:exclusive,quotes:[label],note:'',date:'',listing:'auto'})
     save(dir,'source/_collections/library.json',json(catalog))
     const view = load(read(build(dir),'about/index.html'))
+    const grouped = load(read(dist,'library/collections/'+volume+'/index.html'))
+    assert.equal(grouped('.volume-intro > .volume-dedication').text(),book.dedication)
+    assert.equal(grouped('.volume-dedication + .volume-parts').length,1)
+    assert.equal(grouped('#preface, a[href="#preface"]').length,0)
+    assert.equal(grouped('.open-story').attr('href'),'#work-'+poem)
+    assert(!grouped('.reader-index').text().includes(label))
+    for (const toc of ['.volume-parts', '.reader-index']) {
+      assert.deepEqual(grouped(toc+' .volume-section').map((_,h)=>grouped(h).text()).get(),[title,title])
+      assert.deepEqual(grouped(toc+' .volume-section').map((_,h)=>grouped(h).next()
+        .find('a').addBack('a').attr('href')).get(),['#work-'+poem,'#work-'+exclusive])
+    }
+    assert.deepEqual(grouped('.reader-index .read-switch').map((_,b)=>b.attribs['data-idx']).get(),['0','1'])
     const home = load(read(dist,'index.html'))
+    const timeline = load(read(dist,'library/timeline/index.html'))
+    const exclusiveCard = timeline('.time-shelf a[href*="#work-"]')
+    assert.equal(exclusiveCard.length,1)
+    assert.equal(exclusiveCard.attr('href'),base+'library/collections/'+volume+'/#work-'+exclusive)
+    assert.equal(exclusiveCard.find('.undated').text(),'Undated')
+    assert.equal(exclusiveCard.find('time').length,0)
+    assert.equal(timeline('.loose a[href*="#work-"]').length,0)
     const cards = home('.home-note .deck-title a')
     assert.deepEqual(cards.map((_,a)=>a.attribs.href).get(),[
-      base+poem+'/',base+'library/collections/'+volume+'/#chapter-2',
+      base+poem+'/',base+'library/collections/'+volume+'/#work-'+exclusive,
     ])
     assert.equal(home('.home-note .deck-text').last().text(),label)
     for (const name of [omitted,privateWork]) assert(!home('.home-note').text().includes(name))

@@ -8,6 +8,7 @@ import { isDraft } from './article-source.mjs';
 import { assetUrl, renderMarkdown } from './markdown.mjs';
 import { getLinkResolver } from './content';
 import { getPosts, type Post } from './content';
+import { workHash } from './work-link';
 import { bookChapters } from './fiction';
 
 const config = import.meta.glob('../../source/_collections/library.json', {
@@ -92,7 +93,7 @@ export async function library() {
   const volumes = data.books
     .filter((b) => studio || b.visibility === 'public')
     .map((book) => {
-      const items = book.sections.flatMap((section) =>
+      const items = book.sections.flatMap((section, sectionIndex) =>
         section.works.flatMap((w) => {
           const work = bySlug.get(w.slug);
           if (
@@ -101,7 +102,7 @@ export async function library() {
             (work.draft && book.visibility !== 'draft')
           )
             return [];
-          return [{ section: section.title, work }];
+          return [{ section: section.title, sectionIndex, work }];
         }),
       );
       return { book, items, url: bookUrl(book.id) };
@@ -113,6 +114,22 @@ export async function library() {
   };
 }
 export type Volume = Awaited<ReturnType<typeof library>>['volumes'][number];
+// One link per work, in shelf order. Studio can also preview unpublished books.
+export function publicPieces(volumes: Volume[]) {
+  const pieces = new Map<string, Post>();
+  for (const { book, url, items } of volumes) {
+    if (book.visibility !== 'public') continue;
+    for (const { work } of items) {
+      if (work.draft || work.locked || pieces.has(work.slug)) continue;
+      pieces.set(work.slug, work.listed ? work : { ...work, url: url + workHash(work.slug) });
+    }
+  }
+  return [...pieces.values()];
+}
+export function timelineWorks(works: Post[], volumes: Volume[]) {
+  const extra = publicPieces(volumes).filter(p => !p.listed && workNote(p.slug)?.listing !== 'hide');
+  return [...works, ...extra].sort((a,b) => readingDate(b).localeCompare(readingDate(a)));
+}
 export const fontOf = (b: Pick<Collection, 'font'>) =>
   b.font === 'pen'
     ? '"LXGW WenKai TC",serif'

@@ -3,7 +3,7 @@ import { site, t } from '../lib/site';
 import { penName } from '../lib/identity';
 import { design } from '../lib/appearance';
 import { enabledPage } from '../lib/page-policy.mjs';
-import { library, passages } from '../lib/library';
+import { library, passages, publicPieces } from '../lib/library';
 import SidebarCards from './SidebarCards.astro';
 import { load } from 'cheerio/slim';
 import { getPosts, categoryUrl } from '../lib/content';
@@ -38,19 +38,11 @@ const seen = new Set(fragments.map(p => p.slug))
 const includeBooks = site.includeCollectionWorks && shelf.mode !== 'manual' && mode !== 'link' && mode !== 'fixed'
 if (enabledPage('library') && (includeBooks || (shelf.mode !== 'auto' && shelf.cards.some(c => c.source.startsWith('work/'))))) {
   const { volumes } = await library();
-  for (const { book, url, items } of volumes) {
-    if (book.visibility !== 'public') continue;
-    items.forEach(({ work }, i) => {
-      if (work.draft || work.locked) return;
-      const key = work.listed ? work.slug : 'work/' + work.slug;
-      if (!work.listed && !sources.has(key))
-        sources.set(key, { ...work, url: url + '#chapter-' + (i + 1) });
-      const source = sources.get(key);
-      if (includeBooks && source && !seen.has(work.slug)) {
-        collected.push(source);
-        seen.add(work.slug);
-      }
-    });
+  for (const work of publicPieces(volumes)) {
+    const key = work.listed ? work.slug : 'work/' + work.slug;
+    if (!work.listed) sources.set(key, work);
+    const source = sources.get(key);
+    if (includeBooks && source && !seen.has(work.slug)) collected.push(source);
   }
 }
 const chosen = shelf.cards.flatMap(card => {

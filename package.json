@@ -1,11 +1,11 @@
 {
   "name": "astro-theme-asterquire",
-  "version": "0.2.4-beta",
+  "version": "0.2.5-beta",
   "private": true,
   "asterquire": {
     "theme": 1,
     "format": 1,
-    "version": "0.2.4-beta",
+    "version": "0.2.5-beta",
     "capabilities": [
       "articles",
       "library",

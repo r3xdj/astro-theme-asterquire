@@ -108,7 +108,11 @@
 3. 若希望某篇只收進合集，不建立獨立文章網址，請在 `source/_works/poetry/`、`essays/` 或 `fiction/` 中新增含 `title` 的 Markdown 原稿，參考[留白](../source/_works/poetry/margin.md)。檔名去掉 `.md` 就是作品代號。限定稿只要被任一本公開書收錄並顯示，就**人人可讀**。此類原稿不支援密碼。
 4. 確認後將 `visibility` 改為 `public` 並建置。示例書網址是 `/library/collections/before-dawn/`，請換成自己的書籍代號。逐篇點開，核對順序。
 
-**閱讀作品集**時，[目錄頁](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro)只列導覽連結與分輯篇目。從目錄選擇[序](https://asterquire.pages.dev/library/collections/before-dawn/#preface)即可閱讀獻詞和序文。只有獻詞時，頁名顯示「獻詞」。兩欄都留空就會直接從第一篇開始。已有閱讀進度時可從封面繼續上次的篇章。即使使用連續閱讀，也可以從文末按「目錄」返回。分享指定作品可在書籍網址加上 `#chapter-3`，編號依收錄順序而定。
+**閱讀作品集**時，[目錄頁](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro)與「目錄與書籤」都按輯列出篇目。獻詞（`dedication`）只在目錄頁的標題上方顯示，不另加標題。填寫 `preface` 才會產生獨立的[序](https://asterquire.pages.dev/library/collections/before-dawn/#preface)頁。序文留空時直接從第一篇開始。已有閱讀進度時可從封面繼續上次的篇章。即使使用連續閱讀，也可以從文末按「目錄」返回。封面的「書籤」直接開啟收藏段落。閱讀途中打開目錄，可對照目前篇目與輯名。手機翻頁前也能看見前後兩篇的篇名。
+
+**分享單篇**時，從目錄點開篇目後複製網址，例如[《在天亮以前》〈留白〉](https://asterquire.pages.dev/library/collections/before-dawn/#work-margin)。只要書籍代號和作品代號維持不變，重排後 `#work-margin` 仍指向同一篇。舊式 `#chapter-3` 連結仍會開啟當時排在第三位的可見篇目。
+
+**時間書架**可在 [site.json](../src/lib/site.json) 加入 `"includeCollectionWorksInTimeline": true`，顯示公開書籍中可見的作品集限定篇目。跨書收錄只顯示一次，點選後翻到第一本公開收錄的書。依寫作日 `writtenAt` 排序，未註日期的限定作品排在最後。這項設定與首頁碎片的 `includeCollectionWorks` 互相獨立。範例站兩者皆開啟，空白站皆關閉。既有網站沿用原設定，未設定的項目預設關閉。
 
 在 Studio「序與跋」填寫後記，或編輯書籍的 `afterword` 欄位。讀者能從目錄或末篇下方打開[獨立的後記頁](https://asterquire.pages.dev/library/collections/before-dawn/#afterword)。連續閱讀也會在末篇停下。後記不占篇號，不影響書籤與正文進度。留空時不會出現後記連結。
 
@@ -223,11 +227,11 @@
 
 ## 升級與回退
 
-Theme 0.2.4-beta 維持格式 1。主題和編輯器獨立編號，也可以使用其他 Markdown 編輯器。
+Theme 0.2.5-beta 維持格式 1。主題和編輯器獨立編號，也可以使用其他 Markdown 編輯器。
 
 使用 **Studio 0.3.2-beta** 時，先儲存、停止預覽並備份個站。在啟動畫面檢查既有網站，再選「建立新站或更新主題 → 升級與回退」。選取已核對版本的獨立 Theme 資料夾，按「預覽差異」檢查衝突及設定，確認後選「建立備份並在本機套用」。重新開啟並預覽網站，再決定是否提交與推送。若要復原，請在編輯核心檔案前選「回退至上次備份」。
 
-儲存檔案、關閉預覽與 Studio，備份整個個站，包含 Git 忽略的原稿。在**獨立的主題目錄**切換至 `v0.2.4-beta`，核對完整提交 SHA。請用這份主題工具預覽差異和套用更新，尤其是從 0.1 升級時。回到含有 `theme.lock.json` 的**個站目錄**執行下列指令。
+儲存檔案、關閉預覽與 Studio，備份整個個站，包含 Git 忽略的原稿。在**獨立的主題目錄**切換至 `v0.2.5-beta`，核對完整提交 SHA。請用這份主題工具預覽差異和套用更新，尤其是從 0.1 升級時。回到含有 `theme.lock.json` 的**個站目錄**執行下列指令。
 
 ```sh
 node scripts/theme.mjs verify

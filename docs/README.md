@@ -108,7 +108,11 @@ For a review, add a `work` object with `title`, optional `creator` and `label`, 
 3. For a work without a separate article route, create a Markdown file with `title` in `source/_works/poetry/`, `essays/` or `fiction/`. See [Margin](../source/_works/poetry/margin.md). Use its filename without `.md` as the slug. A visible work in any public book is **public**. Book-only manuscripts do not support passwords.
 4. Set `visibility` to `public` and build. Check `/library/collections/before-dawn/` in the sample or substitute your book ID. Follow every entry and verify the order.
 
-**Reading a collection.** [Contents](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro) lists only sections and links. Open the [preface](https://asterquire.pages.dev/library/collections/before-dawn/#preface) to read the dedication and preface. With just a dedication, the page is titled *Dedication*. Leave both fields blank to start with the first piece. Returning readers can resume from the cover. The **Contents** link at the bottom returns to the list, even in continuous mode. Link to a specific piece with `#chapter-3` (the number follows the book order).
+**Reading a collection.** [Contents](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro) and the reader menu group pieces by section. The dedication appears above the contents heading without a title of its own. Fill in `preface` to add a separate [preface](https://asterquire.pages.dev/library/collections/before-dawn/#preface) page. Leave it blank to start with the first piece. Returning readers can resume from the cover. The **Contents** link at the bottom returns to the list, even in continuous mode. The cover’s **Bookmarks** button goes straight to saved passages. The in-reader contents menu keeps the section name in view. On a phone, check the titles below the previous and next links before turning the page.
+
+**Share a piece.** Open it from the contents and copy the URL, for example [Before dawn · Margin](https://asterquire.pages.dev/library/collections/before-dawn/#work-margin). The `#work-margin` link stays with the piece when its position changes. Keep the book ID and work slug unchanged. Older `#chapter-3` links still point to the third visible piece.
+
+**Time shelf.** Set `"includeCollectionWorksInTimeline": true` in [site.json](../src/lib/site.json) to include visible book-only works from public collections. Each appears once, linked to its first public placement. Dated pieces use `writtenAt`. Undated pieces appear last. This setting and the homepage `includeCollectionWorks` switch are independent. Both are on for the example site and off for blank sites. Existing sites keep their settings, with missing switches treated as off.
 
 Fill in the book’s `afterword` to add a [separate afterword page](https://asterquire.pages.dev/library/collections/before-dawn/#afterword). Readers can open it from the contents or the end of the last piece, even in continuous mode. It leaves chapter numbers, bookmarks and reading progress intact. Leave the field blank to omit the page and its links.
 
@@ -223,11 +227,11 @@ The page can finish loading while the counter downloads. After four seconds the 
 
 ## Updates
 
-Theme 0.2.4-beta uses format 1. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
+Theme 0.2.5-beta uses format 1. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
 
 In **Studio 0.3.2-beta**, save your work, stop previews and back up your site. On the start screen, check your existing site, then choose **Create a site or update a theme → Update or restore**. Select a separate local copy of the verified Theme release. Choose **Review changes**, check conflicts and settings, then **Back up and apply locally**. Reopen and preview the site before committing or pushing. To undo the upgrade, choose **Restore last backup** before editing any core files.
 
-Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.4-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
+Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.5-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
 
 ```sh
 node scripts/theme.mjs verify
