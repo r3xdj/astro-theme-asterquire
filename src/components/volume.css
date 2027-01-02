@@ -36,10 +36,15 @@
   padding: 12px;
 }
 .volume-intro {
-  padding: 4em 1em 2em;
-  scroll-margin-top: 52px;
+  padding: clamp(2em, 7svh, 4em) 1em 2em;
+  scroll-margin-top: 60px;
   font: var(--story-font, 20px)/var(--story-spacing, 2) var(--book-serif);
 }
+.volume-intro:focus { outline: none; }
+/* Keep the title page separate during hydration and with scripts disabled.
+   Native chapter anchors still reveal the text without the reader script. */
+.novel:has(.volume-intro:not([hidden])):not(:has(.novel-chapter:target))
+  :is(.novel-chapter, .story-end, .reader-turn) { display: none; }
 .volume-intro blockquote {
   margin: 0 auto 3em;
   font-style: italic;
@@ -57,16 +62,49 @@
   cursor: pointer;
   letter-spacing: 0.22em;
 }
+.volume-parts h2 {
+  text-align: center;
+  margin: 1.6em auto 1em;
+  letter-spacing: .16em;
+  font-size: 1.35em;
+}
 .volume-parts h3 {
-  margin: 1.8em 0 0.7em;
-  font-size: 1.1em;
-  letter-spacing: 0.13em;
+  margin: 1.75em 0 .35em;
+  color: var(--page-muted);
+  font-size: .82em;
+  letter-spacing: .12em;
 }
 .volume-parts a {
-  display: block;
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  align-items: baseline;
   border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   padding: 0.45em 0;
 }
+.volume-parts a span {
+  color: var(--page-muted);
+  font-family: Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  font-size: .82em;
+  align-self: baseline;
+}
+.novel[data-contents] :is(.reader-turn, .toggle-mark, .story-progress, .novel-line) {
+  display: none;
+}
+.novel[data-contents] .light-toggle { margin-left: auto; }
+.novel .volume-index {
+  display: block;
+  padding: .6em 0;
+  color: var(--page-muted);
+  text-underline-offset: .3em;
+}
+.reader-turn:has(.volume-index) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.reader-turn:has(.volume-index) a { max-width: none; }
+.reader-turn .volume-index { grid-column: 2; }
+.reader-turn .story-next { text-align: end; }
 .volume-parts a:hover,
 .volume-byline a:hover {
   text-decoration: underline;
@@ -77,16 +115,6 @@
   max-width: 100%;
   max-height: 68svh;
   margin: 0 auto 3em;
-}
-.novel [data-format='poem'] .chapter-copy {
-  width: fit-content;
-  max-width: 100%;
-  margin: auto;
-  text-align: left;
-}
-.novel [data-format='poem'] .chapter-copy p {
-  white-space: normal;
-  text-indent: 0;
 }
 .novel [data-work] .chapter-copy {
   overflow-wrap: anywhere;
@@ -108,6 +136,74 @@
 }
 .volume-byline span {
   margin-left: auto;
+}
+.volume-byline time { margin-inline-end: 1em; }
+
+/* Keep the plate and verse together only when the longest line fits.
+   A wide picture or a larger reader font naturally moves the poem below. */
+.novel .novel-chapter[data-format='poem'] {
+  padding-top: clamp(28px, 6svh, 64px);
+}
+.novel [data-format='poem'] .scene {
+  padding: 0 0 clamp(22px, 4svh, 44px);
+}
+.novel [data-format='poem'] .scene h2 {
+  font-size: clamp(26px, 1.6 * var(--story-font, 20px), 42px);
+  margin: .22em 0 .32em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.novel [data-format='poem'] .scene::after {
+  margin: auto;
+  width: 112px;
+  font-size: 12px;
+  line-height: 1.4;
+  background: linear-gradient(to right, transparent, currentColor 35%, transparent 35% 65%, currentColor 65%, transparent)
+    center / 100% 1px no-repeat;
+}
+.poem-leaf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  font-size: var(--story-font, 20px);
+  gap: 1.1em clamp(36px, 7vw, 84px);
+}
+.poem-plate {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  max-height: min(48svh, 21em);
+  width: auto;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 10px 26px -10px #11132b40, 0 0 0 1px #35364b12;
+}
+.novel .poem-leaf .chapter-copy {
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+  margin-block: auto;
+  text-align: start;
+}
+.novel .poem-leaf .chapter-copy p {
+  white-space: normal;
+  text-indent: 0;
+  margin: 0 0 1.25em;
+}
+.novel .poem-leaf .chapter-copy > :last-child { margin-bottom: 0; }
+.novel [data-format='poem'] .volume-byline {
+  margin-top: clamp(28px, 5svh, 60px);
+  padding-top: 1em;
+  border-top: 1px solid var(--page-rule);
+  font-size: .9rem;
+  align-items: baseline;
+}
+.novel [data-format='poem'] .story-stop { margin-top: 28px; }
+@media (max-width: 660px) {
+  .poem-leaf { flex-direction: column; align-items: center; gap: .95em; }
+  .poem-plate { max-height: min(34svh, 16em); }
+  .novel [data-format='poem'] .scene { padding-bottom: 20px; }
 }
 @media (max-width: 580px) {
   .novel[data-season] .novel-cover::before {background:linear-gradient(160deg,#0b1028eb,#0b1028a8 45%,transparent 78%)}

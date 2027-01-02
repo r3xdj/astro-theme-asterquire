@@ -292,6 +292,7 @@ for (const [version, commit] of [
   ['0.2.0-beta','f7d3a2b8d3baa4d435152e7722bdea93867dd979'],
   ['0.2.1-beta','1a2d22618e10564245e26bccf3e1ae2515b991be'],
   ['0.2.2-beta','2d6a593d9ecfb9a871d4389f66392b9c2673fd68'],
+  ['0.2.3-beta','0caa2c43b547929f8d3436e217044eeb04747eb2'],
 ]) test('upgrade and restore an original '+version+' starter', t => {
   const temp = workspace(t)
   const checkout = path.join(temp,'starter')
@@ -455,8 +456,26 @@ test('empty site → English publication, locked article, drafts and image integ
   save(dir,'src/lib/appearance.json',json({...appearance,images:{enabled:true,quality:70,maxWidth:320}}))
   const ui = get(dir,'src/lib/presentation.json')
   save(dir,'src/lib/presentation.json',json({...ui,statistics:true}))
+  const poem = token(), exclusive = token(), volume = token()
+  save(dir,'source/_posts/'+poem+'.md',
+    '---\ntitle: '+poem+'\ndate: "2024-02-29"\nfragment: poem\ncategories: [Fragments]\n---\n'+label+'\n'+title)
+  save(dir,'source/_works/poetry/'+exclusive+'.md','---\ntitle: '+exclusive+'\n---\n'+label+'\n\n'+title)
+  const template = get(root,'source/_collections/library.json').books[0]
+  save(dir,'source/_collections/library.json',json({version:1,notes:[],books:[{
+    ...template,id:volume,type:'poetry',sections:[{title,works:[poem,exclusive].map(slug=>({slug,hidden:false}))}],
+  }]}))
   build(dir)
   verifyLinks(dist)
+  const reader = load(read(dist,'library/collections/'+volume+'/index.html'))
+  assert.equal(reader('.volume-parts a').length,2)
+  assert.equal(reader('.volume-intro .novel-chapter').length,0)
+  assert.equal(reader('.poem-leaf').length,2)
+  assert.equal(reader('#chapter-2 .poem-leaf p').length,2)
+  assert.equal(reader('#chapter-2 .volume-byline time').length,0)
+  assert.equal(reader('#chapter-1 .volume-byline time').text().trim(),'Published 2024-02-29')
+  const credit = load(read(dist,poem+'/index.html'))('.fragment-signature time')
+  assert.equal(credit.attr('datetime'),'2024-02-29')
+  assert.match(credit.text(),/Published/)
   for (const file of ['index.html','about/index.html']) {
     const html = load(read(dist,file))
     assert.equal(html('script[data-counter]').attr('data-origin'),site)

@@ -1,5 +1,6 @@
 ---
 title: 留白
+cover: /img/margin.svg
 fragment: poem
 writtenAt: '2025-10-20'
 ---

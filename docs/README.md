@@ -106,6 +106,10 @@ For a review, add a `work` object with `title`, optional `creator` and `label`, 
 3. For a work without a separate article route, create a Markdown file with `title` in `source/_works/poetry/`, `essays/` or `fiction/`. See [Margin](../source/_works/poetry/margin.md). Use its filename without `.md` as the slug. A visible work in any public book is **public**. Book-only manuscripts do not support passwords.
 4. Set `visibility` to `public` and build. Check `/library/collections/before-dawn/` in the sample or substitute your book ID. Follow every entry and verify the order.
 
+**Reading a collection.** Open [the contents](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro) to browse the preface and titles. Choose a piece to start reading. The **Contents** link at the bottom returns to that list, even in continuous mode. Link to a specific piece with `#chapter-3` (the number follows the book order).
+
+For a poem, set `fragment: poem` and optionally `cover: /img/margin.svg` on the work itself. The reader pairs the illustration with the verse when both fit and stacks them on narrow screens. Separate stanzas with blank lines. Use `writtenAt` for a known writing date. When omitted, published poems and essays show their publication date. An undated book-only work keeps just the credit.
+
 The library also lists novels and standalone poems and essays without a review card. In `notes`, add a record with `slug`, `quotes`, `note`, `date` (ISO date or empty string) and `listing` (`auto`, `show` or `hide`). Use exact quotations from the text. Check `/library/works/` and `/library/timeline/`. Use the year buttons on the timeline to jump to a period. A listing preference only changes discovery. If a book is missing, check that it contains at least one visible, published work.
 
 **Keep your place.** Open the reader, choose a chapter and use the bookmark button at the current paragraph. Open the reader panel to revisit or remove marks, mark chapters read and adjust text size, line spacing, paper or lighting. Reload and try Resume. The browser stores these choices locally. Clearing site data, changing origins or switching browsers can lose access. Keep slugs and book IDs stable. When moving a site under a different base on the same origin, preserve the previous `readerKey` and `themeKey` in [services.json](../src/lib/services.json).
@@ -213,11 +217,11 @@ The page can finish loading while the counter downloads. After four seconds the 
 
 ## Updates
 
-Theme 0.2.3-beta uses format 1. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
+Theme 0.2.4-beta uses format 1. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
 
 In **Studio 0.3.2-beta**, save your work, stop previews and back up your site. On the start screen, check your existing site, then choose **Create a site or update a theme → Update or restore**. Select a separate local copy of the verified Theme release. Choose **Review changes**, check conflicts and settings, then **Back up and apply locally**. Reopen and preview the site before committing or pushing. To undo the upgrade, choose **Restore last backup** before editing any core files.
 
-Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.3-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
+Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.4-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
 
 ```sh
 node scripts/theme.mjs verify

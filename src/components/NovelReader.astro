@@ -2,7 +2,7 @@
 import { t,locale,titleFor } from '../lib/site';
 import { bookChapters } from '../lib/fiction';
 import type { Post } from '../lib/content';
-import { volumeChapters,fontOf, type Volume } from '../lib/library';
+import { volumeChapters, fontOf, readingDate, type Volume } from '../lib/library';
 import { devBuild } from '../lib/content-paths.mjs';
 import BookExtras from './BookExtras.astro'
 import '@fontsource/lxgw-wenkai-tc/400.css'
@@ -13,7 +13,12 @@ const { post,volume } = Astro.props as {post: Post;volume?:Volume};
 const book=volume?.book;
 const preview = import.meta.env.DEV || devBuild || post.draft || !!post.locked || (!book && !post.listed) ||
   process.env.ASTERQUIRE_LIBRARY === '1' || process.env.ASTERQUIRE_DESIGN === '1';
-const chapters=volume?volumeChapters(volume):bookChapters(post);
+// A standalone Studio manuscript has no enclosing volume. Keep poems intact,
+// including any stanza headings that a fiction reader would split into chapters.
+const poemPreview = !volume && !post.url && post.fragment === 'poem';
+const chapters=volume?volumeChapters(volume):poemPreview
+  ? [{title:post.title, body:post.html, number:'01', light:bookChapters(post)[0].light}]
+  : bookChapters(post);
 const serial=post.novel?.status==='serial';
 const short=chapters.length===1 && !serial;
 const story=post.description;
@@ -25,7 +30,7 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
     {post.cover && <img class="novel-landscape" src={post.cover} alt="" fetchpriority="high"/>}
     {chapters[0].light==='rain' && <div class="novel-rain" aria-hidden="true"></div>}
     <div class="novel-intro">
-      <div class="novel-eyebrow"><a href="/library/">{titleFor('library')}</a><i></i>{book?book.author+'　·　'+(serial?t.rGrowing:t.rComplete):serial?t.rSerial:short?t.rShortStory:t.rFinished}</div>
+      <div class="novel-eyebrow"><a href="/library/">{titleFor('library')}</a><i></i>{book?book.author+'　·　'+(serial?t.rGrowing:t.rComplete):poemPreview?t.rPoem:serial?t.rSerial:short?t.rShortStory:t.rFinished}</div>
       <h1 id="novel-title">{post.title}</h1>
       <p class="novel-deck">{story}</p>
       <div class="novel-facts">{book?chapters.length+' '+(chapters.length===1?t.rPiece:t.rPieces)+'　 ·　':short?'':(serial?t.rUpTo:t.rTotal)+chapters.length+(locale==='en'?'':' '+t.rStoryChapter)+'　 ·　'}{post.words.toLocaleString(locale)} {t.rWord}　 ·　{t.rTime.replace('%',String(post.minutes))}</div>
@@ -46,7 +51,7 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
       </a>)}
     </nav>}
   </section>
-  <article class="novel-paper" aria-label={book?t.rCollectionText:t.rNovelText}>
+  <article class="novel-paper" aria-label={book?t.rCollectionText:poemPreview?t.rPoem:t.rNovelText}>
     <div class="book-sky" aria-hidden="true" data-pagefind-ignore>
       {post.cover && <img class="sky-photo" src={post.cover} alt=""/>}
       <div class="weather rain"></div><div class="weather night"></div>
@@ -67,25 +72,45 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
       <div class="novel-line"></div>
     </div>
     <div class="story-pages">
-      {book && <div class="volume-intro" id="volume-intro">
+      {book && <div class="volume-intro" id="volume-intro" tabindex="-1">
         {book.dedication && <blockquote>{book.dedication}</blockquote>}
         {book.preface && <details open><summary>{t.rPreface}</summary><p>{book.preface}</p></details>}
-        <div class="volume-parts">{volume!.items.map(({section,work},i)=><>
+        <div class="volume-parts" role="navigation" aria-label={t.rIndex}>
+          <h2>{t.rIndex}</h2>
+          {volume!.items.map(({section,work},i)=><>
           {section!==volume!.items[i-1]?.section && <h3>{section}</h3>}
-          <a href={'#chapter-'+(i+1)}>{String(i+1).padStart(2,'0')}　{work.title}</a>
+          <a href={'#chapter-'+(i+1)}><span>{String(i+1).padStart(2,'0')}</span>{work.title}</a>
         </>)}</div>
       </div>}
-      {chapters.map((c,i) => <section class="novel-chapter" data-work={volume?.items[i].work.slug} data-format={volume?.items[i].work.fragment} id={'chapter-'+(i+1)}>
+      {chapters.map((c,i) => {
+        const work = volume?.items[i].work ?? (poemPreview ? post : undefined);
+        const date = work && (work.writtenAt || !work.draft) ? readingDate(work) : '';
+        return <section class="novel-chapter" data-work={work?.slug} data-format={work?.fragment} id={'chapter-'+(i+1)}>
         <div class="scene" data-light={c.light}>
 
-          <div class="story-number" data-pagefind-ignore>{book?volume!.items[i].section+'　·　'+c.number:short?'SHORT STORY':'CHAPTER　'+c.number}</div>
+          <div class="story-number" data-pagefind-ignore>{book?volume!.items[i].section+'　·　'+c.number:poemPreview?t.rPoem:short?'SHORT STORY':'CHAPTER　'+c.number}</div>
           <h2 tabindex="-1">{c.title}</h2>
         </div>
-        {volume?.items[i].work.cover && <img class="work-plate" src={volume.items[i].work.cover} alt="" loading="lazy"/>}
-        <div class="chapter-copy" set:html={c.body} />
-        {volume && <div class="volume-byline">{volume.items[i].work.url?<a href={volume.items[i].work.url}>{t.rOriginal} ↗</a>:<small>{t.rExclusive}</small>}<span>{volume.items[i].work.writtenAt?.slice(0,10)}　{volume.items[i].work.signature ?? book!.author}</span></div>}
+        {work?.fragment === 'poem' ? (
+          <div class="poem-leaf">
+            {work.cover && <img class="poem-plate" src={work.cover} alt="" loading="lazy" decoding="async"/>}
+            <div class="chapter-copy" set:html={c.body} />
+          </div>
+        ) : <>
+          {work?.cover && <img class="work-plate" src={work.cover} alt="" loading="lazy"/>}
+          <div class="chapter-copy" set:html={c.body} />
+        </>}
+        {work && volume && <div class="volume-byline">
+          {work.url ? <a href={work.url}>{t.rOriginal} ↗</a> : <small>{t.rExclusive}</small>}
+          <span>
+            {date && <time datetime={date}>
+              {work.writtenAt ? t.rWritten : t.rPosted} {date}
+            </time>}
+            {work.signature ?? book!.author}
+          </span>
+        </div>}
         <div class="story-stop" data-pagefind-ignore><button class="read-switch" data-idx={i}>{t.rReadMark}</button></div>
-      </section>)}
+      </section>})}
       <div class="story-end" data-pagefind-ignore>
         {book?.afterword && <details><summary>{t.rAfterword}</summary><p>{book.afterword}</p></details>}
         {book?.back && <img class="back-plate" src={book.back} alt={t.rBackCover} loading="lazy"/>}
@@ -96,6 +121,7 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
       {!volume && post.url && <BookExtras post={post}/>}
       <div class="reader-turn" data-pagefind-ignore>
         <a class="story-prev" href="#cover">← {t.rCover}</a>
+        {book && <a class="volume-index" href="#volume-intro">{t.rIndex}</a>}
         <a class="story-next" href="#cover">{t.rReturnCover} ↑</a>
       </div>
     </div>
@@ -103,6 +129,7 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
   <dialog class="reader-dialog" data-pagefind-ignore>
     <form method="dialog"><strong>{t.rTOC}</strong><button aria-label={t.rClose}>×</button></form>
     <div class="reader-index">
+      {book && <a class="volume-index" href="#volume-intro">{t.rIntro} · {t.rIndex}</a>}
       {chapters.map((c,i)=><div class="chapter-row"><a href={'#chapter-'+(i+1)}><span>{c.number}</span>{volume?volume.items[i].section+'　':''}{c.title}</a><button class="read-switch" data-idx={i}>{t.rUnread}</button></div>)}
       {serial && <p>{t.rSerial}　{post.novel?.next}</p>}
       <h3>{t.rMyBookmarks}</h3><div class="mark-list"></div>

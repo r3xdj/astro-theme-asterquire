@@ -79,7 +79,8 @@ if (blank) {
   "_posts/2025-10/air.md",
   "public/observatory/index.html",
   "_posts/2025-10/polar-paper/dial.svg",
-  "img/jetty.svg"
+  "img/jetty.svg",
+  "img/margin.svg"
 ]) {
     const body = read(root,'source/'+name)
     if (body === null) throw Error('Missing starter content. Use a clean checkout.')

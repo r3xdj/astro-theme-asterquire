@@ -67,7 +67,7 @@ const summary = post.description && post.description !== post.title ? post.descr
       <footer><span>{post.work ? t.rReview : t.rEssay} · {t.rWordCount.replace('%',post.words.toLocaleString(locale))}</span></footer>
     </div> : full || short || pages.length === 1 ? <div class:list={['note-lines', { prose: full && !simple }]} set:html={poem || photo ? $.html() : post.html} /> :
     <div class="note-lines">{Array.from(summary || '').slice(0,120).join('')}{Array.from(summary || '').length > 120 && '…'}</div>}
-  {post.signature && <FragmentSignature name={post.signature} writtenAt={full ? post.writtenAt : undefined} />}
+  {post.signature && <FragmentSignature name={post.signature} writtenAt={full ? post.writtenAt : undefined} published={full && !post.draft ? post.date : undefined} />}
   {!full && (flip || preview || (!short && pages.length !== 1)) &&
     <div class="note-foot"><a href={post.url}>{preview ? t.rResume : t.readMore} ↗</a></div>}
 </div>

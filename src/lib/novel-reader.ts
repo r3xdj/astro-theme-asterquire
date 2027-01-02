@@ -24,7 +24,9 @@ function init(root: HTMLElement) {
   const chapters = all('.novel-chapter');
   const lines = chapters.map((c) => Array.from(c.querySelectorAll('p')));
   const stars = all('.chapter-sky a');
-  const index = all('.reader-index a');
+  const index = all('.reader-index .chapter-row a');
+  const intro = root.querySelector<HTMLElement>('.volume-intro');
+  let contents = !!intro;
   const paper = find('.novel-paper');
   const bar = find('.reader-bar');
   const panel = find<HTMLDialogElement>('dialog');
@@ -164,26 +166,29 @@ function init(root: HTMLElement) {
   quiet.addEventListener('change', setSky);
   document.addEventListener('visibilitychange', setSky);
   function render() {
+    root.toggleAttribute('data-contents', contents);
+    if (intro) intro.hidden = !contents;
     root.style.setProperty('--story-font', size.value + 'px');
     root.style.setProperty('--story-spacing', spacing.value);
     root.dataset.paper = state.paper;
     setSky();
     chapters.forEach((el, i) => {
-      el.hidden = !state.full && i !== active;
+      el.hidden = contents || (!state.full && i !== active);
       for (const a of [stars[i], index[i]]) {
         if (!a) continue;
         if (i === active) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       }
     });
-    find('.story-end').hidden = !state.full && active !== chapters.length - 1;
+    find('.story-end').hidden = contents || (!state.full && active !== chapters.length - 1);
     prev.hidden = state.full;
     prev.href = active ? hash(active - 1) : '#cover';
-    prev.textContent = active ? '← ' + reading.rPrevChapter : '← ' + reading.rCover;
+    prev.textContent = '← ' + (active ? (intro ? reading.rPrevious : reading.rPrevChapter) : reading.rCover);
     const final = state.full || active === chapters.length - 1;
     next.href = final ? '#cover' : hash(active + 1);
     next.textContent = final
       ? reading.rReturnCover + ' ↑'
+      : intro ? reading.rNext + ' →'
       : reading.rNextChapter + '　' + index[active + 1].lastChild?.textContent + ' →';
     updateCover();
   }
@@ -210,8 +215,7 @@ function init(root: HTMLElement) {
   function track() {
     frame = 0;
     if (paper.getBoundingClientRect().top > 1) return;
-    const intro = find('.volume-intro');
-    if (intro && intro.getBoundingClientRect().bottom > bar.offsetHeight + 30) return;
+    if (contents) return;
     if (state.full) {
       let chapter = 0;
       chapters.forEach((c, i) => {
@@ -246,16 +250,28 @@ function init(root: HTMLElement) {
       updateCover();
     }, 250);
   }
+  function showContents(push = true) {
+    if (!intro) return;
+    if (panel.open) panel.close();
+    if (push && location.hash !== '#volume-intro') history.pushState(null, '', '#volume-intro');
+    contents = true;
+    render();
+    intro.scrollIntoView({ block: 'start', behavior: 'instant' });
+    intro.focus({ preventScroll: true });
+  }
   function navigate(p?: Position, push = true) {
     if (panel.open) panel.close();
     if (push && location.hash !== (p ? hash(p.chapter) : '#cover'))
       history.pushState(null, '', p ? hash(p.chapter) : '#cover');
     if (!p) {
+      contents = !!intro;
+      render();
       store();
       updateCover();
       window.scrollTo(0, 0);
       return;
     }
+    contents = false;
     active = p.chapter;
     render();
     const line = lines[active][p.paragraph];
@@ -276,6 +292,11 @@ function init(root: HTMLElement) {
   root.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (intro && link.hash === '#volume-intro') {
+      e.preventDefault();
+      showContents();
+      return;
+    }
     const idx = chapters.findIndex((c) => '#' + c.id === link.hash);
     if (idx < 0 && link.hash !== '#cover') return;
     e.preventDefault();
@@ -336,7 +357,7 @@ function init(root: HTMLElement) {
     listMarks();
     find('.reader-index').hidden = style;
     find('.reader-options').hidden = !style;
-    find('form strong').textContent = style ? reading.rSettings : reading.rSection;
+    find('form strong').textContent = style ? reading.rSettings : intro ? reading.rBookmarks : reading.rSection;
     panel.showModal();
     panel.scrollTop = 0;
     if (!style) index[active].scrollIntoView({ block: 'nearest' });
@@ -370,6 +391,10 @@ function init(root: HTMLElement) {
     });
     if (state.light !== 'off') preferred = state.light;
     render();
+    if (contents) {
+      store();
+      return;
+    }
     const line = lines[active][saved.paragraph];
     const y =
       (line || chapters[active]).getBoundingClientRect().top +
@@ -412,12 +437,17 @@ function init(root: HTMLElement) {
     { passive: true },
   );
   window.addEventListener('pagehide', store);
-  window.addEventListener('popstate', () =>
-    navigate(currentHash() < 0 ? undefined : at(currentHash()), false),
-  );
+  window.addEventListener('popstate', () => {
+    if (intro && location.hash === '#volume-intro') showContents(false);
+    else navigate(currentHash() < 0 ? undefined : at(currentHash()), false);
+  });
   const restart = location.hash === '#begin';
-  const initial = restart ? 0 : currentHash();
-  if (initial >= 0) {
+  const previewPoem = !intro && root.hasAttribute('data-preview-reader') &&
+    chapters[0].dataset.format === 'poem' && location.hash !== '#cover';
+  const initial = restart || previewPoem ? 0 : currentHash();
+  if (intro && location.hash === '#volume-intro') {
+    requestAnimationFrame(() => showContents(false));
+  } else if (initial >= 0) {
     const target =
       !restart && state.last?.chapter === initial && !location.search.includes('studio-chapter')
         ? state.last

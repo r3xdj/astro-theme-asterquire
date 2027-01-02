@@ -1,11 +1,12 @@
 ---
 import { t } from '../lib/site'
-const { name, writtenAt } = Astro.props as { name: string; writtenAt?: string };
-const label = writtenAt?.replace(/-0?/g, '.').replace('T', ' ');
+const { name, writtenAt, published } = Astro.props as { name: string; writtenAt?: string; published?: string };
+const date = writtenAt || published;
+const label = date?.replace(/^(\d{4})-0?(\d+)-0?(\d+)/, '$1.$2.$3').replace('T', ' ');
 ---
 <div class="fragment-signature" data-pagefind-ignore>
   {name}
-  {writtenAt && <time datetime={writtenAt}>{t.rWrittenOn} {label}</time>}
+  {date && <time datetime={date}>{writtenAt ? t.rWrittenOn : t.rPosted} {label}</time>}
 </div>
 <style>
   time { display:block; color:var(--muted); font-size:15px; letter-spacing:.04em; }

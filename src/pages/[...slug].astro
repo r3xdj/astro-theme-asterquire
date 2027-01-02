@@ -104,7 +104,7 @@ const related = all.filter(candidate => post?.references?.includes(candidate.slu
               <EssayArt src={post.cover} full />}
             <Fragment set:html={post.html} />
             {isFragment && post.signature &&
-            <FragmentSignature name={post.signature} writtenAt={post.writtenAt} />}</article>}
+            <FragmentSignature name={post.signature} writtenAt={post.writtenAt} published={!post.draft ? post.date : undefined} />}</article>}
         {!post.locked && <BookExtras post={post}/>}
         {current >= 0 && feature('seriesNext') && <nav class="series-next" data-pagefind-ignore aria-label={t.rSeries}>
           {series[current-1] && <a rel="prev" href={series[current-1].url}>← {t.rPrevious}<strong>{series[current-1].title}</strong></a>}

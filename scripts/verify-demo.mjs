@@ -17,9 +17,10 @@ async function fetchPublic(route) {
 
 // Exercise the same public example in the build directory and after a release.
 async function checkShowcase() {
-  const [index, article, css] = live
-    ? await Promise.all(['/', '/night-shift/', '/reading.css'].map(fetchPublic))
-    : [read('index.html'), read('night-shift/index.html'), read('reading.css')]
+  const book = 'library/collections/before-dawn/'
+  const [index, article, css, volume, plate] = live
+    ? await Promise.all(['/', '/night-shift/', '/reading.css', '/'+book, '/img/margin.svg'].map(fetchPublic))
+    : [read('index.html'), read('night-shift/index.html'), read('reading.css'), read(book+'index.html'), read('img/margin.svg')]
   const home = load(index)
   const page = load(article)
   const version = 'Asterquire Theme v'+pkg.asterquire.version
@@ -37,7 +38,17 @@ async function checkShowcase() {
   assert(tables.last().find('td:not(.short-cell)').length > 0)
   assert(page('#article-content .code-block code').text().includes('| ---: | :--- | :---: |'))
   assert(css.includes('.table-scroll') && css.includes('.short-cell'))
-  console.log(version+' · home, table example and stylesheet verified.')
+  const reader = load(volume)
+  assert.equal(reader('.volume-parts a').length,3)
+  assert.equal(reader('.volume-intro .chapter-copy').length,0)
+  assert.equal(reader('.volume-parts a').last().attr('href'),'#chapter-3')
+  assert.equal(reader('.reader-turn .volume-index').attr('href'),'#volume-intro')
+  const poem = reader('#chapter-3[data-format="poem"] .poem-leaf')
+  assert.equal(poem.find('.poem-plate').attr('src'),(live ? '/' : base)+'img/margin.svg')
+  assert.equal(poem.find('.chapter-copy br').length,2)
+  assert.equal(reader('#chapter-2 .poem-leaf').length,0)
+  assert(plate.includes('<svg'))
+  console.log(version+' · home, tables, contents and illustrated poetry verified.')
 }
 
 if (live) {
