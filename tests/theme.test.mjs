@@ -291,6 +291,7 @@ for (const [version, commit] of [
   ['0.1.0-beta','d658de3af177e8b1857c5444114bd3b842337c8c'],
   ['0.2.0-beta','f7d3a2b8d3baa4d435152e7722bdea93867dd979'],
   ['0.2.1-beta','1a2d22618e10564245e26bccf3e1ae2515b991be'],
+  ['0.2.2-beta','2d6a593d9ecfb9a871d4389f66392b9c2673fd68'],
 ]) test('upgrade and restore an original '+version+' starter', t => {
   const temp = workspace(t)
   const checkout = path.join(temp,'starter')
@@ -372,6 +373,7 @@ test('empty site → English publication, locked article, drafts and image integ
   save(dir,'src/lib/site.json',json({...config,tags:true}))
   const dist = build(dir)
   verifyLinks(dist)
+  assert.doesNotMatch(read(dist,'index.html'), /busuanzi|statistics\.js|data-counter-status/)
   assert.match(read(dist,'index.html'),/lang="en"/)
   assert.equal(load(read(dist,'index.html'))('#articles .empty-state').text().trim(),'No articles published yet.')
   assert.equal(load(read(dist,'index.html'))('#post-search, [data-library-navigation]').length,0)
@@ -451,8 +453,17 @@ test('empty site → English publication, locked article, drafts and image integ
   writeFileSync(image,pixels)
   const appearance = get(dir,'src/lib/appearance.json')
   save(dir,'src/lib/appearance.json',json({...appearance,images:{enabled:true,quality:70,maxWidth:320}}))
+  const ui = get(dir,'src/lib/presentation.json')
+  save(dir,'src/lib/presentation.json',json({...ui,statistics:true}))
   build(dir)
   verifyLinks(dist)
+  for (const file of ['index.html','about/index.html']) {
+    const html = load(read(dist,file))
+    assert.equal(html('script[data-counter]').attr('data-origin'),site)
+    assert.equal(html('script[src="'+base+'statistics.js"][defer]').length,1)
+    assert.equal(html('script[src*="ibruce"]').length,0)
+  }
+  assert.equal(load(read(dist,'index.html'))('[data-counter-status] [role=status]').attr('data-loading'),'Loading…')
   assert.ok(read(dist,'resources/index.html').includes(legacyStamp))
   const badges = load(read(dist,'about/index.html'))('.profile-fields li')
   assert.equal(badges.eq(0).find('path').attr('d'),describeBadge('Cryptography').path)

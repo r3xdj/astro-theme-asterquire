@@ -5,17 +5,28 @@ const posts = await getPosts(false);
 const words = posts.reduce((total, post) => total + post.words, 0);
 ---
 <dl class="site-stats" aria-label={t.pgStat} data-pagefind-ignore>
-  <dt>{t.articles}</dt><dd>{t.pgArticleTotal.replace('{n}', posts.length.toLocaleString(locale))}</dd>
-  <dt title={t.pgWordHelp}>{t.pgWordCount}</dt>
-  <dd>{t.pgWords.replace('{n}', words.toLocaleString(locale))}</dd>
-  <dt title={t.pgVisitorsHelp}>{t.pgVisitors}</dt><dd id="busuanzi_value_site_uv">—</dd>
-  <dt title={t.pgViewsHelp}>{t.pgViews}</dt><dd id="busuanzi_value_site_pv">—</dd>
+  <div>
+    <dt>{t.articles}</dt><dd>{t.pgArticleTotal.replace('{n}', posts.length.toLocaleString(locale))}</dd>
+    <dt title={t.pgWordHelp}>{t.pgWordCount}</dt>
+    <dd>{t.pgWords.replace('{n}', words.toLocaleString(locale))}</dd>
+  </div>
+  <div data-counts hidden>
+    <dt title={t.pgVisitorsHelp}>{t.pgVisitors}</dt><dd data-uv></dd>
+    <dt title={t.pgViewsHelp}>{t.pgViews}</dt><dd data-pv></dd>
+  </div>
+  <div data-counter-status hidden>
+    <dt>{t.pgVisitors} / {t.pgViews}</dt>
+    <dd>
+      <span role="status" data-loading={t.pgCounting} data-slow={t.pgCountSlow} data-failed={t.pgCountFailed}></span>
+      <button type="button" hidden>{t.pgCountRetry}</button>
+    </dd>
+  </div>
 </dl>
 <style>
   .site-stats {
     clear: both;
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 5px 8px;
     margin: 16px 0 0;
     padding-top: 14px;
@@ -24,5 +35,9 @@ const words = posts.reduce((total, post) => total + post.words, 0);
     font-size: 14px;
     line-height: 1.6;
   }
-  dd { margin: 0; text-align: end; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .site-stats > div:not([hidden]) { display: contents; }
+  .site-stats [hidden] { display: none; }
+  dd { margin: 0; text-align: end; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  [data-counter-status] dd { color: var(--muted); font-weight: 400; }
+  button { font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0 0 0 .5em; }
 </style>

@@ -198,6 +198,12 @@ Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origi
 - **Contribution graph.** Provide a GitHub profile URL in About or an account name under `identity.github`. Set `contributions` to an HTTPS URL template for compatible animated SVGs with `{theme}` standing for `light` or `dark`. Enable `features.contributions`. Check both themes and the fallback link on About. An empty template disables the graph.
 - **Visitor counts and fonts.** Review third-party requests before enabling `statistics` in `presentation.json` or `googleFonts` in `appearance.json`. Both are off by default. Use only fonts you have permission to publish.
 
+### Visitors and views
+
+Set `statistics` to `true` and keep the profile block visible on the homepage. The article and word totals come from the build. [Busuanzi](https://busuanzi.ibruce.info/) counts visits across pages, including articles. Its script runs only on the configured production origin. Check the protocol and hostname in `siteUrl` or `SITE_URL` if the two live totals are missing. Studio previews and other domains skip the counter.
+
+The page can finish loading while the counter downloads. After four seconds the card indicates a slow response. After twenty seconds it shows “Unavailable” and still accepts a late result. Use **Retry** if the script download failed. Once counting has started, the theme avoids a second request that could count the visit twice.
+
 ## Search and publishing
 
 1. Run `npm test` to verify installed theme files, then `npm run check`, `npm run build` and `npm run preview`. The production build creates the Pagefind index. Use the preview URL to check search.
@@ -207,9 +213,11 @@ Set `siteUrl` in [services.json](../src/lib/services.json) to your HTTP(S) origi
 
 ## Updates
 
-Theme 0.2.2-beta uses format 1. For the updated field picker use Studio 0.3.0-beta. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
+Theme 0.2.3-beta uses format 1. Theme and Studio versions are independent. You can also edit your site with a Markdown editor.
 
-Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.2-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
+In **Studio 0.3.2-beta**, save your work, stop previews and back up your site. On the start screen, check your existing site, then choose **Create a site or update a theme → Update or restore**. Select a separate local copy of the verified Theme release. Choose **Review changes**, check conflicts and settings, then **Back up and apply locally**. Reopen and preview the site before committing or pushing. To undo the upgrade, choose **Restore last backup** before editing any core files.
+
+Save your work, stop previews, close Studio and back up the entire site, including ignored originals. In the **separate theme checkout**, switch to `v0.2.3-beta` and verify the full commit SHA. Use this checkout for both planning and applying, especially when upgrading a 0.1 site. From the **site** directory containing `theme.lock.json`, run the following commands.
 
 ```sh
 node scripts/theme.mjs verify

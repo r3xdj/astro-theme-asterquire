@@ -1,7 +1,8 @@
 ---
 import { titleFor, locale, t, site, themeVersion } from '../lib/site';
 import { services, origin, routePath } from '../lib/services.mjs';
-const siteOrigin = Astro.site!.origin;
+import { devBuild } from '../lib/content-paths.mjs';
+const countVisits = ui.statistics && import.meta.env.PROD && !devBuild;
 import '@fontsource/lxgw-wenkai-tc/400.css';
 import { design, feature, navigation, pageTheme } from '../lib/appearance';
 import { enabledPage } from '../lib/page-policy.mjs';
@@ -31,6 +32,17 @@ const {css:style, styles} = pageTheme(route, Astro.props.categories || []);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {countVisits && <script is:inline data-origin={origin} data-counter="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js">
+      // Start the slow download early, without making the page wait for execution.
+      if (location.origin === document.currentScript.dataset.origin) {
+        const hint = document.createElement('link');
+        hint.rel = 'preload';
+        hint.as = 'script';
+        hint.href = document.currentScript.dataset.counter;
+        hint.id = 'asterquire-counter';
+        document.head.append(hint);
+      }
+    </script>}
     {robots && <meta name="robots" content={robots} />}
     {description && <meta name="description" content={description} />}
     {!noindex && <link rel="canonical" href={new URL(Astro.url.pathname, origin).href} />}
@@ -141,14 +153,7 @@ const {css:style, styles} = pageTheme(route, Astro.props.categories || []);
       .footer-credit a {white-space:nowrap}
     </style>
     <script is:inline src="/site.js" defer></script>
-    {ui.statistics && <script is:inline define:vars={{ siteOrigin }}>
-      if (location.origin === siteOrigin) {
-        const counter = document.createElement('script');
-        counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-        counter.async = true;
-        document.head.append(counter);
-      }
-    </script>}
+    {countVisits && <script is:inline src="/statistics.js" defer></script>}
     <script>
       if(import.meta.env.DEV && document.documentElement.hasAttribute('data-design-studio') && window.parent!==window) import('../lib/studio-surface');
     </script>

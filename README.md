@@ -15,7 +15,7 @@ Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). In Wi
 ```sh
 git clone https://github.com/r3xdj/astro-theme-asterquire.git
 cd astro-theme-asterquire
-git switch --detach v0.2.2-beta
+git switch --detach v0.2.3-beta
 git rev-parse HEAD
 node scripts/create.mjs ../my-site --lang en
 cd ../my-site
@@ -87,7 +87,7 @@ Run these from **your site**.
 <details>
 <summary>Compatibility, updates and rollback</summary>
 
-| Component | v0.2.2-beta |
+| Component | v0.2.3-beta |
 | --- | --- |
 | Platforms | Windows x64 and Linux x86_64. CI uses Node 24.24.0. |
 | Framework | Astro 7 with `package-lock.json` and `.npmrc` |
@@ -96,7 +96,7 @@ Run these from **your site**.
 
 The installer copies the [theme core](theme.files.json) into your site and records the source, commit and SHA-256 digests of files with LF line endings in `theme.lock.json`. Keep this file. A modified checkout or an archive without Git history can produce a null commit. Use a clean checkout pinned to a trusted revision.
 
-**Studio and Theme have independent versions.** Studio 0.3.0-beta is recommended for the new profile picker. Theme 0.2.2-beta keeps format 1. Upgrade a 0.1 or 0.2 site from a separate checkout of the new Theme.
+**Studio and Theme have independent versions.** Studio 0.3.0-beta is recommended for the new profile picker. Theme 0.2.3-beta keeps format 1. Upgrade a 0.1 or 0.2 site from a separate checkout of the new Theme.
 
 Back up the entire site, including ignored files. Check out the new theme at a verified commit in a separate directory, here `../theme-next`. In your site, run the following.
 
