@@ -44,6 +44,8 @@ async function checkShowcase() {
   assert.equal(reader('.volume-parts a').last().attr('href'),'#chapter-3')
   assert.equal(reader('.reader-turn .volume-index').attr('href'),'#volume-intro')
   const poem = reader('#chapter-3[data-format="poem"] .poem-leaf')
+  assert.equal(reader('#chapter-3').attr('data-poem-align'),'left')
+  assert.equal(reader('#chapter-2').attr('data-poem-align'),undefined)
   assert.equal(poem.find('.poem-plate').attr('src'),(live ? '/' : base)+'img/margin.svg')
   assert.equal(poem.find('.chapter-copy br').length,2)
   assert.equal(reader('#chapter-2 .poem-leaf').length,0)

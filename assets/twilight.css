@@ -461,6 +461,9 @@ html { scrollbar-gutter: stable; }
 .fragment-page #article-content.fragment-paper { position:relative; }
 .fragment-page #article-content.fragment-paper::after { display:none; }
 .fragment-paper[data-fragment=postcard] .note-lines { padding-top:36px; }
+[data-poem-align=left] { --poem-align:left; }
+[data-poem-align=center] { --poem-align:center; }
+[data-poem-align=right] { --poem-align:right; }
 .entry[data-fragment=poem] h3 { text-align:center; padding:0; margin-top:14px; }
 .entry[data-fragment=poem] .entry-text, .fragment-page #article-content[data-fragment=poem] {
   background:linear-gradient(180deg,var(--surface) 12%,color-mix(in srgb,var(--surface) 84%,transparent) 75%,color-mix(in srgb,var(--surface) 45%,transparent)),var(--landscape) center bottom / cover;

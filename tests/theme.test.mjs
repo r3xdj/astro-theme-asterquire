@@ -458,8 +458,8 @@ test('empty site → English publication, locked article, drafts and image integ
   save(dir,'src/lib/presentation.json',json({...ui,statistics:true}))
   const poem = token(), exclusive = token(), volume = token()
   save(dir,'source/_posts/'+poem+'.md',
-    '---\ntitle: '+poem+'\ndate: "2024-02-29"\nfragment: poem\ncategories: [Fragments]\n---\n'+label+'\n'+title)
-  save(dir,'source/_works/poetry/'+exclusive+'.md','---\ntitle: '+exclusive+'\n---\n'+label+'\n\n'+title)
+    '---\ntitle: '+poem+'\ndate: "2024-02-29"\nfragment: poem\npoemAlign: center\ncategories: [Fragments]\n---\n'+label+'\n'+title)
+  save(dir,'source/_works/poetry/'+exclusive+'.md','---\ntitle: '+exclusive+'\npoemAlign: right\n---\n'+label+'\n\n'+title)
   const template = get(root,'source/_collections/library.json').books[0]
   save(dir,'source/_collections/library.json',json({version:1,notes:[],books:[{
     ...template,id:volume,type:'poetry',sections:[{title,works:[poem,exclusive].map(slug=>({slug,hidden:false}))}],
@@ -470,6 +470,9 @@ test('empty site → English publication, locked article, drafts and image integ
   assert.equal(reader('.volume-parts a').length,2)
   assert.equal(reader('.volume-intro .novel-chapter').length,0)
   assert.equal(reader('.poem-leaf').length,2)
+  assert.equal(reader('#chapter-1').attr('data-poem-align'),'center')
+  assert.equal(reader('#chapter-2').attr('data-poem-align'),'right')
+  assert.equal(load(read(dist,poem+'/index.html'))('.fragment-note').attr('data-poem-align'),'center')
   assert.equal(reader('#chapter-2 .poem-leaf p').length,2)
   assert.equal(reader('#chapter-2 .volume-byline time').length,0)
   assert.equal(reader('#chapter-1 .volume-byline time').text().trim(),'Published 2024-02-29')

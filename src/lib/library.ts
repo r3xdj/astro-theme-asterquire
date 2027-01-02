@@ -51,6 +51,8 @@ export function manuscripts() {
 async function loadManuscripts(): Promise<Post[]> {
   const resolve = await getLinkResolver();
   const drafts: Post[] = Array.from(workSources(), ({ data, slug, body, genre }) => {
+    if (data.poemAlign !== undefined && !['left','center','right'].includes(data.poemAlign))
+      throw Error('Invalid poemAlign (left, center, right) · ' + slug);
     const { html, headings } = renderMarkdown(body, slug, resolve);
     const words = body.match(/\p{Script=Han}|[A-Za-z0-9]+/gu)?.length ?? 0;
     return {
@@ -62,6 +64,7 @@ async function loadManuscripts(): Promise<Post[]> {
       date: '',
       publishedAt: '',
       writtenAt: data.writtenAt ? String(data.writtenAt) : undefined,
+      poemAlign: data.poemAlign,
       categories: [],
       words,
       minutes: Math.max(1, Math.ceil(words / 280)),
@@ -111,12 +114,19 @@ export async function library() {
   };
 }
 export type Volume = Awaited<ReturnType<typeof library>>['volumes'][number];
-export const fontOf = (b: Collection) =>
+export const fontOf = (b: Pick<Collection, 'font'>) =>
   b.font === 'pen'
     ? '"LXGW WenKai TC",serif'
     : b.font === 'sans'
       ? 'system-ui,sans-serif'
       : '"Noto Serif TC",PMingLiU,serif';
+// Standalone Studio previews have no volume ID. Prefer the first visible
+// membership in shelf order without filtering out unpublished manuscripts.
+export function manuscriptFont(post: Post) {
+  const book = data.books.find(b => b.sections.some(s =>
+    s.works.some(w => w.slug === post.slug && !w.hidden)));
+  return book ? fontOf(book) : post.fragment === 'poem' ? fontOf({font:'pen'}) : undefined;
+}
 export function asPost(v: Volume): Post {
   const { book, items } = v;
   const words = items.reduce((total, x) => total + x.work.words, 0);

@@ -180,12 +180,13 @@
   box-shadow: 0 10px 26px -10px #11132b40, 0 0 0 1px #35364b12;
 }
 .novel .poem-leaf .chapter-copy {
-  flex: none;
-  width: max-content;
+  flex: 1 1 max-content;
+  min-width: 0;
   max-width: 100%;
   margin-block: auto;
-  text-align: start;
+  text-align: var(--poem-align, left);
 }
+.novel .poem-leaf .chapter-copy h2 { text-align: inherit; }
 .novel .poem-leaf .chapter-copy p {
   white-space: normal;
   text-indent: 0;
@@ -202,6 +203,7 @@
 .novel [data-format='poem'] .story-stop { margin-top: 28px; }
 @media (max-width: 660px) {
   .poem-leaf { flex-direction: column; align-items: center; gap: .95em; }
+  .novel .poem-leaf .chapter-copy { flex: none; width: 100%; }
   .poem-plate { max-height: min(34svh, 16em); }
   .novel [data-format='poem'] .scene { padding-bottom: 20px; }
 }

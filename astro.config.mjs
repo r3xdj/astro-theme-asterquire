@@ -34,6 +34,9 @@ export default defineConfig({
   markdown: { syntaxHighlight: false },
   vite: {
     build: { outDir },
+    // Studio links node_modules into its isolated preview. Keep font and
+    // stylesheet URLs inside that mirror without widening Vite's file access.
+    resolve: { preserveSymlinks: devBuild || process.env.ASTERQUIRE_LIBRARY === '1' },
     server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.astro/**', '**/_posts/**', '**/_drafts/**', '**/_works/**', '**/_demo/**', '**/src/lib/appearance.json', '**/_protected/**', '**/source/stickies/**'] } },
   },
   devToolbar: { enabled: false },

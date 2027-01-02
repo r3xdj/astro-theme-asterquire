@@ -31,6 +31,7 @@ export interface Post {
   signature?: string;
   work?: { title: string; label?: string; creator?: string; links?: Record<string, string> };
   writtenAt?: string;
+  poemAlign?: 'left' | 'center' | 'right';
   fragment?: 'postcard' | 'poem' | 'carousel' | 'photo' | 'essay';
   series?: string;
   order?: number;
@@ -99,7 +100,7 @@ async function renderPosts(): Promise<Post[]> {
     return {
       pinned: data.pinned, novel: data.novel, work: data.work, writtenAt: data.writtenAt,
       signature: data.fragment === 'poem' || data.fragment === 'essay' ? penName : undefined,
-      fragment: data.fragment, tags: postTags(data.tags),
+      fragment: data.fragment, poemAlign: data.poemAlign, tags: postTags(data.tags),
       series: data.series, order: data.order, pendingChapter,
       slug, minutes, words: han + tokens, draft, listed: true, url: postUrl(slug), title: data.title, publishedAt,
       description: data.description ?? '', date: publishedAt.slice(0, 10), categories: categoriesOf(data.categories),

@@ -30,6 +30,7 @@ const articleSchema = articleMetadata.extend({
       [y, m.padStart(2, '0'), d.padStart(2, '0')].join('-')).replace(' ', 'T')
   ).pipe(z.union([z.iso.date(), z.iso.datetime({ local: true, precision: -1 })])).optional(),
   fragment: z.enum(['postcard','poem','carousel','photo','essay']).optional(),
+  poemAlign: z.enum(['left','center','right']).optional(),
   series: z.string().trim().min(1).optional(),
   order: z.number().int().nonnegative().optional(),
   draft: z.boolean().optional(), published: z.boolean().optional(),
