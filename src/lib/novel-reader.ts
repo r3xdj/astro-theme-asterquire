@@ -26,7 +26,11 @@ function init(root: HTMLElement) {
   const stars = all('.chapter-sky a');
   const index = all('.reader-index .chapter-row a');
   const intro = root.querySelector<HTMLElement>('.volume-intro');
-  let contents = !!intro;
+  const afterword = root.querySelector<HTMLElement>('.volume-afterword');
+  // Front and back matter never take a chapter number or replace a reading position.
+  const pages = [intro, afterword].filter((page): page is HTMLElement => !!page);
+  const pageFor = (hash: string) => pages.find(page => '#' + page.id === hash);
+  let separatePage = intro;
   const paper = find('.novel-paper');
   const bar = find('.reader-bar');
   const panel = find<HTMLDialogElement>('dialog');
@@ -166,30 +170,44 @@ function init(root: HTMLElement) {
   quiet.addEventListener('change', setSky);
   document.addEventListener('visibilitychange', setSky);
   function render() {
-    root.toggleAttribute('data-contents', contents);
-    if (intro) intro.hidden = !contents;
+    const ending = !!afterword && separatePage === afterword;
+    root.toggleAttribute('data-contents', !!intro && separatePage === intro);
+    root.toggleAttribute('data-afterword', ending);
+    for (const page of pages) page.hidden = page !== separatePage;
+    for (const link of all('.reader-index .volume-index')) {
+      if (separatePage && link.getAttribute('href') === '#' + separatePage.id)
+        link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
     root.style.setProperty('--story-font', size.value + 'px');
     root.style.setProperty('--story-spacing', spacing.value);
     root.dataset.paper = state.paper;
     setSky();
     chapters.forEach((el, i) => {
-      el.hidden = contents || (!state.full && i !== active);
+      el.hidden = !!separatePage || (!state.full && i !== active);
       for (const a of [stars[i], index[i]]) {
         if (!a) continue;
-        if (i === active) a.setAttribute('aria-current', 'location');
+        if (!separatePage && i === active) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       }
     });
-    find('.story-end').hidden = contents || (!state.full && active !== chapters.length - 1);
-    prev.hidden = state.full;
-    prev.href = active ? hash(active - 1) : '#cover';
-    prev.textContent = '← ' + (active ? (intro ? reading.rPrevious : reading.rPrevChapter) : reading.rCover);
     const final = state.full || active === chapters.length - 1;
-    next.href = final ? '#cover' : hash(active + 1);
-    next.textContent = final
-      ? reading.rReturnCover + ' ↑'
-      : intro ? reading.rNext + ' →'
-      : reading.rNextChapter + '　' + index[active + 1].lastChild?.textContent + ' →';
+    find('.story-end').hidden = afterword ? !ending : !!separatePage || !final;
+    prev.hidden = state.full && !ending;
+    const previous = ending ? chapters.length - 1 : active - 1;
+    prev.href = previous < 0 ? '#cover' : hash(previous);
+    prev.textContent = '← ' + (previous < 0 ? reading.rCover : intro ? reading.rPrevious : reading.rPrevChapter);
+    if (ending || (final && !afterword)) {
+      next.href = '#cover';
+      next.textContent = reading.rReturnCover + ' ↑';
+    } else if (final) {
+      next.href = '#afterword';
+      next.textContent = reading.rAfterword + ' →';
+    } else {
+      next.href = hash(active + 1);
+      next.textContent = intro ? reading.rNext + ' →'
+        : reading.rNextChapter + '　' + index[active + 1].lastChild?.textContent + ' →';
+    }
     updateCover();
   }
   function controls() {
@@ -215,7 +233,7 @@ function init(root: HTMLElement) {
   function track() {
     frame = 0;
     if (paper.getBoundingClientRect().top > 1) return;
-    if (contents) return;
+    if (separatePage) return;
     if (state.full) {
       let chapter = 0;
       chapters.forEach((c, i) => {
@@ -250,28 +268,28 @@ function init(root: HTMLElement) {
       updateCover();
     }, 250);
   }
-  function showContents(push = true) {
-    if (!intro) return;
+  function showPage(page: HTMLElement, push = true) {
     if (panel.open) panel.close();
-    if (push && location.hash !== '#volume-intro') history.pushState(null, '', '#volume-intro');
-    contents = true;
+    const target = '#' + page.id;
+    if (push && location.hash !== target) history.pushState(null, '', target);
+    separatePage = page;
     render();
-    intro.scrollIntoView({ block: 'start', behavior: 'instant' });
-    intro.focus({ preventScroll: true });
+    page.scrollIntoView({ block: 'start', behavior: 'instant' });
+    page.focus({ preventScroll: true });
   }
   function navigate(p?: Position, push = true) {
     if (panel.open) panel.close();
     if (push && location.hash !== (p ? hash(p.chapter) : '#cover'))
       history.pushState(null, '', p ? hash(p.chapter) : '#cover');
     if (!p) {
-      contents = !!intro;
+      separatePage = intro;
       render();
       store();
       updateCover();
       window.scrollTo(0, 0);
       return;
     }
-    contents = false;
+    separatePage = null;
     active = p.chapter;
     render();
     const line = lines[active][p.paragraph];
@@ -289,12 +307,15 @@ function init(root: HTMLElement) {
   }
   controls();
   render();
+  // History API navigation does not update the CSS :target pseudo-class.
+  root.setAttribute('data-reader-ready', '');
   root.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    if (intro && link.hash === '#volume-intro') {
+    const page = pageFor(link.hash);
+    if (page) {
       e.preventDefault();
-      showContents();
+      showPage(page);
       return;
     }
     const idx = chapters.findIndex((c) => '#' + c.id === link.hash);
@@ -360,7 +381,7 @@ function init(root: HTMLElement) {
     find('form strong').textContent = style ? reading.rSettings : intro ? reading.rBookmarks : reading.rSection;
     panel.showModal();
     panel.scrollTop = 0;
-    if (!style) index[active].scrollIntoView({ block: 'nearest' });
+    if (!style) panel.querySelector('[aria-current="location"]')?.scrollIntoView({ block: 'nearest' });
   }
   all('.show-index').forEach((b) => (b.onclick = () => openPanel(false)));
   find('.reader-style').onclick = () => openPanel(true);
@@ -391,7 +412,7 @@ function init(root: HTMLElement) {
     });
     if (state.light !== 'off') preferred = state.light;
     render();
-    if (contents) {
+    if (separatePage) {
       store();
       return;
     }
@@ -438,15 +459,17 @@ function init(root: HTMLElement) {
   );
   window.addEventListener('pagehide', store);
   window.addEventListener('popstate', () => {
-    if (intro && location.hash === '#volume-intro') showContents(false);
+    const page = pageFor(location.hash);
+    if (page) showPage(page, false);
     else navigate(currentHash() < 0 ? undefined : at(currentHash()), false);
   });
   const restart = location.hash === '#begin';
   const previewPoem = !intro && root.hasAttribute('data-preview-reader') &&
     chapters[0].dataset.format === 'poem' && location.hash !== '#cover';
   const initial = restart || previewPoem ? 0 : currentHash();
-  if (intro && location.hash === '#volume-intro') {
-    requestAnimationFrame(() => showContents(false));
+  const initialPage = pageFor(location.hash);
+  if (initialPage) {
+    requestAnimationFrame(() => showPage(initialPage, false));
   } else if (initial >= 0) {
     const target =
       !restart && state.last?.chapter === initial && !location.search.includes('studio-chapter')

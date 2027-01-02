@@ -108,6 +108,8 @@ For a review, add a `work` object with `title`, optional `creator` and `label`, 
 
 **Reading a collection.** Open [the contents](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro) to browse the preface and titles. Choose a piece to start reading. The **Contents** link at the bottom returns to that list, even in continuous mode. Link to a specific piece with `#chapter-3` (the number follows the book order).
 
+Fill in the book’s `afterword` to add a [separate afterword page](https://asterquire.pages.dev/library/collections/before-dawn/#afterword). Readers can open it from the contents or the end of the last piece, even in continuous mode. It leaves chapter numbers, bookmarks and reading progress intact. Leave the field blank to omit the page and its links.
+
 For a poem, set `fragment: poem` and optionally `cover: /img/margin.svg` on the work itself. The reader pairs the illustration with the verse when both fit and stacks them on narrow screens. Separate stanzas with blank lines. Use `writtenAt` for a known writing date. When omitted, published poems and essays show their publication date. An undated book-only work keeps just the credit.
 
 Verse is left-aligned by default. Set `poemAlign: center` or `poemAlign: right` in a poem’s Markdown front matter to change the alignment of its lines. Remove the field or use `poemAlign: left` to reset it. The setting follows the poem onto cards, article pages and collections. A standalone preview of a book-only poem uses the font of the first book that includes it without hiding it, or LXGW WenKai TC while unbound. Open the full book to check another edition’s font.

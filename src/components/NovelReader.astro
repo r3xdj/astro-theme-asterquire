@@ -11,6 +11,7 @@ import './story-sky.css';
 import './novel.css';
 const { post,volume } = Astro.props as {post: Post;volume?:Volume};
 const book=volume?.book;
+const afterword = book?.afterword.trim();
 const face = book ? fontOf(book) : !post.url ? manuscriptFont(post) : undefined;
 const preview = import.meta.env.DEV || devBuild || post.draft || !!post.locked || (!book && !post.listed) ||
   process.env.ASTERQUIRE_LIBRARY === '1' || process.env.ASTERQUIRE_DESIGN === '1';
@@ -81,7 +82,9 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
           {volume!.items.map(({section,work},i)=><>
           {section!==volume!.items[i-1]?.section && <h3>{section}</h3>}
           <a href={'#chapter-'+(i+1)}><span>{String(i+1).padStart(2,'0')}</span>{work.title}</a>
-        </>)}</div>
+        </>)}
+          {afterword && <a href="#afterword"><span aria-hidden="true">✧</span>{t.rAfterword}</a>}
+        </div>
       </div>}
       {chapters.map((c,i) => {
         const work = volume?.items[i].work ?? (poemPreview ? post : undefined);
@@ -113,8 +116,12 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
         </div>}
         <div class="story-stop" data-pagefind-ignore><button class="read-switch" data-idx={i}>{t.rReadMark}</button></div>
       </section>})}
+      {afterword && <section class="volume-afterword" id="afterword" tabindex="-1" aria-labelledby="afterword-title">
+        <h2 id="afterword-title">{t.rAfterword}</h2>
+        <p>{afterword}</p>
+        <noscript><a href="#volume-intro">{t.rIndex}</a></noscript>
+      </section>}
       <div class="story-end" data-pagefind-ignore>
-        {book?.afterword && <details><summary>{t.rAfterword}</summary><p>{book.afterword}</p></details>}
         {book?.back && <img class="back-plate" src={book.back} alt={t.rBackCover} loading="lazy"/>}
         <small>《{post.title}》 · {serial?t.rToContinue:t.rEnd}</small>
         {serial && post.novel?.next && <p>{t.rNextIssue}　{post.novel.next}</p>}
@@ -124,7 +131,7 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
       <div class="reader-turn" data-pagefind-ignore>
         <a class="story-prev" href="#cover">← {t.rCover}</a>
         {book && <a class="volume-index" href="#volume-intro">{t.rIndex}</a>}
-        <a class="story-next" href="#cover">{t.rReturnCover} ↑</a>
+        <a class="story-next" href={afterword?'#afterword':'#cover'}>{afterword?t.rAfterword+' →':t.rReturnCover+' ↑'}</a>
       </div>
     </div>
   </article>
@@ -133,6 +140,7 @@ const points = chapters.map((_,i) => [100*(i+0.5)/chapters.length, [47,20,40,13,
     <div class="reader-index">
       {book && <a class="volume-index" href="#volume-intro">{t.rIntro} · {t.rIndex}</a>}
       {chapters.map((c,i)=><div class="chapter-row"><a href={'#chapter-'+(i+1)}><span>{c.number}</span>{volume?volume.items[i].section+'　':''}{c.title}</a><button class="read-switch" data-idx={i}>{t.rUnread}</button></div>)}
+      {afterword && <a class="volume-index" href="#afterword">{t.rAfterword}</a>}
       {serial && <p>{t.rSerial}　{post.novel?.next}</p>}
       <h3>{t.rMyBookmarks}</h3><div class="mark-list"></div>
     </div>

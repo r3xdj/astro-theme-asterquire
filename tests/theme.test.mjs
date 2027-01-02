@@ -462,12 +462,14 @@ test('empty site → English publication, locked article, drafts and image integ
   save(dir,'source/_works/poetry/'+exclusive+'.md','---\ntitle: '+exclusive+'\npoemAlign: right\n---\n'+label+'\n\n'+title)
   const template = get(root,'source/_collections/library.json').books[0]
   save(dir,'source/_collections/library.json',json({version:1,notes:[],books:[{
-    ...template,id:volume,type:'poetry',sections:[{title,works:[poem,exclusive].map(slug=>({slug,hidden:false}))}],
+    ...template,id:volume,type:'poetry',afterword:'  ',sections:[{title,works:[poem,exclusive].map(slug=>({slug,hidden:false}))}],
   }]}))
   build(dir)
   verifyLinks(dist)
   const reader = load(read(dist,'library/collections/'+volume+'/index.html'))
   assert.equal(reader('.volume-parts a').length,2)
+  assert.equal(reader('#afterword, a[href="#afterword"]').length,0)
+  assert.equal(reader('.story-next').attr('href'),'#cover')
   assert.equal(reader('.volume-intro .novel-chapter').length,0)
   assert.equal(reader('.poem-leaf').length,2)
   assert.equal(reader('#chapter-1').attr('data-poem-align'),'center')

@@ -108,6 +108,8 @@
 
 **閱讀作品集**時，[目錄頁](https://asterquire.pages.dev/library/collections/before-dawn/#volume-intro)只放扉頁、序和篇目。點篇名才進入正文。即使使用連續閱讀，也可以從文末按「目錄」返回。分享指定作品可在書籍網址加上 `#chapter-3`，編號依收錄順序而定。
 
+在 Studio「序與跋」填寫後記，或編輯書籍的 `afterword` 欄位。讀者能從目錄或末篇下方打開[獨立的後記頁](https://asterquire.pages.dev/library/collections/before-dawn/#afterword)。連續閱讀也會在末篇停下。後記不占篇號，不影響書籤與正文進度。留空時不會出現後記連結。
+
 新詩在原稿設定 `fragment: poem`，需要配圖時可加上 `cover: /img/margin.svg`。空間足夠時圖與詩並排，窄螢幕上下排列。用空行分隔詩節。已知寫作日期可填 `writtenAt`。留空時，已發布的新詩與散文會標明發布日期。沒有日期的限定作品只顯示署名。
 
 詩行預設靠左。可在每篇 Markdown 開頭的兩行 `---` 之間加入 `poemAlign: center` 置中，或用 `poemAlign: right` 靠右。刪除這一行或填 `poemAlign: left` 即可恢復靠左。詩卡、單篇文章和文庫都會沿用同一設定。單獨預覽文庫限定新詩時，採用書架上第一本收錄且未隱藏該詩的書所設定的字型。尚未收錄時使用霞鶩文楷。若要確認其他版本的字型，請開啟該書預覽。

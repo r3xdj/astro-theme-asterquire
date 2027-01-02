@@ -498,14 +498,6 @@ html:has(.reader-dialog[open]) {
   margin-bottom: 44px;
   color: var(--page-muted);
 }
-.story-end details {
-  margin: 0 auto 32px;
-  padding: 24px 8%;
-  background: color-mix(in srgb, var(--page-rule) 32%, transparent);
-  color: var(--page-ink);
-  font-family: var(--book-serif);
-  letter-spacing: 0.07em;
-}
 .reader-turn,
 .reader-dialog form,
 .reader-options label {

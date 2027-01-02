@@ -35,16 +35,39 @@
   text-underline-offset: 0.4em;
   padding: 12px;
 }
-.volume-intro {
+.volume-intro,
+.volume-afterword {
   padding: clamp(2em, 7svh, 4em) 1em 2em;
   scroll-margin-top: 60px;
   font: var(--story-font, 20px)/var(--story-spacing, 2) var(--book-serif);
 }
-.volume-intro:focus { outline: none; }
+.volume-intro:focus, .volume-afterword:focus { outline: none; }
+.volume-afterword {
+  max-width: 32em;
+  margin-inline: auto;
+}
+.volume-afterword h2 {
+  font: 600 1.45em/1.6 var(--book-serif);
+  letter-spacing: .14em;
+  text-align: center;
+  margin: 0 0 1.5em;
+}
+.volume-afterword h2::after {
+  content: '';
+  display: block;
+  width: 2em;
+  border-bottom: 1px solid var(--page-muted);
+  margin: .7em auto 0;
+}
 /* Keep the title page separate during hydration and with scripts disabled.
    Native chapter anchors still reveal the text without the reader script. */
-.novel:has(.volume-intro:not([hidden])):not(:has(.novel-chapter:target))
-  :is(.novel-chapter, .story-end, .reader-turn) { display: none; }
+.novel:not([data-reader-ready]):has(.volume-intro) {
+  &:not(:has(.novel-chapter:target)) :is(.novel-chapter, .reader-turn),
+  &:not(:has(.novel-chapter:target, .volume-afterword:target)) .story-end,
+  & .volume-afterword:not(:target),
+  &:has(.volume-afterword:not(:target)) .story-end,
+  &:has(.volume-afterword:target) .volume-intro { display: none; }
+}
 .volume-intro blockquote {
   margin: 0 auto 3em;
   font-style: italic;
@@ -52,13 +75,12 @@
   white-space: pre-line;
 }
 .volume-intro p,
-.novel .story-end details p {
+.volume-afterword p {
   white-space: pre-wrap;
   text-align: left;
   overflow-wrap: anywhere;
 }
-.volume-intro summary,
-.story-end summary {
+.volume-intro summary {
   cursor: pointer;
   letter-spacing: 0.22em;
 }
@@ -88,10 +110,11 @@
   font-size: .82em;
   align-self: baseline;
 }
-.novel[data-contents] :is(.reader-turn, .toggle-mark, .story-progress, .novel-line) {
+.novel[data-contents] .reader-turn,
+.novel:is([data-contents], [data-afterword]) :is(.toggle-mark, .story-progress, .novel-line) {
   display: none;
 }
-.novel[data-contents] .light-toggle { margin-left: auto; }
+.novel:is([data-contents], [data-afterword]) .light-toggle { margin-left: auto; }
 .novel .volume-index {
   display: block;
   padding: .6em 0;
