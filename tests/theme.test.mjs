@@ -453,6 +453,10 @@ test('empty site → English publication, locked article, drafts and image integ
   save(dir,'source/projects/projects.yml',json({groups:[{id:token(),title,items}]}))
   const image = path.join(published.slice(0,-3),slug+'.png')
   writeFileSync(image,pixels)
+  writeFileSync(published,readFileSync(published,'utf8')+'\n\n![Body]('+slug+'.png)\n')
+  const illustrated = lookup('_posts',extra[1])
+  writeFileSync(illustrated,readFileSync(illustrated,'utf8').replace(/^cover:.*$/m,'cover: "/img/'+iconFile+'"')
+    +'\n\n![Other](https://example.org/other.jpg)\n')
   const appearance = get(dir,'src/lib/appearance.json')
   save(dir,'src/lib/appearance.json',json({...appearance,images:{enabled:true,quality:70,maxWidth:320}}))
   const ui = get(dir,'src/lib/presentation.json')
@@ -532,6 +536,13 @@ test('empty site → English publication, locked article, drafts and image integ
     assert.equal(load(read(dist,shortOrLocked+'/index.html'))('[data-reading-position]').length,0)
   }
   const article = load(read(dist,slug+'/index.html'))
+  const og = 'head meta[property="og:image"]'
+  const twitter = 'head meta[name="twitter:image"]'
+  assert.equal(article(og).attr('content'),site+base+slug+'/'+slug+'.png')
+  assert.equal(article(twitter).attr('content'),article(og).attr('content'))
+  assert.equal(article('meta[name="twitter:card"]').attr('content'),'summary_large_image')
+  assert.equal(load(read(dist,extra[1]+'/index.html'))(og).attr('content'),site+base+'img/'+encodeURIComponent(iconFile))
+  for (const id of [locked,extra[0]]) assert.equal(load(read(dist,id+'/index.html'))(og+', '+twitter).length,0)
   assert.equal(article('#article-content script').length,0)
   assert.ok(article('#article-content').text().includes('<script>sample</script>'))
   assert.equal(cards.find('script').length,0)

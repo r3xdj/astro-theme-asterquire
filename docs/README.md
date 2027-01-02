@@ -21,6 +21,8 @@ The file links below open the public examples. Edit the corresponding paths in y
 
 For an immediately listed source file, use `node scripts/post.mjs post "A night on the roof" rooftop` instead of the draft steps. A future `date` does **not** schedule publication. Production excludes `source/_drafts/`, `draft: true` and `published: false`. Set `pinned: true` for a featured post. Use `writtenAt` for a separate creation date.
 
+**Link previews** use the post’s `cover`, then the first eligible image in the body. Use a public JPEG or PNG for broad support. Check the site URL and base path before deploying. Locked posts and drafts never supply a preview image. Social apps may cache an earlier card.
+
 ### Tables
 
 Leave a blank line before the table. Use colons in the separator row to align a column. In this example the room is centered and the count is right-aligned.

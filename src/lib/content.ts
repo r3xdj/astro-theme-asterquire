@@ -1,6 +1,8 @@
 import { t } from './site';
 import { postTags } from './tags';
-import { existsSync } from 'node:fs';
+import { load } from 'cheerio/slim';
+import { localPath, origin } from './services.mjs';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { penName } from './identity';
 import { connectNotes } from './notes';
@@ -54,6 +56,39 @@ export interface Post {
   draft: boolean;
   listed: boolean;
   locked?: { payloadUrl: string; prompt?: string };
+}
+
+// Resolve against the public deployment, not the dev server or the current request.
+function shareImageUrl(src: string, slug: string) {
+  if (!src || /^(?:data:|\/\/)|[\\\x00-\x1f]/i.test(src)) return;
+  try {
+    const url = new URL(src, new URL(postUrl(slug), origin));
+    if (url.username || url.password || /\.svgz?$/i.test(url.pathname)) return;
+    if (/^https:\/\//i.test(src)) return url.href;
+    if (url.origin !== origin || /^[a-z][\w+.-]*:/i.test(src)) return;
+
+    const file = decodeURIComponent(url.pathname);
+    if (/[\\:\0]/.test(file) || file.split('/').includes('..') || !/\.(?:png|jpe?g|webp|gif|avif)$/i.test(file)) return;
+    if (!statSync(join(assetRoot, file), { throwIfNoEntry: false })?.isFile()) return;
+    url.pathname = localPath(url.pathname);
+    return url.href;
+  } catch {
+    // A malformed URL or missing asset should not prevent trying the next image.
+    return;
+  }
+}
+
+export function postShareImage(post: Post) {
+  if (post.draft || post.locked || !post.listed) return;
+  const cover = shareImageUrl(post.cover, post.slug);
+  if (cover) return cover;
+  if (!post.html.includes('<img')) return;
+  const body = load(post.html, {}, false);
+  for (const image of body('img[src]').toArray()) {
+    if (body(image).closest('[hidden], [aria-hidden="true"], [role="presentation"]').length) continue;
+    const url = shareImageUrl(image.attribs.src, post.slug);
+    if (url) return url;
+  }
 }
 
 const previewingDrafts = import.meta.env.DEV && draftPreview;

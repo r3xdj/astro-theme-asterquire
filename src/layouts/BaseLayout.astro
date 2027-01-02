@@ -9,8 +9,8 @@ import { enabledPage } from '../lib/page-policy.mjs';
 import SiteSearch from '../components/SiteSearch.astro';
 import { avatar, githubUrl } from '../lib/identity';
 import { presentation as ui } from '../lib/presentation';
-interface Props { categories?: string[]; title: string; section?: string; description?: string; noindex?: boolean }
-const { title, section = '', description, noindex = false } = Astro.props;
+interface Props { categories?: string[]; title: string; section?: string; description?: string; shareImage?: string; noindex?: boolean }
+const { title, section = '', description, shareImage, noindex = false } = Astro.props;
 const route = routePath(Astro.url.pathname);
 const preview = !import.meta.env.PROD || process.env.SITE_INDEXABLE !== '1';
 const robots = section === '/links/' ? undefined
@@ -50,6 +50,11 @@ const {css:style, styles} = pageTheme(route, Astro.props.categories || []);
     {!noindex && <meta property="og:url" content={new URL(Astro.url.pathname, origin).href} />}
     <meta property="og:type" content={Astro.props.categories ? "article" : "website"} />
     {description && <meta property="og:description" content={description} />}
+    {shareImage && !noindex && <>
+      <meta property="og:image" content={shareImage} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={shareImage} />
+    </>}
     <title>{route === '/' || title === ui.brand ? title : title + ' | ' + ui.brand}</title>
     <link rel="icon" href={services.icon} />
     <link rel="alternate" type="application/rss+xml" title={ui.brand + ' RSS'} href="/rss.xml" />

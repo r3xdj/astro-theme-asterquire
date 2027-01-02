@@ -18,7 +18,7 @@ import GiscusComments from '../components/GiscusComments.astro';
 import LockedPost from '../components/LockedPost.astro';
 import Toc from '../components/Toc.astro';
 import PostRow from '../components/PostRow.astro';
-import { categoryName, categoryUrl, getPosts, getRoutedPosts, type Post } from '../lib/content';
+import { categoryName, categoryUrl, getPosts, getRoutedPosts, postShareImage, type Post } from '../lib/content';
 
 export async function getStaticPaths() {
   return (await getRoutedPosts()).map(post => ({ params: { slug: post.slug }, props: { post } }));
@@ -42,7 +42,7 @@ const backlinks = post ? all.filter(p => p.references?.includes(post.slug)) : []
 const related = all.filter(candidate => post?.references?.includes(candidate.slug) &&
   !series.includes(candidate) && !backlinks.includes(candidate));
 ---
-{post && <BaseLayout categories={post.categories} title={post.title} section={post.novel ? '/library/' : '/archives/'} description={post.description} noindex={post.draft || !post.listed || !!post.locked}>
+{post && <BaseLayout shareImage={postShareImage(post)} categories={post.categories} title={post.title} section={post.novel ? '/library/' : '/archives/'} description={post.description} noindex={post.draft || !post.listed || !!post.locked}>
   {post.novel && !post.locked ? <NovelReader post={post} /> :
   <main id="main" class:list={['reading-main', { 'fragment-page': isFragment }]} data-pagefind-ignore={post.locked ? 'all' : undefined}
     data-article-layout={layout} style={width ? `--read-width:${width}px` : undefined}>
